@@ -129,6 +129,7 @@ try {
                 & git init -q
                 if ($LASTEXITCODE -ne 0) { throw "git init failed." }
 
+                & git config core.autocrlf false
                 if ($gitUserName) { & git config user.name $gitUserName }
                 if ($gitUserEmail) { & git config user.email $gitUserEmail }
 
