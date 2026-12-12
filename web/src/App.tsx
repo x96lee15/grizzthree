@@ -249,7 +249,11 @@ export default function App() {
             }}
           >
             <div className="brand-mark" aria-hidden="true">
-              OU3
+              <img
+                src={`${import.meta.env.BASE_URL}logos/oakland-2021-present.png`}
+                alt=""
+                className="brand-mark-img"
+              />
             </div>
             <div className="brand-title">
               <span className="brand-name">GrizzThree</span>
