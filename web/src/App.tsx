@@ -227,9 +227,21 @@ export default function App() {
 
   useEffect(() => {
     document.title = routeToTitle(route);
+    const canonicalPath = routeToPath(route);
+    const canonicalHref = `https://grizzthree.com${canonicalPath === '/' ? '/' : `${canonicalPath}/`}`;
+    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.href = canonicalHref;
+    const ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrlEl) ogUrlEl.content = canonicalHref;
     const activeBtn = navTabsRef.current?.querySelector<HTMLElement>('.nav-tab.active');
     activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }, [route]);
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, nextTab: TabKey) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigateTab(nextTab);
+  };
 
   const handleJumpToSeason = (season: string) => {
     setSeasonFilter(season);
@@ -262,55 +274,62 @@ export default function App() {
           </a>
 
           <nav ref={navTabsRef} className="nav-tabs" aria-label="Primary navigation">
-            <button
-              type="button"
+            <a
+              href="/"
               className={`nav-tab ${tab === 'games' ? 'active' : ''}`}
-              onClick={() => navigateTab('games')}
+              aria-current={tab === 'games' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'games')}
             >
               <Table2 size={14} /> Game Log
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/timing/"
               className={`nav-tab ${tab === 'timing' ? 'active' : ''}`}
-              onClick={() => navigateTab('timing')}
+              aria-current={tab === 'timing' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'timing')}
             >
               <BarChart3 size={14} /> Timing
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/analytics/clutch/"
               className={`nav-tab ${tab === 'analytics' ? 'active' : ''}`}
-              onClick={() => navigateTab('analytics')}
+              aria-current={tab === 'analytics' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'analytics')}
             >
               <Activity size={14} /> Analytics
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/streaks/"
               className={`nav-tab ${tab === 'streaks' ? 'active' : ''}`}
-              onClick={() => navigateTab('streaks')}
+              aria-current={tab === 'streaks' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'streaks')}
             >
               <Flame size={14} /> In-Game Streaks
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/ncaa-top-10/"
               className={`nav-tab ${tab === 'ncaa' ? 'active' : ''}`}
-              onClick={() => navigateTab('ncaa')}
+              aria-current={tab === 'ncaa' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'ncaa')}
             >
               <Trophy size={14} /> NCAA Top 10
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/players/first-3/"
               className={`nav-tab ${tab === 'players' ? 'active' : ''}`}
-              onClick={() => navigateTab('players')}
+              aria-current={tab === 'players' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'players')}
             >
               <Users size={14} /> Players
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/seasons/"
               className={`nav-tab ${tab === 'seasons' ? 'active' : ''}`}
-              onClick={() => navigateTab('seasons')}
+              aria-current={tab === 'seasons' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'seasons')}
             >
               <TrendingUp size={14} /> Seasons &amp; Trends
-            </button>
+            </a>
           </nav>
 
           {dataMode === 'api' && (

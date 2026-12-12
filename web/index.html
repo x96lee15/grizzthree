@@ -3,12 +3,90 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#13161c" />
     <link rel="icon" type="image/png" href="/logos/oakland-2021-present.png" />
-    <title>GrizzThree — Oakland University Men's Basketball 3-Point Tracker</title>
+    <link rel="apple-touch-icon" href="/logos/oakland-2021-present.png" />
+    <title>GrizzThree — Oakland University Men's Basketball 3-Point Stats &amp; NCAA Streak Tracker</title>
     <meta
       name="description"
-      content="Oakland University Golden Grizzlies Men's Basketball 3-point statistics tracker (2008-09 to 2026-27): searchable game log, minute-by-minute first 3PT histogram, player leaderboard, and season trends."
+      content="Oakland University Golden Grizzlies Men's Basketball 3-point statistics archive (1967–2027): live 1,200+ game consecutive 3-pointer streak tracker, NCAA Division I Top 10 active streaks, play-by-play shot timing, clutch analytics, player career leaders, and 60-season program history."
     />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://grizzthree.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GrizzThree" />
+    <meta property="og:title" content="GrizzThree — Oakland University Men's Basketball 3-Point Stats &amp; NCAA Streak Tracker" />
+    <meta
+      property="og:description"
+      content="Live Oakland Golden Grizzlies 3-point streak tracker (1,200+ consecutive games), NCAA Division I Top 10 active streaks, play-by-play analytics, player leaders, and 60-season archive."
+    />
+    <meta property="og:url" content="https://grizzthree.com/" />
+    <meta property="og:image" content="https://grizzthree.com/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GrizzThree — Oakland University Men's Basketball 3-Point Analytics &amp; Live NCAA Streak Tracker" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GrizzThree — Oakland University Men's Basketball 3-Point Stats &amp; NCAA Streak Tracker" />
+    <meta
+      name="twitter:description"
+      content="Live Oakland Golden Grizzlies 3-point streak tracker, NCAA Division I Top 10 active streaks, play-by-play analytics, player leaders, and 60-season archive."
+    />
+    <meta name="twitter:image" content="https://grizzthree.com/og-card.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://grizzthree.com/#website",
+            "url": "https://grizzthree.com/",
+            "name": "GrizzThree",
+            "alternateName": "Oakland University Men's Basketball 3-Point Tracker",
+            "description": "Oakland University Golden Grizzlies Men's Basketball 3-point statistics archive, play-by-play analytics, and live NCAA Division I Top 10 active 3-point streak tracker."
+          },
+          {
+            "@type": "SportsTeam",
+            "@id": "https://grizzthree.com/#team",
+            "name": "Oakland Golden Grizzlies men's basketball",
+            "sport": "Basketball",
+            "memberOf": {
+              "@type": "SportsOrganization",
+              "name": "NCAA Division I Horizon League"
+            },
+            "url": "https://goldengrizzlies.com/sports/mens-basketball"
+          },
+          {
+            "@type": "Dataset",
+            "@id": "https://grizzthree.com/#dataset",
+            "name": "Oakland University Men's Basketball 3-Point Statistics & NCAA Streak Dataset",
+            "description": "Game-by-game 3-point box scores, play-by-play shot logs, clutch 3-point splits, passer-shooter combos, player career leaders, Division I team season trends (1999-2027), and complete program schedules (1967-2027) for Oakland University Men's Basketball.",
+            "url": "https://grizzthree.com/",
+            "isAccessibleForFree": true,
+            "temporalCoverage": "1967/2027",
+            "keywords": [
+              "Oakland University basketball",
+              "Oakland Golden Grizzlies",
+              "3-point streak",
+              "NCAA longest 3-point streak",
+              "Horizon League basketball stats",
+              "Greg Kampe",
+              "Travis Bader",
+              "Jack Gohlke"
+            ],
+            "about": {
+              "@id": "https://grizzthree.com/#team"
+            }
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

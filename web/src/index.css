@@ -162,6 +162,7 @@ select {
   border: none;
   background: transparent;
   color: #cfd5e0;
+  text-decoration: none;
   padding: 7px 14px;
   border-radius: 6px;
   font-size: 13px;
