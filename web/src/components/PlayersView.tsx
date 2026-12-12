@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Flame, Search, UserCheck } from 'lucide-react';
+import { ArrowDown, ArrowUp, Flame, Search, Target, UserCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -302,20 +302,47 @@ export function PlayersView({
                   </button>
                 ))}
 
-              {mode === 'career' &&
-                [1, 10, 50, 100].map((n) => (
+              {mode === 'career' && (
+                <>
+                  {[1, 10, 50, 100].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`pill-btn ${!onlyCurrentRoster && careerMin3pm === n ? 'active' : ''}`}
+                      onClick={() => {
+                        setOnlyCurrentRoster(false);
+                        setCareerMin3pm(n);
+                      }}
+                    >
+                      {n === 1 ? 'All Shooters' : `${n}+ 3PM`}
+                    </button>
+                  ))}
                   <button
-                    key={n}
                     type="button"
-                    className={`pill-btn ${!onlyCurrentRoster && careerMin3pm === n ? 'active' : ''}`}
+                    className={`pill-btn ${careerSortKey === 'threePtAttemptRate' ? 'active' : ''}`}
+                    style={
+                      careerSortKey === 'threePtAttemptRate'
+                        ? { background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#ffffff' }
+                        : undefined
+                    }
+                    title="Sort by 3-Point Attempt Rate (3PA / FGA) to highlight pure 3-point specialists (min 10+ 3PM)"
                     onClick={() => {
-                      setOnlyCurrentRoster(false);
-                      setCareerMin3pm(n);
+                      if (careerSortKey === 'threePtAttemptRate') {
+                        setCareerSortKey('threePm');
+                        setCareerSortDir('desc');
+                      } else {
+                        if (!onlyCurrentRoster && careerMin3pm < 10) setCareerMin3pm(10);
+                        setCareerSortKey('threePtAttemptRate');
+                        setCareerSortDir('desc');
+                      }
                     }}
                   >
-                    {n === 1 ? 'All Shooters' : `${n}+ 3PM`}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <Target size={12} /> 3PT Specialists (3PAr)
+                    </span>
                   </button>
-                ))}
+                </>
+              )}
             </div>
           </div>
 
