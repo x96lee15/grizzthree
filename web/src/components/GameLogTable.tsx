@@ -560,6 +560,15 @@ export function GameLogTable({
                           >
                             {g.first3ptPlayer}
                           </button>
+                          {!g.pbpAvailable && (
+                            <span
+                              className="badge neutral"
+                              style={{ fontSize: 10 }}
+                              title="Inferred from box score (sole Oakland 3PT scorer — clock time unavailable)"
+                            >
+                              Box
+                            </span>
+                          )}
                           {rosterLookup.has(canonicalPlayerKey(g.first3ptPlayer)) && (
                             <span
                               className="badge gold"

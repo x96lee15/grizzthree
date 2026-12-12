@@ -303,6 +303,14 @@ def analyze_game_record(game: dict[str, Any]) -> tuple[dict[str, Any], Optional[
     first_clock = oak_first.get("clock") if oak_first else ""
     first_elapsed = compute_elapsed_seconds(first_period, first_clock) if oak_first else None
 
+    # For box-score-only games (no PBP), if exactly one Oakland player made all of Oakland's
+    # 3-pointers, that player unambiguously hit the team's first 3-pointer (clock time unknown).
+    if not first_player and oak_3pm and oak_3pm >= 1:
+        box_players = game.get("boxscore_player_3pt") or []
+        makers = [p for p in box_players if (p.get("made") or 0) > 0]
+        if len(makers) == 1 and makers[0].get("made") == oak_3pm:
+            first_player = normalize_player_name(makers[0].get("player")) or ""
+
     opp_first_player = normalize_player_name(opp_first.get("player")) if opp_first else ""
     opp_first_period = opp_first.get("period") if opp_first else None
     opp_first_clock = opp_first.get("clock") if opp_first else ""

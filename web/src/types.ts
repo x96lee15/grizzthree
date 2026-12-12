@@ -500,9 +500,9 @@ export interface PlayerSummary {
   wins: number;
   losses: number;
   winPct: number;
-  avgElapsedSec: number;
-  fastestSec: number;
-  latestSec: number;
+  avgElapsedSec: number | null;
+  fastestSec: number | null;
+  latestSec: number | null;
   seasons: string[];
   games: GameRecord[];
 }

@@ -203,7 +203,7 @@ export function computeTimingBuckets(games: GameRecord[]): TimingBucket[] {
 export function computePlayerSummaries(games: GameRecord[]): PlayerSummary[] {
   const map = new Map<string, GameRecord[]>();
   for (const g of games) {
-    if (!g.pbpAvailable || !g.first3ptPlayer) continue;
+    if (!g.first3ptPlayer) continue;
     const list = map.get(g.first3ptPlayer) ?? [];
     list.push(g);
     map.set(g.first3ptPlayer, list);
@@ -214,8 +214,12 @@ export function computePlayerSummaries(games: GameRecord[]): PlayerSummary[] {
     const sorted = [...list].sort((a, b) => b.gameDate.localeCompare(a.gameDate));
     const wins = list.filter((g) => g.result === 'W').length;
     const losses = list.filter((g) => g.result === 'L').length;
-    const secs = list.map((g) => g.first3ptElapsedSec ?? 0);
-    const avg = secs.reduce((a, b) => a + b, 0) / (secs.length || 1);
+    const secs = list
+      .map((g) => g.first3ptElapsedSec)
+      .filter((s): s is number => s !== null && !Number.isNaN(s));
+    const avg = secs.length > 0 ? Math.round(secs.reduce((a, b) => a + b, 0) / secs.length) : null;
+    const fastest = secs.length > 0 ? Math.min(...secs) : null;
+    const latest = secs.length > 0 ? Math.max(...secs) : null;
     const seasons = [...new Set(list.map((g) => g.season))].sort();
     out.push({
       player,
@@ -223,9 +227,9 @@ export function computePlayerSummaries(games: GameRecord[]): PlayerSummary[] {
       wins,
       losses,
       winPct: wins + losses > 0 ? (wins / (wins + losses)) * 100 : 0,
-      avgElapsedSec: Math.round(avg),
-      fastestSec: Math.min(...secs),
-      latestSec: Math.max(...secs),
+      avgElapsedSec: avg,
+      fastestSec: fastest,
+      latestSec: latest,
       seasons,
       games: sorted,
     });

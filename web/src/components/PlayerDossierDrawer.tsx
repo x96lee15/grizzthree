@@ -97,10 +97,18 @@ export function PlayerDossierDrawer({
               <div className="formula-box-head">
                 <span className="formula-box-title">Timing Profile</span>
               </div>
-              <div className="formula-big">{formatElapsed(summary.avgElapsedSec)} avg</div>
+              <div className="formula-big">
+                {summary.avgElapsedSec !== null ? `${formatElapsed(summary.avgElapsedSec)} avg` : 'Time N/A'}
+              </div>
               <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                Fastest: <strong className="mono">{formatElapsed(summary.fastestSec)}</strong> · Latest:{' '}
-                <strong className="mono">{formatElapsed(summary.latestSec)}</strong>
+                {summary.avgElapsedSec !== null ? (
+                  <>
+                    Fastest: <strong className="mono">{formatElapsed(summary.fastestSec)}</strong> · Latest:{' '}
+                    <strong className="mono">{formatElapsed(summary.latestSec)}</strong>
+                  </>
+                ) : (
+                  'Inferred from box score (sole Oakland 3PT scorer · no play-by-play clock)'
+                )}
               </div>
             </div>
 
@@ -157,10 +165,18 @@ export function PlayerDossierDrawer({
                         <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                       </td>
                       <td className="num mono">
-                        {formatPeriodShort(g.first3ptPeriod)} {g.first3ptClock}{' '}
-                        <span style={{ color: 'var(--ink-muted)', fontSize: 11.5 }}>
-                          ({formatElapsed(g.first3ptElapsedSec)})
-                        </span>
+                        {g.first3ptElapsedSec !== null ? (
+                          <>
+                            {formatPeriodShort(g.first3ptPeriod)} {g.first3ptClock}{' '}
+                            <span style={{ color: 'var(--ink-muted)', fontSize: 11.5 }}>
+                              ({formatElapsed(g.first3ptElapsedSec)})
+                            </span>
+                          </>
+                        ) : (
+                          <span style={{ color: 'var(--ink-muted)', fontSize: 11.5 }} title="Inferred from box score (sole Oakland 3PT scorer)">
+                            Box score (time N/A)
+                          </span>
+                        )}
                       </td>
                       <td className="num mono">
                         {g.oakland3pm}-{g.oakland3pa}

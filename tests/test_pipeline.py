@@ -767,6 +767,41 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(ws["oaklandScore"], 72)
         self.assertEqual(ws["opponentScore"], 88)
 
+    def test_boxscore_only_sole_3pt_scorer_infers_first_3pt_player(self) -> None:
+        sole_game = {
+            "season": "2005-06",
+            "game_date": "2006-01-19",
+            "game_id": "260192473",
+            "location": "Home",
+            "opponent": "Oral Roberts",
+            "result": "L",
+            "oakland_score": 63,
+            "opponent_score": 74,
+            "pbp_available": False,
+            "boxscore_3pt": {"oakland_3pm": 6, "oakland_3pa": 19, "opponent_3pm": 7, "opponent_3pa": 18},
+            "boxscore_player_3pt": [
+                {"player": "Calvin Wooten", "made": 6, "attempts": 11},
+                {"player": "Brandon Cassise", "made": 0, "attempts": 5},
+                {"player": "Erik Kangas", "made": 0, "attempts": 3},
+            ],
+            "plays": [],
+        }
+        row, _ = analyze_game_record(sole_game)
+        self.assertEqual(row["First_3Pt_Player"], "Calvin Wooten")
+        self.assertEqual(row["First_3Pt_Period"], "")
+        self.assertEqual(row["First_3Pt_Clock"], "")
+        self.assertEqual(row["First_3Pt_Elapsed_Sec"], "")
+        self.assertEqual(row["PBP_Available"], "False")
+
+        # Multi-scorer box-score-only game must NOT guess a first 3PT player
+        multi_game = dict(sole_game)
+        multi_game["boxscore_player_3pt"] = [
+            {"player": "Calvin Wooten", "made": 5, "attempts": 11},
+            {"player": "Brandon Cassise", "made": 1, "attempts": 5},
+        ]
+        row_multi, _ = analyze_game_record(multi_game)
+        self.assertEqual(row_multi["First_3Pt_Player"], "")
+
 
 if __name__ == "__main__":
     unittest.main()

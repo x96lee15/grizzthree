@@ -114,7 +114,7 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
                 </div>
               )}
               <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                {game.pbpAvailable && game.first3ptPlayer ? (
+                {game.first3ptPlayer ? (
                   <>
                     1st 3PT:{' '}
                     <button
@@ -132,8 +132,14 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
                     >
                       {game.first3ptPlayer}
                     </button>{' '}
-                    ({formatPeriodLabel(game.first3ptPeriod)}, <span className="mono">{game.first3ptClock}</span> ·{' '}
-                    <span className="mono">{formatElapsed(game.first3ptElapsedSec)}</span> elapsed)
+                    {game.pbpAvailable && game.first3ptElapsedSec !== null ? (
+                      <>
+                        ({formatPeriodLabel(game.first3ptPeriod)}, <span className="mono">{game.first3ptClock}</span> ·{' '}
+                        <span className="mono">{formatElapsed(game.first3ptElapsedSec)}</span> elapsed)
+                      </>
+                    ) : (
+                      '(sole Oakland 3PT scorer in box score · clock time unavailable)'
+                    )}
                   </>
                 ) : (
                   'Play-by-play unavailable on source site (box score totals only).'

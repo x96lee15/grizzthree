@@ -276,8 +276,8 @@ def compute_report_data(
     max_3pm = int(most_sorted[0]["Oakland_3PM"]) if most_sorted else None
     most_tied = [r for r in most_sorted if int(r["Oakland_3PM"]) == max_3pm] if max_3pm is not None else []
 
-    # Player first-3PT leaderboard
-    player_counts = collections.Counter(r["First_3Pt_Player"] for r in pbp_rows if r.get("First_3Pt_Player"))
+    # Player first-3PT leaderboard (includes PBP games + sole-3PM box-score-inferred games)
+    player_counts = collections.Counter(r["First_3Pt_Player"] for r in rows if r.get("First_3Pt_Player"))
     player_leaderboard = sorted(player_counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
     # Elapsed timing summary stats

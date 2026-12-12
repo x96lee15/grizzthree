@@ -129,7 +129,12 @@ export function PlayersView({
     const dir = sortDir === 'asc' ? 1 : -1;
     return [...list].sort((a: PlayerSummary, b: PlayerSummary) => {
       if (sortKey === 'player') return a.player.localeCompare(b.player) * dir;
-      return ((a[sortKey] as number) - (b[sortKey] as number)) * dir;
+      const av = a[sortKey];
+      const bv = b[sortKey];
+      if (av === null && bv === null) return b.first3Count - a.first3Count || a.player.localeCompare(b.player);
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      return (av - bv) * dir;
     });
   }, [players, search, minCount, onlyCurrentRoster, rosterLookup, sortKey, sortDir]);
 
@@ -199,7 +204,7 @@ export function PlayersView({
             </h2>
             <p className="panel-desc">
               {mode === 'first3'
-                ? 'Players who drained Oakland’s first 3-pointer of a game'
+                ? 'Players who drained Oakland’s first 3-pointer of a game (includes box-score-only games with a sole 3PT scorer)'
                 : mode === 'career'
                 ? 'Total 3PM, 3PA, 3P%, assist rate, and clutch 3s parsed from play-by-play'
                 : 'Top individual single-game 3-point performances in the archive (click any row for game log)'}
