@@ -30,7 +30,7 @@ from ou_bball.config import (
 )
 from ou_bball.ncaa_streaks import build_ncaa_streaks_leaderboard
 from ou_bball.normalize import clock_to_seconds_remaining, normalize_player_name
-from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays
+from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays, extract_oakland_player_2pa
 from ou_bball.roster import build_roster_lookup, canonical_roster_key, load_current_roster
 from ou_bball.team_seasons import build_team_seasons_payload, load_recordbook_seasons
 
@@ -350,6 +350,7 @@ def compute_report_data(
 
     events_map = _load_3pt_events_by_game(build_dir)
     boxscore_players_map = _load_boxscore_players_by_game(build_dir)
+    player_2pa_map = _load_player_2pa_by_game(build_dir)
     player_make_streaks, player_miss_streaks = _compute_player_game_streaks(rows, events_map)
 
     streak = compute_three_point_streak(rows)
@@ -1181,6 +1182,32 @@ def _load_boxscore_players_by_game(build_dir: str) -> dict[tuple[str, str, str],
     return out
 
 
+def _load_player_2pa_by_game(build_dir: str) -> dict[tuple[str, str, str], dict[str, int]]:
+    """Load per-game Oakland player 2-point field goal attempts (for Career 3PA / FGA rate)."""
+    out: dict[tuple[str, str, str], dict[str, int]] = {}
+    if not build_dir or not os.path.isdir(build_dir):
+        return out
+
+    for filepath in glob.glob(os.path.join(build_dir, "**", "*.json"), recursive=True):
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                game = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(game, dict) or ("game_date" not in game and "plays" not in game):
+            continue
+        two_pa = extract_oakland_player_2pa(game)
+        if not two_pa:
+            continue
+        key = (
+            str(game.get("season", "")),
+            str(game.get("game_date", "")),
+            str(game.get("game_id", "")),
+        )
+        out[key] = two_pa
+    return out
+
+
 def export_web_dataset(
     csv_path: str = DEFAULT_OUTPUT_CSV,
     build_dir: str = DEFAULT_BUILD_DIR,
@@ -1196,6 +1223,7 @@ def export_web_dataset(
 
     events_map = _load_3pt_events_by_game(build_dir)
     boxscore_players_map = _load_boxscore_players_by_game(build_dir)
+    player_2pa_map = _load_player_2pa_by_game(build_dir)
 
     def _to_int(val: str) -> Optional[int]:
         return int(val) if val and val.lstrip("-").isdigit() else None
@@ -1276,7 +1304,12 @@ def export_web_dataset(
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
     streak["nextGame"] = ncaa_streaks.get("oaklandNextGame")
     current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
-    deep_analytics = compute_deep_analytics(rows, events_map, boxscore_players_map=boxscore_players_map)
+    deep_analytics = compute_deep_analytics(
+        rows,
+        events_map,
+        boxscore_players_map=boxscore_players_map,
+        player_2pa_map=player_2pa_map,
+    )
     team_seasons = build_team_seasons_payload(rows, official_path=team_seasons_path)
     historical_recordbook = load_recordbook_seasons(path=recordbook_seasons_path)
     payload = {

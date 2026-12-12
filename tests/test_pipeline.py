@@ -802,6 +802,73 @@ class CurrentRosterTests(unittest.TestCase):
         row_multi, _ = analyze_game_record(multi_game)
         self.assertEqual(row_multi["First_3Pt_Player"], "")
 
+    def test_player_three_pt_attempt_rate_and_archive_roundtrip(self) -> None:
+        from ou_bball.archive import _compact_game_record
+        from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays, extract_oakland_player_2pa
+
+        game = {
+            "season": "2015-16",
+            "game_date": "2016-01-23",
+            "game_id": "9999",
+            "location": "Away",
+            "opponent": "Green Bay",
+            "oakland_score": 111,
+            "opponent_score": 95,
+            "pbp_available": True,
+            "oakland_roster": ["Max Hooper", "Kay Felder"],
+            "plays": [
+                {"period": 1, "clock": "19:00", "team": "OAK", "team_side": "oakland", "player": "Max Hooper", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 3, "GB": 0}},
+                {"period": 1, "clock": "18:00", "team": "OAK", "team_side": "oakland", "player": "Max Hooper", "shot_type": "3pt", "shot_result": "missed", "score": {"OAK": 3, "GB": 0}},
+                {"period": 1, "clock": "17:00", "team": "OAK", "team_side": "oakland", "player": "Kay Felder", "shot_type": "2pt", "shot_result": "made", "score": {"OAK": 5, "GB": 0}},
+                {"period": 1, "clock": "16:30", "team": "OAK", "team_side": "oakland", "player": "Kay Felder", "shot_type": "2pt", "shot_result": "missed", "score": {"OAK": 5, "GB": 0}},
+                {"period": 1, "clock": "16:00", "team": "OAK", "team_side": "oakland", "player": "Kay Felder", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 8, "GB": 0}},
+            ],
+        }
+        compact = _compact_game_record(game)
+        self.assertEqual(compact["player_2pa_totals"], {"Kay Felder": 2})
+        self.assertEqual(extract_oakland_player_2pa(compact), {"Kay Felder": 2})
+
+        key = ("2015-16", "2016-01-23", "9999")
+        rows = [{
+            "Season": "2015-16",
+            "Game_Date": "2016-01-23",
+            "Game_ID": "9999",
+            "Location": "Away",
+            "Opponent": "Green Bay",
+            "Result": "W",
+            "Oakland_Score": "111",
+            "Opponent_Score": "95",
+            "Oakland_3PM": "2",
+            "Oakland_3PA": "3",
+            "Opponent_3PM": "0",
+            "Opponent_3PA": "0",
+            "PBP_Available": "True",
+        }]
+        events = [
+            {
+                "period": ev["period"],
+                "clock": ev["clock"],
+                "side": ev["team_side"],
+                "player": ev["player"],
+                "made": ev["shot_result"] == "made",
+                "assisted_by": ev.get("assisted_by"),
+                "second_chance": ev.get("second_chance", False),
+                "oak_score_before": ev.get("oak_score_before"),
+                "opp_score_before": ev.get("opp_score_before"),
+            }
+            for ev in enrich_3pt_plays(compact)
+        ]
+        deep = compute_deep_analytics(
+            rows,
+            {key: events},
+            player_2pa_map={key: extract_oakland_player_2pa(compact)},
+        )
+        by_p = {p["player"]: p for p in deep["playerCareer3pt"]}
+        self.assertEqual(by_p["Max Hooper"]["fga"], 2)
+        self.assertEqual(by_p["Max Hooper"]["threePtAttemptRate"], 100.0)
+        self.assertEqual(by_p["Kay Felder"]["fga"], 3)
+        self.assertEqual(by_p["Kay Felder"]["threePtAttemptRate"], 33.3)
+
 
 if __name__ == "__main__":
     unittest.main()

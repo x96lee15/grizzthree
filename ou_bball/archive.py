@@ -15,15 +15,18 @@ import re
 from typing import Any
 
 from ou_bball.config import DEFAULT_BUILD_DIR, DEFAULT_HISTORICAL_ARCHIVE
-from ou_bball.pbp_analytics import enrich_3pt_plays
+from ou_bball.pbp_analytics import enrich_3pt_plays, extract_oakland_player_2pa
 
 
 def _compact_game_record(game: dict[str, Any]) -> dict[str, Any]:
-    """Keep all game metadata and enriched 3-point play-by-play events."""
+    """Keep all game metadata, enriched 3PT plays, and per-player 2PA counts."""
     compact = dict(game)
     plays = game.get("plays") or []
-    # Preserve explicit pbp_available before stripping non-3pt plays
+    # Preserve explicit pbp_available and per-player 2PA totals before stripping non-3pt plays
     compact["pbp_available"] = bool(game.get("pbp_available", len(plays) >= 10))
+    two_pa = extract_oakland_player_2pa(game)
+    if two_pa:
+        compact["player_2pa_totals"] = two_pa
     compact["plays"] = enrich_3pt_plays(game)
     return compact
 

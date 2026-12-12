@@ -250,6 +250,9 @@ export interface Career3ptPlayer {
   threePm: number;
   threePa: number;
   pct3p: number;
+  fga?: number | null;
+  pbp3pa?: number | null;
+  threePtAttemptRate?: number | null;
   assistedPct: number;
   clutch3pm: number;
   games5Plus: number;

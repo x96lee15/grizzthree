@@ -16,7 +16,16 @@ import type {
 } from '../types';
 
 type SortKey = 'first3Count' | 'player' | 'winPct' | 'avgElapsedSec' | 'fastestSec';
-type CareerSortKey = 'threePm' | 'threePa' | 'pct3p' | 'games' | 'assistedPct' | 'clutch3pm' | 'games5Plus';
+type CareerSortKey =
+  | 'threePm'
+  | 'threePa'
+  | 'pct3p'
+  | 'fga'
+  | 'threePtAttemptRate'
+  | 'games'
+  | 'assistedPct'
+  | 'clutch3pm'
+  | 'games5Plus';
 type PlayerTabMode = 'first3' | 'career' | 'explosions';
 
 interface PlayersViewProps {
@@ -67,7 +76,6 @@ export function PlayersView({
 
   const maxCount = players[0]?.first3Count || 1;
   const careerPlayers = deepAnalytics?.playerCareer3pt ?? [];
-  const maxCareer3pm = careerPlayers[0]?.threePm || 1;
   const explosions = deepAnalytics?.topSingleGames ?? [];
 
   const currentWithFirst3Count = useMemo(
@@ -153,7 +161,12 @@ export function PlayersView({
     });
     const dir = careerSortDir === 'asc' ? 1 : -1;
     return [...list].sort((a: Career3ptPlayer, b: Career3ptPlayer) => {
-      return ((a[careerSortKey] as number) - (b[careerSortKey] as number)) * dir || b.threePm - a.threePm;
+      const av = a[careerSortKey] ?? null;
+      const bv = b[careerSortKey] ?? null;
+      if (av === null && bv === null) return b.threePm - a.threePm;
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      return ((av as number) - (bv as number)) * dir || b.threePm - a.threePm;
     });
   }, [careerPlayers, search, onlyCurrentRoster, careerMin3pm, rosterLookup, careerSortKey, careerSortDir]);
 
@@ -178,10 +191,14 @@ export function PlayersView({
     );
   };
 
-  const renderCareerSortHeader = (label: string, key: CareerSortKey) => {
+  const renderCareerSortHeader = (label: string, key: CareerSortKey, title?: string) => {
     const active = careerSortKey === key;
     return (
-      <th className={`sortable num ${active ? 'sorted' : ''}`} onClick={() => handleCareerSort(key)}>
+      <th
+        className={`sortable num ${active ? 'sorted' : ''}`}
+        onClick={() => handleCareerSort(key)}
+        title={title}
+      >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           {label}
           {active && (careerSortDir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
@@ -206,7 +223,7 @@ export function PlayersView({
               {mode === 'first3'
                 ? 'Players who drained Oakland’s first 3-pointer of a game (includes box-score-only games with a sole 3PT scorer)'
                 : mode === 'career'
-                ? 'Total 3PM, 3PA, 3P%, assist rate, and clutch 3s parsed from play-by-play'
+                ? 'Total 3PM, 3PA, 3P%, 3-point attempt rate (3PA / FGA), assist rate, and clutch 3s across the archive'
                 : 'Top individual single-game 3-point performances in the archive (click any row for game log)'}
             </p>
           </div>
@@ -407,7 +424,8 @@ export function PlayersView({
                   {renderCareerSortHeader('3PM', 'threePm')}
                   {renderCareerSortHeader('3PA', 'threePa')}
                   {renderCareerSortHeader('3P%', 'pct3p')}
-                  <th>Volume</th>
+                  {renderCareerSortHeader('FGA', 'fga', 'Total Field Goals Attempted (2PA + 3PA across play-by-play games)')}
+                  {renderCareerSortHeader('3PAr', 'threePtAttemptRate', '3-Point Attempt Rate: percentage of total FGA taken from 3-point range (3PA / FGA)')}
                   {renderCareerSortHeader('Ast%', 'assistedPct')}
                   {renderCareerSortHeader('Clutch 3s', 'clutch3pm')}
                   {renderCareerSortHeader('5+ 3PM', 'games5Plus')}
@@ -452,13 +470,37 @@ export function PlayersView({
                       <td className="num mono" style={{ fontWeight: 700 }}>
                         {p.pct3p.toFixed(1)}%
                       </td>
-                      <td>
-                        <div className="bar-meter" style={{ width: 84 }}>
-                          <div
-                            className="bar-meter-fill"
-                            style={{ width: `${Math.max(4, (p.threePm / maxCareer3pm) * 100)}%` }}
-                          />
-                        </div>
+                      <td
+                        className="num mono"
+                        style={{ color: p.fga ? 'var(--ink-secondary)' : 'var(--ink-muted)' }}
+                        title={
+                          p.fga && p.pbp3pa !== null && p.pbp3pa !== undefined
+                            ? `${p.pbp3pa.toLocaleString()} 3PA + ${(p.fga - p.pbp3pa).toLocaleString()} 2PA (PBP games)`
+                            : 'Play-by-play FGA unavailable for box-score-only games'
+                        }
+                      >
+                        {p.fga ? p.fga.toLocaleString() : '—'}
+                      </td>
+                      <td
+                        className="num mono"
+                        title={
+                          p.fga && p.pbp3pa !== null && p.pbp3pa !== undefined
+                            ? `${p.pbp3pa.toLocaleString()} 3PA out of ${p.fga.toLocaleString()} total FGA (PBP games)`
+                            : 'Play-by-play FGA unavailable for box-score-only games'
+                        }
+                        style={{
+                          fontWeight: (p.threePtAttemptRate ?? 0) >= 80 ? 800 : 600,
+                          color:
+                            (p.threePtAttemptRate ?? 0) >= 80
+                              ? 'var(--accent-gold)'
+                              : p.threePtAttemptRate !== null && p.threePtAttemptRate !== undefined
+                                ? 'var(--ink-primary)'
+                                : 'var(--ink-muted)',
+                        }}
+                      >
+                        {p.threePtAttemptRate !== null && p.threePtAttemptRate !== undefined
+                          ? `${p.threePtAttemptRate.toFixed(1)}%`
+                          : '—'}
                       </td>
                       <td className="num mono" style={{ color: 'var(--ink-secondary)' }}>
                         {p.assistedPct.toFixed(0)}%
@@ -474,7 +516,7 @@ export function PlayersView({
                 })}
                 {filteredCareer.length === 0 && (
                   <tr>
-                    <td colSpan={11} style={{ textAlign: 'center', padding: 28, color: 'var(--ink-muted)' }}>
+                    <td colSpan={12} style={{ textAlign: 'center', padding: 28, color: 'var(--ink-muted)' }}>
                       No shooters match your current filters.
                     </td>
                   </tr>

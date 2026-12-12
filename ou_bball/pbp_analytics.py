@@ -292,10 +292,55 @@ def _pct3(m: int, a: int) -> float:
     return round((m / a) * 100.0, 1) if a > 0 else 0.0
 
 
+def extract_oakland_player_2pa(game: dict[str, Any]) -> dict[str, int]:
+    """Count Oakland player 2-point field goal attempts from a game record.
+
+    Uses precomputed `player_2pa_totals` when present (e.g. from the compact
+    historical archive), otherwise scans `plays` for Oakland 2pt shot attempts.
+    """
+    cached = game.get("player_2pa_totals")
+    if isinstance(cached, dict):
+        out: dict[str, int] = {}
+        for k, v in cached.items():
+            name = normalize_player_name(str(k)) or ""
+            if name and name != "Team" and isinstance(v, (int, float)) and v > 0:
+                out[name] = out.get(name, 0) + int(v)
+        return out
+
+    from ou_bball.analyzer import _resolve_play_side
+
+    plays = game.get("plays") or []
+    if not plays:
+        return {}
+    roster = game.get("oakland_roster") or []
+    opponent = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"))
+    location = game.get("location") or "Unknown"
+
+    counts: dict[str, int] = {}
+    for pl in plays:
+        if pl.get("shot_type") != "2pt" or pl.get("shot_result") not in ("made", "missed"):
+            continue
+        period = pl.get("period")
+        if isinstance(period, int) and period < 1:
+            continue
+        if _resolve_play_side(pl, roster, opponent, location) != "oakland":
+            continue
+        pname = normalize_player_name(pl.get("player")) or "Team"
+        if pname == "Team":
+            raw = pl.get("raw_text") or pl.get("event_detail") or ""
+            m = re.match(r"^([A-Za-z][A-Za-z.'\- ]+?)\s+(?:made|missed)\s+", raw)
+            if m:
+                pname = normalize_player_name(m.group(1)) or "Team"
+        if pname and pname != "Team":
+            counts[pname] = counts.get(pname, 0) + 1
+    return counts
+
+
 def compute_deep_analytics(
     rows: list[dict[str, str]],
     enriched_events_map: dict[tuple[str, str, str], list[dict[str, Any]]],
     boxscore_players_map: Optional[dict[tuple[str, str, str], list[dict[str, Any]]]] = None,
+    player_2pa_map: Optional[dict[tuple[str, str, str], dict[str, int]]] = None,
 ) -> dict[str, Any]:
     """Compute comprehensive team, clutch, shot-creation, drought, player, and opponent 3PT analytics."""
     # --- 1. Winning Formula (game-level from CSV rows) ---
@@ -507,6 +552,8 @@ def compute_deep_analytics(
                         "games": 0,
                         "m": 0,
                         "a": 0,
+                        "pbpTpa": 0,
+                        "twoPa": 0,
                         "assistedM": 0,
                         "clutchM": 0,
                         "games5Plus": 0,
@@ -696,6 +743,7 @@ def compute_deep_analytics(
                         pg["clutchM"] += 1
 
         # Finalize per-game player records
+        game_2pa = (player_2pa_map or {}).get(key) or {}
         for pname, pg in per_game_player.items():
             pc = player_career.setdefault(
                 pname,
@@ -704,6 +752,8 @@ def compute_deep_analytics(
                     "games": 0,
                     "m": 0,
                     "a": 0,
+                    "pbpTpa": 0,
+                    "twoPa": 0,
                     "assistedM": 0,
                     "clutchM": 0,
                     "games5Plus": 0,
@@ -718,6 +768,8 @@ def compute_deep_analytics(
             pc["games"] += 1
             pc["m"] += pg["m"]
             pc["a"] += pg["a"]
+            if player_2pa_map is not None:
+                pc["pbpTpa"] += pg["a"]
             pc["assistedM"] += pg["ast"]
             pc["clutchM"] += pg["clutchM"]
             pc["seasons"].add(r["Season"])
@@ -746,6 +798,32 @@ def compute_deep_analytics(
                         "score": score_str,
                     }
                 )
+
+        # Accumulate 2pt attempts for all Oakland players in this PBP game (including games where they took 0 threes)
+        for pname_2, cnt_2 in game_2pa.items():
+            if not pname_2 or pname_2 == "Team" or cnt_2 <= 0:
+                continue
+            pc = player_career.setdefault(
+                pname_2,
+                {
+                    "player": pname_2,
+                    "games": 0,
+                    "m": 0,
+                    "a": 0,
+                    "pbpTpa": 0,
+                    "twoPa": 0,
+                    "assistedM": 0,
+                    "clutchM": 0,
+                    "games5Plus": 0,
+                    "games7Plus": 0,
+                    "bestM": 0,
+                    "bestA": 0,
+                    "bestDate": "",
+                    "bestOpp": "",
+                    "seasons": set(),
+                },
+            )
+            pc["twoPa"] += int(cnt_2)
 
         # Clock-time 3PT droughts within this game
         total_game_sec = 2400 + max(0, max_period_seen - 2) * 300
@@ -818,6 +896,13 @@ def compute_deep_analytics(
                 "threePm": v["m"],
                 "threePa": v["a"],
                 "pct3p": _pct3(v["m"], v["a"]),
+                "fga": (v["pbpTpa"] + v["twoPa"]) if (v["pbpTpa"] + v["twoPa"]) > 0 else None,
+                "pbp3pa": v["pbpTpa"] if (v["pbpTpa"] + v["twoPa"]) > 0 else None,
+                "threePtAttemptRate": (
+                    _pct3(v["pbpTpa"], v["pbpTpa"] + v["twoPa"])
+                    if (v["pbpTpa"] + v["twoPa"]) > 0
+                    else None
+                ),
                 "assistedPct": _pct3(v["assistedM"], v["m"]),
                 "clutch3pm": v["clutchM"],
                 "games5Plus": v["games5Plus"],
