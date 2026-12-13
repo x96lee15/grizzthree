@@ -17,6 +17,7 @@ from ou_bball.config import (
     DEFAULT_BUILD_DIR,
     DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
+    DEFAULT_PLAYER_CAREER_YEARS_JSON,
     DEFAULT_RECORDBOOK_SEASONS_JSON,
     DEFAULT_REPORT_DIR,
     DEFAULT_ROSTER_CACHE,
@@ -1221,6 +1222,7 @@ def export_web_dataset(
     roster_cache_path: str = DEFAULT_ROSTER_CACHE,
     team_seasons_path: str = DEFAULT_TEAM_SEASONS_JSON,
     recordbook_seasons_path: str = DEFAULT_RECORDBOOK_SEASONS_JSON,
+    player_career_years_path: str = DEFAULT_PLAYER_CAREER_YEARS_JSON,
 ) -> str:
     """Export a clean JSON bundle consumed by the GrizzThree React web dashboard."""
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -1309,13 +1311,29 @@ def export_web_dataset(
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
     streak["nextGame"] = ncaa_streaks.get("oaklandNextGame")
     current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
+    team_seasons = build_team_seasons_payload(rows, official_path=team_seasons_path)
+    official_season_game_counts: dict[str, int] = {
+        str(s["season"]): int(s["games"])
+        for s in (team_seasons.get("seasons") or [])
+        if not s.get("isLiveSeason") and isinstance(s.get("games"), int)
+    }
+    player_career_years: dict[str, dict[str, Any]] = {}
+    if player_career_years_path and os.path.exists(player_career_years_path):
+        try:
+            with open(player_career_years_path, "r", encoding="utf-8") as f:
+                pcy_raw = json.load(f)
+            if isinstance(pcy_raw, dict) and isinstance(pcy_raw.get("players"), dict):
+                player_career_years = pcy_raw["players"]
+        except (OSError, json.JSONDecodeError):
+            player_career_years = {}
     deep_analytics = compute_deep_analytics(
         rows,
         events_map,
         boxscore_players_map=boxscore_players_map,
         player_2pa_map=player_2pa_map,
+        player_career_years=player_career_years,
+        official_season_game_counts=official_season_game_counts,
     )
-    team_seasons = build_team_seasons_payload(rows, official_path=team_seasons_path)
     historical_recordbook = load_recordbook_seasons(path=recordbook_seasons_path)
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),

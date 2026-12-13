@@ -257,6 +257,24 @@ export interface ClockDrought {
   oak3pa: number | null;
 }
 
+export interface PlayerMissingBoxSeason {
+  season: string;
+  missingGames: number;
+}
+
+export interface PlayerDataCompleteness {
+  status: 'complete' | 'missing_box' | 'missing_pbp' | 'missing_box_and_pbp';
+  missingBoxScore: boolean;
+  missingPbp: boolean;
+  recordBookYears: string | null;
+  missingPre2004Seasons: string[];
+  missingBoxScoreGames: number;
+  missingBoxScoreSeasons: PlayerMissingBoxSeason[];
+  missingPbpGames: number;
+  missingPbpSeasons: string[];
+  note: string;
+}
+
 export interface Career3ptPlayer {
   player: string;
   games: number;
@@ -274,6 +292,7 @@ export interface Career3ptPlayer {
   bestGameDate: string;
   bestGameOpponent: string;
   seasons: string[];
+  dataCompleteness?: PlayerDataCompleteness;
 }
 
 export interface SingleGameExplosion {

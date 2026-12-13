@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { AlertTriangle, Info, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -174,6 +174,7 @@ export function PlayerDossierDrawer({
           : `${careerStats.seasons[0]}–${careerStats.seasons[careerStats.seasons.length - 1]}`
         : null;
 
+  const completeness = careerStats?.dataCompleteness;
   const first3Games = playerGameLines.filter((l) => l.isFirst3);
   const displayedLines = logMode === 'first3' && first3Games.length > 0 ? first3Games : playerGameLines;
 
@@ -203,7 +204,13 @@ export function PlayerDossierDrawer({
               {seasonsSpan && (
                 <>
                   {' '}
-                  · Seasons <span className="mono">{seasonsSpan}</span>
+                  · Tracked <span className="mono">{seasonsSpan}</span>
+                </>
+              )}
+              {completeness?.recordBookYears && completeness.missingPre2004Seasons.length > 0 && (
+                <>
+                  {' '}
+                  · OU Career <span className="mono">{completeness.recordBookYears}</span>
                 </>
               )}
               {first3Summary && (
@@ -221,6 +228,81 @@ export function PlayerDossierDrawer({
         </div>
 
         <div className="drawer-body">
+          {completeness && completeness.status !== 'complete' && (
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: 10,
+                border: `1px solid ${completeness.missingBoxScore ? 'hsl(35 70% 78%)' : 'var(--border)'}`,
+                background: completeness.missingBoxScore ? 'var(--accent-amber-soft)' : 'var(--bg-subtle)',
+                marginBottom: 14,
+                fontSize: 12.5,
+                lineHeight: 1.55,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  fontWeight: 800,
+                  color: completeness.missingBoxScore ? 'var(--accent-amber)' : 'var(--ink-primary)',
+                  marginBottom: 5,
+                }}
+              >
+                {completeness.missingBoxScore ? <AlertTriangle size={14} /> : <Info size={14} />}
+                <span>
+                  {completeness.missingBoxScore && completeness.missingPbp
+                    ? 'Incomplete Archive Data — Missing Box Scores & Play-by-Play'
+                    : completeness.missingBoxScore
+                      ? 'Incomplete Archive Data — Missing Box Scores'
+                      : 'Partial Play-by-Play Coverage (Box Scores Complete)'}
+                </span>
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--ink-secondary)' }}>
+                {completeness.missingPre2004Seasons.length > 0 && (
+                  <li>
+                    <strong>Pre-2004–05 seasons missing:</strong> OU Record Book lists{' '}
+                    <span className="mono">{completeness.recordBookYears}</span>; box scores &amp; play-by-play are
+                    unavailable for{' '}
+                    <span className="mono">{completeness.missingPre2004Seasons.join(', ')}</span>.
+                  </li>
+                )}
+                {completeness.missingBoxScoreGames > 0 && (
+                  <li>
+                    <strong>Unarchived box scores:</strong> {completeness.missingBoxScoreGames}{' '}
+                    {completeness.missingBoxScoreGames === 1 ? 'game' : 'games'} without archived box scores during
+                    active seasons (
+                    <span className="mono">
+                      {completeness.missingBoxScoreSeasons
+                        .map((s) => `${s.season}: ${s.missingGames}`)
+                        .join(', ')}
+                    </span>
+                    ).
+                  </li>
+                )}
+                {!completeness.missingBoxScore && (
+                  <li>
+                    <strong>Box scores:</strong> 100% complete — career 3PM, 3PA, 3P%, FGA, and 3PAr include all games.
+                  </li>
+                )}
+                {completeness.missingPbp && (
+                  <li>
+                    <strong>Play-by-play missing:</strong> {completeness.missingPbpGames} tracked{' '}
+                    {completeness.missingPbpGames === 1 ? 'game' : 'games'}
+                    {completeness.missingPbpSeasons.length > 0 ? (
+                      <>
+                        {' '}
+                        in <span className="mono">{completeness.missingPbpSeasons.join(', ')}</span>
+                      </>
+                    ) : null}{' '}
+                    are box-score only (First 3s, Ast%, and Clutch 3s unavailable for those games).
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+
           <div className="dossier-cards">
             <div className="formula-box">
               <div className="formula-box-head">

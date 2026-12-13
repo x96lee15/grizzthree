@@ -341,6 +341,8 @@ def compute_deep_analytics(
     enriched_events_map: dict[tuple[str, str, str], list[dict[str, Any]]],
     boxscore_players_map: Optional[dict[tuple[str, str, str], list[dict[str, Any]]]] = None,
     player_2pa_map: Optional[dict[tuple[str, str, str], dict[str, int]]] = None,
+    player_career_years: Optional[dict[str, dict[str, Any]]] = None,
+    official_season_game_counts: Optional[dict[str, int]] = None,
 ) -> dict[str, Any]:
     """Compute comprehensive team, clutch, shot-creation, drought, player, and opponent 3PT analytics."""
     # --- 1. Winning Formula (game-level from CSV rows) ---
@@ -377,7 +379,10 @@ def compute_deep_analytics(
         s = str(v or "").strip()
         return int(s) if s and s.lstrip("-").isdigit() else None
 
+    scraped_games_by_season: collections.Counter[str] = collections.Counter()
     for r in rows:
+        if r.get("Season"):
+            scraped_games_by_season[r["Season"]] += 1
         res = r.get("Result")
         is_w = res == "W"
         is_l = res == "L"
@@ -541,6 +546,7 @@ def compute_deep_analytics(
             box_players = (boxscore_players_map or {}).get(key) or []
             game_2pa = (player_2pa_map or {}).get(key) or {}
             has_box_fga = bool(game_2pa)
+            box_seen_in_game: set[str] = set()
             for bp in box_players:
                 pname = normalize_player_name(bp.get("player")) or ""
                 pm = bp.get("made")
@@ -556,6 +562,9 @@ def compute_deep_analytics(
                         "a": 0,
                         "pbpTpa": 0,
                         "twoPa": 0,
+                        "pbpGames": 0,
+                        "boxOnlyGames": 0,
+                        "boxOnlySeasons": set(),
                         "assistedM": 0,
                         "clutchM": 0,
                         "games5Plus": 0,
@@ -573,6 +582,10 @@ def compute_deep_analytics(
                 if has_box_fga:
                     pc["pbpTpa"] += int(pa)
                 pc["seasons"].add(r["Season"])
+                if pname not in box_seen_in_game:
+                    box_seen_in_game.add(pname)
+                    pc["boxOnlyGames"] += 1
+                    pc["boxOnlySeasons"].add(r["Season"])
                 if pm >= 5:
                     pc["games5Plus"] += 1
                 if pm >= 7:
@@ -608,6 +621,9 @@ def compute_deep_analytics(
                         "a": 0,
                         "pbpTpa": 0,
                         "twoPa": 0,
+                        "pbpGames": 0,
+                        "boxOnlyGames": 0,
+                        "boxOnlySeasons": set(),
                         "assistedM": 0,
                         "clutchM": 0,
                         "games5Plus": 0,
@@ -620,6 +636,10 @@ def compute_deep_analytics(
                     },
                 )
                 pc["twoPa"] += int(cnt_2)
+                if pname_2 not in box_seen_in_game:
+                    box_seen_in_game.add(pname_2)
+                    pc["boxOnlyGames"] += 1
+                    pc["boxOnlySeasons"].add(r["Season"])
             continue
 
         oak_m_tot = _to_int(r.get("Oakland_3PM"))
@@ -772,6 +792,7 @@ def compute_deep_analytics(
 
         # Finalize per-game player records
         game_2pa = (player_2pa_map or {}).get(key) or {}
+        pbp_seen_in_game: set[str] = set()
         for pname, pg in per_game_player.items():
             pc = player_career.setdefault(
                 pname,
@@ -782,6 +803,9 @@ def compute_deep_analytics(
                     "a": 0,
                     "pbpTpa": 0,
                     "twoPa": 0,
+                    "pbpGames": 0,
+                    "boxOnlyGames": 0,
+                    "boxOnlySeasons": set(),
                     "assistedM": 0,
                     "clutchM": 0,
                     "games5Plus": 0,
@@ -798,6 +822,9 @@ def compute_deep_analytics(
             pc["a"] += pg["a"]
             if player_2pa_map is not None:
                 pc["pbpTpa"] += pg["a"]
+            if pname not in pbp_seen_in_game:
+                pbp_seen_in_game.add(pname)
+                pc["pbpGames"] += 1
             pc["assistedM"] += pg["ast"]
             pc["clutchM"] += pg["clutchM"]
             pc["seasons"].add(r["Season"])
@@ -840,6 +867,9 @@ def compute_deep_analytics(
                     "a": 0,
                     "pbpTpa": 0,
                     "twoPa": 0,
+                    "pbpGames": 0,
+                    "boxOnlyGames": 0,
+                    "boxOnlySeasons": set(),
                     "assistedM": 0,
                     "clutchM": 0,
                     "games5Plus": 0,
@@ -852,6 +882,9 @@ def compute_deep_analytics(
                 },
             )
             pc["twoPa"] += int(cnt_2)
+            if pname_2 not in pbp_seen_in_game:
+                pbp_seen_in_game.add(pname_2)
+                pc["pbpGames"] += 1
 
         # Clock-time 3PT droughts within this game
         total_game_sec = 2400 + max(0, max_period_seen - 2) * 300
@@ -916,6 +949,74 @@ def compute_deep_analytics(
         key=lambda x: (-x["threePm"], -x["pct3p"], x["player"]),
     )[:15]
 
+    # Compute per-season unarchived box-score gaps (e.g., 2004-05: 4, 2005-06: 1, 2006-07: 2)
+    season_missing_box: dict[str, int] = {}
+    for s_key, off_g in (official_season_game_counts or {}).items():
+        if s_key < "2004-05":
+            continue
+        actual_g = scraped_games_by_season.get(s_key, 0)
+        if off_g > actual_g:
+            season_missing_box[s_key] = off_g - actual_g
+
+    def _build_player_completeness(v: dict[str, Any]) -> dict[str, Any]:
+        pname = v["player"]
+        rb = (player_career_years or {}).get(pname) or {}
+        rb_seasons = list(rb.get("seasons") or [])
+        rb_years_display = rb.get("yearsDisplay") or None
+        missing_pre_2004 = sorted(s for s in rb_seasons if s < "2004-05")
+        known_archive_seasons = set(v["seasons"]) | {s for s in rb_seasons if s >= "2004-05"}
+        missing_box_seasons = [
+            {"season": s, "missingGames": season_missing_box[s]}
+            for s in sorted(known_archive_seasons)
+            if s in season_missing_box
+        ]
+        missing_box_games = sum(item["missingGames"] for item in missing_box_seasons)
+        missing_pbp_games = int(v.get("boxOnlyGames") or 0)
+        box_only_seasons = sorted(v.get("boxOnlySeasons") or set())
+        missing_box = bool(missing_pre_2004 or missing_box_games > 0)
+        missing_pbp = bool(missing_pbp_games > 0)
+
+        if missing_box and missing_pbp:
+            status = "missing_box_and_pbp"
+        elif missing_box:
+            status = "missing_box"
+        elif missing_pbp:
+            status = "missing_pbp"
+        else:
+            status = "complete"
+
+        parts: list[str] = []
+        if missing_pre_2004:
+            pre_lbl = ", ".join(missing_pre_2004)
+            rb_tag = f" (OU Record Book: {rb_years_display})" if rb_years_display else ""
+            parts.append(f"Box scores & play-by-play unavailable for pre-2004–05 season(s): {pre_lbl}{rb_tag}")
+        if missing_box_games > 0:
+            s_detail = ", ".join(f"{x['season']}: {x['missingGames']}" for x in missing_box_seasons)
+            parts.append(
+                f"Box scores missing for {missing_box_games} unarchived "
+                f"{'game' if missing_box_games == 1 else 'games'} ({s_detail})"
+            )
+        if missing_pbp_games > 0:
+            pbp_s = f" in {', '.join(box_only_seasons)}" if box_only_seasons else ""
+            parts.append(
+                f"Play-by-play missing for {missing_pbp_games} tracked "
+                f"{'game' if missing_pbp_games == 1 else 'games'}{pbp_s} "
+                f"(box-score totals included; First 3s, Ast%, & Clutch 3s unavailable)"
+            )
+
+        return {
+            "status": status,
+            "missingBoxScore": missing_box,
+            "missingPbp": missing_pbp,
+            "recordBookYears": rb_years_display,
+            "missingPre2004Seasons": missing_pre_2004,
+            "missingBoxScoreGames": missing_box_games,
+            "missingBoxScoreSeasons": missing_box_seasons,
+            "missingPbpGames": missing_pbp_games,
+            "missingPbpSeasons": box_only_seasons,
+            "note": "; ".join(parts) if parts else "Complete box-score and play-by-play coverage.",
+        }
+
     career_list = sorted(
         [
             {
@@ -939,6 +1040,7 @@ def compute_deep_analytics(
                 "bestGameDate": v["bestDate"],
                 "bestGameOpponent": v["bestOpp"],
                 "seasons": sorted(v["seasons"]),
+                "dataCompleteness": _build_player_completeness(v),
             }
             for v in player_career.values()
             if v["a"] >= 1

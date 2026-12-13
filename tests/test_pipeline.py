@@ -1019,6 +1019,100 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(len(fts), 2)
         self.assertEqual(fts[0]["player"], "Erik Kangas")
 
+    def test_player_data_completeness_flags_missing_box_and_pbp(self) -> None:
+        from ou_bball.pbp_analytics import compute_deep_analytics
+
+        rows = [
+            {
+                "Season": "2004-05",
+                "Game_Date": "2004-11-20",
+                "Game_ID": "espn_1",
+                "Location": "Away",
+                "Opponent": "Xavier",
+                "Result": "L",
+                "Oakland_Score": "58",
+                "Opponent_Score": "69",
+                "Oakland_3PM": "2",
+                "Oakland_3PA": "10",
+                "Opponent_3PM": "5",
+                "Opponent_3PA": "15",
+            },
+            {
+                "Season": "2014-15",
+                "Game_Date": "2015-01-10",
+                "Game_ID": "espn_2",
+                "Location": "Away",
+                "Opponent": "Detroit",
+                "Result": "L",
+                "Oakland_Score": "54",
+                "Opponent_Score": "74",
+                "Oakland_3PM": "3",
+                "Oakland_3PA": "8",
+                "Opponent_3PM": "7",
+                "Opponent_3PA": "18",
+            },
+            {
+                "Season": "2023-24",
+                "Game_Date": "2024-03-21",
+                "Game_ID": "1001",
+                "Location": "Neutral",
+                "Opponent": "Kentucky",
+                "Result": "W",
+                "Oakland_Score": "80",
+                "Opponent_Score": "76",
+                "Oakland_3PM": "10",
+                "Oakland_3PA": "20",
+                "Opponent_3PM": "9",
+                "Opponent_3PA": "28",
+            },
+        ]
+        events_map = {
+            ("2004-05", "2004-11-20", "espn_1"): [],
+            ("2014-15", "2015-01-10", "espn_2"): [],
+            ("2023-24", "2024-03-21", "1001"): [
+                {"period": 1, "clock": "18:00", "side": "oakland", "player": "Jack Gohlke", "made": True, "assisted_by": "Trey Townsend", "second_chance": False, "oak_score_before": 0, "opp_score_before": 0},
+            ],
+        }
+        box_map = {
+            ("2004-05", "2004-11-20", "espn_1"): [{"player": "Rawle Marshall", "made": 2, "attempts": 6}],
+            ("2014-15", "2015-01-10", "espn_2"): [{"player": "Max Hooper", "made": 3, "attempts": 8}],
+        }
+        two_pa_map = {
+            ("2004-05", "2004-11-20", "espn_1"): {"Rawle Marshall": 8},
+            ("2014-15", "2015-01-10", "espn_2"): {"Max Hooper": 0},
+            ("2023-24", "2024-03-21", "1001"): {"Jack Gohlke": 0},
+        }
+        career_years = {
+            "Rawle Marshall": {"yearsDisplay": "2002–05", "seasons": ["2002-03", "2003-04", "2004-05"]},
+            "Max Hooper": {"yearsDisplay": "2014–16", "seasons": ["2014-15", "2015-16"]},
+            "Jack Gohlke": {"yearsDisplay": "2023–24", "seasons": ["2023-24"]},
+        }
+        official_counts = {"2004-05": 5, "2014-15": 1, "2023-24": 1}
+
+        analytics = compute_deep_analytics(
+            rows,
+            events_map,
+            boxscore_players_map=box_map,
+            player_2pa_map=two_pa_map,
+            player_career_years=career_years,
+            official_season_game_counts=official_counts,
+        )
+        by_name = {p["player"]: p["dataCompleteness"] for p in analytics["playerCareer3pt"]}
+
+        self.assertEqual(by_name["Rawle Marshall"]["status"], "missing_box_and_pbp")
+        self.assertEqual(by_name["Rawle Marshall"]["missingPre2004Seasons"], ["2002-03", "2003-04"])
+        self.assertEqual(by_name["Rawle Marshall"]["missingBoxScoreGames"], 4)
+        self.assertEqual(by_name["Rawle Marshall"]["missingPbpGames"], 1)
+
+        self.assertEqual(by_name["Max Hooper"]["status"], "missing_pbp")
+        self.assertFalse(by_name["Max Hooper"]["missingBoxScore"])
+        self.assertTrue(by_name["Max Hooper"]["missingPbp"])
+        self.assertEqual(by_name["Max Hooper"]["missingPbpGames"], 1)
+
+        self.assertEqual(by_name["Jack Gohlke"]["status"], "complete")
+        self.assertFalse(by_name["Jack Gohlke"]["missingBoxScore"])
+        self.assertFalse(by_name["Jack Gohlke"]["missingPbp"])
+
 
 if __name__ == "__main__":
     unittest.main()

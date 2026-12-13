@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Flame, Search, Target, UserCheck } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, Flame, Info, Search, Target, UserCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -12,6 +12,7 @@ import type {
   CurrentRosterPayload,
   DeepAnalyticsPayload,
   GameRecord,
+  PlayerDataCompleteness,
   PlayerSummary,
 } from '../types';
 
@@ -77,6 +78,40 @@ export function PlayersView({
   const maxCount = players[0]?.first3Count || 1;
   const careerPlayers = deepAnalytics?.playerCareer3pt ?? [];
   const explosions = deepAnalytics?.topSingleGames ?? [];
+
+  const careerLookup = useMemo(() => {
+    const map = new Map<string, Career3ptPlayer>();
+    for (const cp of careerPlayers) {
+      map.set(canonicalPlayerKey(cp.player), cp);
+    }
+    return map;
+  }, [careerPlayers]);
+
+  const renderCompletenessBadge = (dc?: PlayerDataCompleteness) => {
+    if (!dc || dc.status === 'complete') return null;
+    if (dc.missingBoxScore) {
+      return (
+        <span
+          className="badge warn"
+          title={dc.note}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5 }}
+        >
+          <AlertTriangle size={10} />
+          {dc.missingPbp ? 'Partial Box & PBP' : 'Partial Box'}
+        </span>
+      );
+    }
+    return (
+      <span
+        className="badge neutral"
+        title={dc.note}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5 }}
+      >
+        <Info size={10} />
+        Partial PBP
+      </span>
+    );
+  };
 
   const currentWithFirst3Count = useMemo(
     () => players.filter((p) => rosterLookup.has(canonicalPlayerKey(p.player))).length,
@@ -378,6 +413,7 @@ export function PlayersView({
                 {filtered.map((p, idx) => {
                   const rosterEntry = rosterLookup.get(canonicalPlayerKey(p.player));
                   const rosterMeta = rosterEntry ? formatRosterMeta(rosterEntry) : '';
+                  const dc = careerLookup.get(canonicalPlayerKey(p.player))?.dataCompleteness;
                   return (
                     <tr
                       key={p.player}
@@ -399,12 +435,21 @@ export function PlayersView({
                               Current Roster{rosterMeta ? ` · ${rosterMeta}` : ''}
                             </span>
                           )}
+                          {renderCompletenessBadge(dc)}
                         </div>
                       </td>
                       <td className="mono" style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
                         {p.seasons.length === 1
                           ? p.seasons[0]
                           : `${p.seasons[0]} – ${p.seasons[p.seasons.length - 1]}`}
+                        {dc?.missingPre2004Seasons?.length && dc.recordBookYears ? (
+                          <span
+                            style={{ display: 'block', fontSize: 10.5, color: 'var(--accent-amber)' }}
+                            title={dc.note}
+                          >
+                            OU: {dc.recordBookYears}
+                          </span>
+                        ) : null}
                       </td>
                       <td className="num mono" style={{ fontWeight: 800, color: 'var(--accent-gold)' }}>
                         {p.first3Count}
@@ -451,7 +496,7 @@ export function PlayersView({
                   {renderCareerSortHeader('3PM', 'threePm')}
                   {renderCareerSortHeader('3PA', 'threePa')}
                   {renderCareerSortHeader('3P%', 'pct3p')}
-                  {renderCareerSortHeader('FGA', 'fga', 'Total Field Goals Attempted (2PA + 3PA across play-by-play games)')}
+                  {renderCareerSortHeader('FGA', 'fga', 'Total Field Goals Attempted (2PA + 3PA across play-by-play and box-score games)')}
                   {renderCareerSortHeader('3PAr', 'threePtAttemptRate', '3-Point Attempt Rate: percentage of total FGA taken from 3-point range (3PA / FGA)')}
                   {renderCareerSortHeader('Ast%', 'assistedPct')}
                   {renderCareerSortHeader('Clutch 3s', 'clutch3pm')}
@@ -481,12 +526,21 @@ export function PlayersView({
                               Current{rosterMeta ? ` · ${rosterMeta}` : ''}
                             </span>
                           )}
+                          {renderCompletenessBadge(p.dataCompleteness)}
                         </div>
                       </td>
                       <td className="mono" style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
                         {p.seasons.length === 1
                           ? p.seasons[0]
                           : `${p.seasons[0]} – ${p.seasons[p.seasons.length - 1]}`}
+                        {p.dataCompleteness?.missingPre2004Seasons?.length && p.dataCompleteness.recordBookYears ? (
+                          <span
+                            style={{ display: 'block', fontSize: 10.5, color: 'var(--accent-amber)' }}
+                            title={p.dataCompleteness.note}
+                          >
+                            OU: {p.dataCompleteness.recordBookYears}
+                          </span>
+                        ) : null}
                       </td>
                       <td className="num mono" style={{ fontWeight: 800, color: 'var(--accent-gold)' }}>
                         {p.threePm}
@@ -502,8 +556,8 @@ export function PlayersView({
                         style={{ color: p.fga ? 'var(--ink-secondary)' : 'var(--ink-muted)' }}
                         title={
                           p.fga && p.pbp3pa !== null && p.pbp3pa !== undefined
-                            ? `${p.pbp3pa.toLocaleString()} 3PA + ${(p.fga - p.pbp3pa).toLocaleString()} 2PA (PBP games)`
-                            : 'Play-by-play FGA unavailable for box-score-only games'
+                            ? `${p.pbp3pa.toLocaleString()} 3PA + ${(p.fga - p.pbp3pa).toLocaleString()} 2PA (PBP + box-score games)`
+                            : 'FGA unavailable'
                         }
                       >
                         {p.fga ? p.fga.toLocaleString() : '—'}
@@ -512,8 +566,8 @@ export function PlayersView({
                         className="num mono"
                         title={
                           p.fga && p.pbp3pa !== null && p.pbp3pa !== undefined
-                            ? `${p.pbp3pa.toLocaleString()} 3PA out of ${p.fga.toLocaleString()} total FGA (PBP games)`
-                            : 'Play-by-play FGA unavailable for box-score-only games'
+                            ? `${p.pbp3pa.toLocaleString()} 3PA out of ${p.fga.toLocaleString()} total FGA`
+                            : 'FGA unavailable'
                         }
                         style={{
                           fontWeight: (p.threePtAttemptRate ?? 0) >= 80 ? 800 : 600,
@@ -610,10 +664,12 @@ export function PlayersView({
 
         <div className="table-footer">
           <span>
-            Click any player row to inspect their archive dossier. Gold badges mark active{' '}
-            <strong>{rosterSeason}</strong> OU roster players.
+            Click any player row for full dossier. <span className="badge warn">Partial Box &amp; PBP</span> = missing
+            pre-2004–05 seasons or unarchived 2004–07 box scores;{' '}
+            <span className="badge neutral">Partial PBP</span> = box scores complete, play-by-play missing for some
+            games (hover badge for details).
           </span>
-          <span>Normalized aliases: Kahlil Felder → Kay Felder · Tray Maddox → Tray Maddox Jr.</span>
+          <span>Career years cross-checked against OU Record Book All-Time Letterwinners</span>
         </div>
       </section>
 
