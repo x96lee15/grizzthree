@@ -715,6 +715,7 @@ export default function App() {
         playerName={selectedPlayer}
         games={payload?.games ?? []}
         currentRoster={payload?.currentRoster}
+        deepAnalytics={payload?.deepAnalytics}
         onClose={() => setSelectedPlayer(null)}
         onSelectGame={(g) => {
           setSelectedPlayer(null);

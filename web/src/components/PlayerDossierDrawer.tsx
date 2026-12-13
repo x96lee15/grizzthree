@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
   canonicalPlayerKey,
@@ -9,12 +9,34 @@ import {
   formatRosterMeta,
   formatScore,
 } from '../analytics';
-import type { CurrentRosterPayload, GameRecord } from '../types';
+import type { CurrentRosterPayload, DeepAnalyticsPayload, GameRecord } from '../types';
+
+interface PlayerGameLine {
+  game: GameRecord;
+  made: number;
+  attempts: number;
+  pct: number;
+  assisted: number;
+  clutch: number;
+  isFirst3: boolean;
+}
+
+interface PlayerSeasonLine {
+  season: string;
+  games: number;
+  made: number;
+  attempts: number;
+  pct: number;
+  first3Count: number;
+  bestMade: number;
+  bestAttempts: number;
+}
 
 interface PlayerDossierDrawerProps {
   playerName: string | null;
   games: GameRecord[];
   currentRoster?: CurrentRosterPayload;
+  deepAnalytics?: DeepAnalyticsPayload;
   onClose: () => void;
   onSelectGame: (game: GameRecord) => void;
 }
@@ -23,26 +45,108 @@ export function PlayerDossierDrawer({
   playerName,
   games,
   currentRoster,
+  deepAnalytics,
   onClose,
   onSelectGame,
 }: PlayerDossierDrawerProps) {
-  const rosterEntry = useMemo(() => {
-    if (!playerName || !currentRoster) return null;
-    return buildRosterLookup(currentRoster).get(canonicalPlayerKey(playerName)) ?? null;
-  }, [playerName, currentRoster]);
-  const summary = useMemo(() => {
-    if (!playerName) return null;
-    return computePlayerSummaries(games).find((p) => p.player === playerName) ?? null;
-  }, [playerName, games]);
+  const [logMode, setLogMode] = useState<'all' | 'first3'>('all');
 
-  const bySeason = useMemo(() => {
-    if (!summary) return [];
-    const map = new Map<string, number>();
-    for (const g of summary.games) {
-      map.set(g.season, (map.get(g.season) ?? 0) + 1);
+  useEffect(() => {
+    setLogMode('all');
+  }, [playerName]);
+
+  const targetKey = useMemo(() => canonicalPlayerKey(playerName), [playerName]);
+
+  const rosterEntry = useMemo(() => {
+    if (!targetKey || !currentRoster) return null;
+    return buildRosterLookup(currentRoster).get(targetKey) ?? null;
+  }, [targetKey, currentRoster]);
+
+  const first3Summary = useMemo(() => {
+    if (!targetKey) return null;
+    return computePlayerSummaries(games).find((p) => canonicalPlayerKey(p.player) === targetKey) ?? null;
+  }, [targetKey, games]);
+
+  const careerStats = useMemo(() => {
+    if (!targetKey || !deepAnalytics) return null;
+    return deepAnalytics.playerCareer3pt.find((p) => canonicalPlayerKey(p.player) === targetKey) ?? null;
+  }, [targetKey, deepAnalytics]);
+
+  const playerGameLines = useMemo<PlayerGameLine[]>(() => {
+    if (!targetKey) return [];
+    const lines: PlayerGameLine[] = [];
+    for (const g of games) {
+      let made = 0;
+      let attempts = 0;
+      let assisted = 0;
+      let clutch = 0;
+      const isFirst3 = canonicalPlayerKey(g.first3ptPlayer) === targetKey;
+
+      if (g.threePtEvents.length > 0) {
+        for (const ev of g.threePtEvents) {
+          if (ev.side === 'oakland' && canonicalPlayerKey(ev.player) === targetKey) {
+            attempts += 1;
+            if (ev.made) {
+              made += 1;
+              if (ev.assistedBy) assisted += 1;
+              if (ev.clutch) clutch += 1;
+            }
+          }
+        }
+      } else if (g.boxscorePlayer3pt && g.boxscorePlayer3pt.length > 0) {
+        for (const bp of g.boxscorePlayer3pt) {
+          if (canonicalPlayerKey(bp.player) === targetKey) {
+            made += bp.made;
+            attempts += bp.attempts;
+          }
+        }
+      }
+
+      if (attempts > 0 || isFirst3) {
+        lines.push({
+          game: g,
+          made,
+          attempts,
+          pct: attempts > 0 ? (made / attempts) * 100 : 0,
+          assisted,
+          clutch,
+          isFirst3,
+        });
+      }
     }
-    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [summary]);
+    return lines.sort((a, b) => b.game.gameDate.localeCompare(a.game.gameDate));
+  }, [targetKey, games]);
+
+  const seasonBreakdown = useMemo<PlayerSeasonLine[]>(() => {
+    const map = new Map<string, PlayerSeasonLine>();
+    for (const line of playerGameLines) {
+      const s = line.game.season;
+      const cur = map.get(s) ?? {
+        season: s,
+        games: 0,
+        made: 0,
+        attempts: 0,
+        pct: 0,
+        first3Count: 0,
+        bestMade: 0,
+        bestAttempts: 0,
+      };
+      cur.games += 1;
+      cur.made += line.made;
+      cur.attempts += line.attempts;
+      if (line.isFirst3) cur.first3Count += 1;
+      if (line.made > cur.bestMade || (line.made === cur.bestMade && line.attempts < cur.bestAttempts)) {
+        cur.bestMade = line.made;
+        cur.bestAttempts = line.attempts;
+      }
+      map.set(s, cur);
+    }
+    const list = [...map.values()].sort((a, b) => b.season.localeCompare(a.season));
+    for (const item of list) {
+      item.pct = item.attempts > 0 ? (item.made / item.attempts) * 100 : 0;
+    }
+    return list;
+  }, [playerGameLines]);
 
   useEffect(() => {
     if (!playerName) return;
@@ -53,9 +157,25 @@ export function PlayerDossierDrawer({
     return () => window.removeEventListener('keydown', onKey);
   }, [playerName, onClose]);
 
-  if (!playerName || !summary) return null;
+  if (!playerName) return null;
 
-  const maxSeasonCnt = Math.max(...bySeason.map(([, c]) => c), 1);
+  const displayName = careerStats?.player ?? first3Summary?.player ?? playerName;
+  const totalMade = careerStats?.threePm ?? playerGameLines.reduce((s, l) => s + l.made, 0);
+  const totalAtt = careerStats?.threePa ?? playerGameLines.reduce((s, l) => s + l.attempts, 0);
+  const careerPct = careerStats?.pct3p ?? (totalAtt > 0 ? (totalMade / totalAtt) * 100 : 0);
+  const seasonsSpan =
+    seasonBreakdown.length > 0
+      ? seasonBreakdown.length === 1
+        ? seasonBreakdown[0].season
+        : `${seasonBreakdown[seasonBreakdown.length - 1].season}–${seasonBreakdown[0].season}`
+      : careerStats?.seasons?.length
+        ? careerStats.seasons.length === 1
+          ? careerStats.seasons[0]
+          : `${careerStats.seasons[0]}–${careerStats.seasons[careerStats.seasons.length - 1]}`
+        : null;
+
+  const first3Games = playerGameLines.filter((l) => l.isFirst3);
+  const displayedLines = logMode === 'first3' && first3Games.length > 0 ? first3Games : playerGameLines;
 
   return (
     <div className="drawer-backdrop" onClick={onClose} role="dialog" aria-modal="true">
@@ -64,7 +184,7 @@ export function PlayerDossierDrawer({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, letterSpacing: '-0.025em' }}>
-                {summary.player}
+                {displayName}
               </h2>
               {rosterEntry && (
                 <span className="badge gold">
@@ -74,15 +194,24 @@ export function PlayerDossierDrawer({
               )}
             </div>
             <div style={{ marginTop: 5, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-              <strong className="mono">{summary.first3Count}</strong> career first 3-pointers · Seasons{' '}
-              <span className="mono">
-                {summary.seasons[0]}
-                {summary.seasons.length > 1 ? `–${summary.seasons[summary.seasons.length - 1]}` : ''}
-              </span>{' '}
-              · Oakland record{' '}
               <strong className="mono">
-                {summary.wins}-{summary.losses} ({summary.winPct.toFixed(0)}%)
-              </strong>
+                {totalMade}–{totalAtt}
+              </strong>{' '}
+              3PT (<span className="mono">{careerPct.toFixed(1)}%</span>) across{' '}
+              <strong className="mono">{playerGameLines.length}</strong>{' '}
+              {playerGameLines.length === 1 ? 'game' : 'games'} w/ 3PA
+              {seasonsSpan && (
+                <>
+                  {' '}
+                  · Seasons <span className="mono">{seasonsSpan}</span>
+                </>
+              )}
+              {first3Summary && (
+                <>
+                  {' '}
+                  · <strong className="mono">{first3Summary.first3Count}</strong> first 3s
+                </>
+              )}
             </div>
           </div>
 
@@ -95,48 +224,152 @@ export function PlayerDossierDrawer({
           <div className="dossier-cards">
             <div className="formula-box">
               <div className="formula-box-head">
-                <span className="formula-box-title">Timing Profile</span>
+                <span className="formula-box-title">Career 3-Point Profile</span>
+                <span className="badge gold">{careerPct.toFixed(1)}%</span>
               </div>
               <div className="formula-big">
-                {summary.avgElapsedSec !== null ? `${formatElapsed(summary.avgElapsedSec)} avg` : 'Time N/A'}
+                {totalMade}–{totalAtt}
               </div>
-              <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                {summary.avgElapsedSec !== null ? (
+              <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+                {careerStats?.fga ? (
                   <>
-                    Fastest: <strong className="mono">{formatElapsed(summary.fastestSec)}</strong> · Latest:{' '}
-                    <strong className="mono">{formatElapsed(summary.latestSec)}</strong>
+                    FGA: <strong className="mono">{careerStats.fga.toLocaleString()}</strong> · 3PAr:{' '}
+                    <strong className="mono" style={{ color: 'var(--accent-gold)' }}>
+                      {careerStats.threePtAttemptRate?.toFixed(1)}%
+                    </strong>
+                    <br />
+                  </>
+                ) : null}
+                {careerStats ? (
+                  <>
+                    Ast%: <strong className="mono">{careerStats.assistedPct.toFixed(0)}%</strong> · Clutch 3s:{' '}
+                    <strong className="mono">{careerStats.clutch3pm}</strong> · 5+ 3PM:{' '}
+                    <strong className="mono">{careerStats.games5Plus}</strong>
+                    {careerStats.bestGame && careerStats.bestGame !== '0–0' && (
+                      <>
+                        <br />
+                        Best: <strong className="mono">{careerStats.bestGame}</strong>
+                        {careerStats.bestGameOpponent ? ` vs ${careerStats.bestGameOpponent}` : ''}
+                        {careerStats.bestGameDate ? ` (${careerStats.bestGameDate})` : ''}
+                      </>
+                    )}
                   </>
                 ) : (
-                  'Inferred from box score (sole Oakland 3PT scorer · no play-by-play clock)'
+                  <span>Archive 3-point shooting totals</span>
                 )}
               </div>
             </div>
 
             <div className="formula-box">
               <div className="formula-box-head">
-                <span className="formula-box-title">By Season</span>
+                <span className="formula-box-title">First 3-Pointer &amp; Timing</span>
+                <span className="badge neutral">{first3Summary?.first3Count ?? 0}</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
-                {bySeason.map(([season, cnt]) => (
-                  <div key={season} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5 }}>
-                    <span className="mono" style={{ width: 58, color: 'var(--ink-secondary)' }}>
-                      {season}
-                    </span>
-                    <div className="bar-meter" style={{ flex: 1, width: 'auto' }}>
-                      <div className="bar-meter-fill" style={{ width: `${(cnt / maxSeasonCnt) * 100}%` }} />
-                    </div>
-                    <span className="mono" style={{ width: 24, textAlign: 'right', fontWeight: 700 }}>
-                      {cnt}
-                    </span>
+              {first3Summary ? (
+                <>
+                  <div className="formula-big">
+                    {first3Summary.avgElapsedSec !== null
+                      ? `${formatElapsed(first3Summary.avgElapsedSec)} avg`
+                      : 'Time N/A'}
                   </div>
-                ))}
-              </div>
+                  <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+                    {first3Summary.avgElapsedSec !== null ? (
+                      <>
+                        Fastest: <strong className="mono">{formatElapsed(first3Summary.fastestSec)}</strong> · Latest:{' '}
+                        <strong className="mono">{formatElapsed(first3Summary.latestSec)}</strong>
+                      </>
+                    ) : (
+                      'Inferred from box score (sole Oakland 3PT scorer · no play-by-play clock)'
+                    )}
+                    <br />
+                    Team record when hitting 1st 3:{' '}
+                    <strong className="mono">
+                      {first3Summary.wins}–{first3Summary.losses} ({first3Summary.winPct.toFixed(0)}%)
+                    </strong>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="formula-big" style={{ color: 'var(--ink-muted)' }}>
+                    0 first 3s
+                  </div>
+                  <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                    Never hit Oakland&apos;s opening 3-pointer of a game in the tracked archive.
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
+          {seasonBreakdown.length > 0 && (
+            <section className="panel">
+              <div className="panel-header">
+                <h3 className="panel-title">Season-by-Season 3-Point Breakdown ({seasonBreakdown.length})</h3>
+              </div>
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Season</th>
+                      <th className="num">Games w/ 3PA</th>
+                      <th className="num">3PM–3PA</th>
+                      <th className="num">3P%</th>
+                      <th className="num">1st 3s</th>
+                      <th className="num">Best</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {seasonBreakdown.map((s) => (
+                      <tr key={s.season}>
+                        <td className="mono" style={{ fontWeight: 700 }}>
+                          {s.season}
+                        </td>
+                        <td className="num mono">{s.games}</td>
+                        <td className="num mono">
+                          {s.made}–{s.attempts}
+                        </td>
+                        <td className="num mono" style={{ fontWeight: 700 }}>
+                          {s.pct.toFixed(1)}%
+                        </td>
+                        <td className="num mono" style={{ color: s.first3Count > 0 ? 'var(--accent-gold)' : 'var(--ink-muted)', fontWeight: s.first3Count > 0 ? 700 : 400 }}>
+                          {s.first3Count}
+                        </td>
+                        <td className="num mono" style={{ color: 'var(--ink-secondary)' }}>
+                          {s.bestMade}–{s.bestAttempts}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
           <section className="panel">
             <div className="panel-header">
-              <h3 className="panel-title">Games With Oakland&apos;s First 3-Pointer ({summary.games.length})</h3>
+              <h3 className="panel-title">
+                {logMode === 'first3'
+                  ? `Games With Oakland's First 3-Pointer (${first3Games.length})`
+                  : `All Games With 3-Point Attempts (${playerGameLines.length})`}
+              </h3>
+              {first3Games.length > 0 && (
+                <div className="segmented" role="group" aria-label="Player game log filter">
+                  <button
+                    type="button"
+                    className={`segmented-btn ${logMode === 'all' ? 'active' : ''}`}
+                    onClick={() => setLogMode('all')}
+                  >
+                    All 3PT ({playerGameLines.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={`segmented-btn ${logMode === 'first3' ? 'active' : ''}`}
+                    onClick={() => setLogMode('first3')}
+                  >
+                    First 3s ({first3Games.length})
+                  </button>
+                </div>
+              )}
             </div>
             <div className="table-scroll">
               <table className="data-table">
@@ -145,12 +378,13 @@ export function PlayerDossierDrawer({
                     <th>Date</th>
                     <th>Opponent</th>
                     <th>Score</th>
-                    <th className="num">1st 3 Time</th>
-                    <th className="num">OU 3PT</th>
+                    <th className="num">Player 3PT</th>
+                    <th className="num">3P%</th>
+                    <th className="num">{logMode === 'first3' ? '1st 3 Time' : 'Notes'}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {summary.games.map((g) => (
+                  {displayedLines.map(({ game: g, made, attempts, pct, isFirst3 }) => (
                     <tr
                       key={`${g.gameDate}-${g.gameId}`}
                       className="clickable"
@@ -164,25 +398,41 @@ export function PlayerDossierDrawer({
                         </span>
                         <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                       </td>
-                      <td className="num mono">
-                        {g.first3ptElapsedSec !== null ? (
-                          <>
-                            {formatPeriodShort(g.first3ptPeriod)} {g.first3ptClock}{' '}
-                            <span style={{ color: 'var(--ink-muted)', fontSize: 11.5 }}>
-                              ({formatElapsed(g.first3ptElapsedSec)})
-                            </span>
-                          </>
-                        ) : (
-                          <span style={{ color: 'var(--ink-muted)', fontSize: 11.5 }} title="Inferred from box score (sole Oakland 3PT scorer)">
-                            Box score (time N/A)
-                          </span>
-                        )}
+                      <td className="num mono" style={{ fontWeight: 700, color: made >= 5 ? 'var(--accent-gold)' : 'var(--ink-primary)' }}>
+                        {made}–{attempts}
+                      </td>
+                      <td className="num mono" style={{ color: 'var(--ink-secondary)' }}>
+                        {attempts > 0 ? `${pct.toFixed(1)}%` : '—'}
                       </td>
                       <td className="num mono">
-                        {g.oakland3pm}-{g.oakland3pa}
+                        {isFirst3 ? (
+                          g.first3ptElapsedSec !== null ? (
+                            <span title={`Hit Oakland's first 3PT (${formatElapsed(g.first3ptElapsedSec)} elapsed)`}>
+                              <span className="badge gold" style={{ marginRight: 5 }}>
+                                1st 3
+                              </span>
+                              <span style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                                {formatPeriodShort(g.first3ptPeriod)} {g.first3ptClock}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="badge gold" title="Inferred from box score (sole Oakland 3PT scorer)">
+                              1st 3 (Box)
+                            </span>
+                          )
+                        ) : (
+                          <span style={{ color: 'var(--ink-muted)' }}>—</span>
+                        )}
                       </td>
                     </tr>
                   ))}
+                  {displayedLines.length === 0 && (
+                    <tr>
+                      <td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>
+                        No tracked 3-point attempts in the archive yet.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
