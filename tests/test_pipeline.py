@@ -1080,12 +1080,13 @@ class CurrentRosterTests(unittest.TestCase):
         two_pa_map = {
             ("2004-05", "2004-11-20", "espn_1"): {"Rawle Marshall": 8},
             ("2014-15", "2015-01-10", "espn_2"): {"Max Hooper": 0},
-            ("2023-24", "2024-03-21", "1001"): {"Jack Gohlke": 0},
+            ("2023-24", "2024-03-21", "1001"): {"Jack Gohlke": 0, "Isaiah Brock": 5},
         }
         career_years = {
             "Rawle Marshall": {"yearsDisplay": "2002–05", "seasons": ["2002-03", "2003-04", "2004-05"]},
             "Max Hooper": {"yearsDisplay": "2014–16", "seasons": ["2014-15", "2015-16"]},
             "Jack Gohlke": {"yearsDisplay": "2023–24", "seasons": ["2023-24"]},
+            "Evan Solomon": {"yearsDisplay": "2022–24", "seasons": ["2022-23", "2023-24"]},
         }
         official_counts = {"2004-05": 5, "2014-15": 1, "2023-24": 1}
 
@@ -1112,6 +1113,18 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(by_name["Jack Gohlke"]["status"], "complete")
         self.assertFalse(by_name["Jack Gohlke"]["missingBoxScore"])
         self.assertFalse(by_name["Jack Gohlke"]["missingPbp"])
+
+        by_player = {p["player"]: p for p in analytics["playerCareer3pt"]}
+        self.assertIn("Isaiah Brock", by_player)
+        self.assertEqual(by_player["Isaiah Brock"]["threePa"], 0)
+        self.assertEqual(by_player["Isaiah Brock"]["fga"], 5)
+        self.assertEqual(by_player["Isaiah Brock"]["threePtAttemptRate"], 0.0)
+        self.assertEqual(by_player["Isaiah Brock"]["seasons"], ["2023-24"])
+        self.assertIn("Evan Solomon", by_player)
+        self.assertEqual(by_player["Evan Solomon"]["threePa"], 0)
+        self.assertEqual(by_player["Evan Solomon"]["fga"], 0)
+        self.assertIsNone(by_player["Evan Solomon"]["threePtAttemptRate"])
+        self.assertEqual(by_player["Evan Solomon"]["seasons"], ["2022-23", "2023-24"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowDown, ArrowUp, Flame, Info, Search, Target, UserCheck } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, Ban, Flame, Info, Search, Target, UserCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -66,6 +66,7 @@ export function PlayersView({
   const [careerSortKey, setCareerSortKey] = useState<CareerSortKey>('threePm');
   const [careerSortDir, setCareerSortDir] = useState<'asc' | 'desc'>('desc');
   const [careerMin3pm, setCareerMin3pm] = useState(10);
+  const [onlyZero3pa, setOnlyZero3pa] = useState(false);
 
   const gameLookup = useMemo(() => {
     const map = new Map<string, GameRecord>();
@@ -121,6 +122,11 @@ export function PlayersView({
   const currentCareerCount = useMemo(
     () => careerPlayers.filter((p) => rosterLookup.has(canonicalPlayerKey(p.player))).length,
     [careerPlayers, rosterLookup],
+  );
+
+  const zero3paCount = useMemo(
+    () => careerPlayers.filter((p) => p.threePa === 0).length,
+    [careerPlayers],
   );
 
   const awaitingFirst3Roster = useMemo(() => {
@@ -184,8 +190,13 @@ export function PlayersView({
   const filteredCareer = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = careerPlayers.filter((p) => {
-      if (onlyCurrentRoster && !rosterLookup.has(canonicalPlayerKey(p.player))) return false;
-      if (!onlyCurrentRoster && p.threePm < careerMin3pm) return false;
+      if (onlyZero3pa) {
+        if (p.threePa !== 0) return false;
+      } else if (onlyCurrentRoster) {
+        if (!rosterLookup.has(canonicalPlayerKey(p.player))) return false;
+      } else {
+        if (p.threePa < 1 || p.threePm < careerMin3pm) return false;
+      }
       if (!q) return true;
       const rp = rosterLookup.get(canonicalPlayerKey(p.player));
       return (
@@ -198,12 +209,12 @@ export function PlayersView({
     return [...list].sort((a: Career3ptPlayer, b: Career3ptPlayer) => {
       const av = a[careerSortKey] ?? null;
       const bv = b[careerSortKey] ?? null;
-      if (av === null && bv === null) return b.threePm - a.threePm;
+      if (av === null && bv === null) return b.threePm - a.threePm || (b.fga ?? 0) - (a.fga ?? 0);
       if (av === null) return 1;
       if (bv === null) return -1;
-      return ((av as number) - (bv as number)) * dir || b.threePm - a.threePm;
+      return ((av as number) - (bv as number)) * dir || b.threePm - a.threePm || (b.fga ?? 0) - (a.fga ?? 0);
     });
-  }, [careerPlayers, search, onlyCurrentRoster, careerMin3pm, rosterLookup, careerSortKey, careerSortDir]);
+  }, [careerPlayers, search, onlyCurrentRoster, onlyZero3pa, careerMin3pm, rosterLookup, careerSortKey, careerSortDir]);
 
   const filteredExplosions = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -308,7 +319,10 @@ export function PlayersView({
               <button
                 type="button"
                 className={`pill-btn ${onlyCurrentRoster ? 'active' : ''}`}
-                onClick={() => setOnlyCurrentRoster((v) => !v)}
+                onClick={() => {
+                  setOnlyZero3pa(false);
+                  setOnlyCurrentRoster((v) => !v);
+                }}
                 style={
                   onlyCurrentRoster
                     ? { background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#ffffff' }
@@ -343,10 +357,15 @@ export function PlayersView({
                     <button
                       key={n}
                       type="button"
-                      className={`pill-btn ${!onlyCurrentRoster && careerMin3pm === n ? 'active' : ''}`}
+                      className={`pill-btn ${!onlyCurrentRoster && !onlyZero3pa && careerMin3pm === n ? 'active' : ''}`}
                       onClick={() => {
                         setOnlyCurrentRoster(false);
+                        setOnlyZero3pa(false);
                         setCareerMin3pm(n);
+                        if (careerSortKey === 'fga') {
+                          setCareerSortKey('threePm');
+                          setCareerSortDir('desc');
+                        }
                       }}
                     >
                       {n === 0 ? 'All Shooters' : `${n}+ 3PM`}
@@ -354,14 +373,15 @@ export function PlayersView({
                   ))}
                   <button
                     type="button"
-                    className={`pill-btn ${careerSortKey === 'threePtAttemptRate' ? 'active' : ''}`}
+                    className={`pill-btn ${!onlyZero3pa && careerSortKey === 'threePtAttemptRate' ? 'active' : ''}`}
                     style={
-                      careerSortKey === 'threePtAttemptRate'
+                      !onlyZero3pa && careerSortKey === 'threePtAttemptRate'
                         ? { background: 'var(--accent-gold)', borderColor: 'var(--accent-gold)', color: '#ffffff' }
                         : undefined
                     }
                     title="Sort by 3-Point Attempt Rate (3PA / FGA) to highlight pure 3-point specialists (min 10+ 3PM)"
                     onClick={() => {
+                      setOnlyZero3pa(false);
                       if (careerSortKey === 'threePtAttemptRate') {
                         setCareerSortKey('threePm');
                         setCareerSortDir('desc');
@@ -376,6 +396,34 @@ export function PlayersView({
                       <Target size={12} /> 3PT Specialists (3PAr)
                     </span>
                   </button>
+                  {zero3paCount > 0 && (
+                    <button
+                      type="button"
+                      className={`pill-btn ${onlyZero3pa ? 'active' : ''}`}
+                      style={
+                        onlyZero3pa
+                          ? { background: 'var(--accent-red)', borderColor: 'var(--accent-red)', color: '#ffffff' }
+                          : undefined
+                      }
+                      title="Red-Light Club: players with zero 3-point attempts in the tracked archive (inside-only and 0-FGA letterwinners/roster)"
+                      onClick={() => {
+                        if (onlyZero3pa) {
+                          setOnlyZero3pa(false);
+                          setCareerSortKey('threePm');
+                          setCareerSortDir('desc');
+                        } else {
+                          setOnlyCurrentRoster(false);
+                          setOnlyZero3pa(true);
+                          setCareerSortKey('fga');
+                          setCareerSortDir('desc');
+                        }
+                      }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <Ban size={12} /> Red-Light Club (0 3PA)
+                      </span>
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -553,14 +601,14 @@ export function PlayersView({
                       </td>
                       <td
                         className="num mono"
-                        style={{ color: p.fga ? 'var(--ink-secondary)' : 'var(--ink-muted)' }}
+                        style={{ color: p.fga !== null && p.fga !== undefined ? 'var(--ink-secondary)' : 'var(--ink-muted)' }}
                         title={
-                          p.fga && p.pbp3pa !== null && p.pbp3pa !== undefined
+                          p.fga !== null && p.fga !== undefined && p.pbp3pa !== null && p.pbp3pa !== undefined
                             ? `${p.pbp3pa.toLocaleString()} 3PA + ${(p.fga - p.pbp3pa).toLocaleString()} 2PA (PBP + box-score games)`
                             : 'FGA unavailable'
                         }
                       >
-                        {p.fga ? p.fga.toLocaleString() : '—'}
+                        {p.fga !== null && p.fga !== undefined ? p.fga.toLocaleString() : '—'}
                       </td>
                       <td
                         className="num mono"

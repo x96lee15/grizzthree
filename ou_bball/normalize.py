@@ -22,6 +22,7 @@ _PLAYER_ALIAS_MAP = {
     "christopher gettelfinger": "CJ Gettelfinger",
     "kenny pittman": "Kenny Pittman Jr.",
     "b.-jay walker": "B-Jay Walker",
+    "nathan ahner": "Nate Ahner",
 }
 
 # Common opponent name canonicalization rules applied after stripping rankings/notes.

@@ -343,6 +343,8 @@ def compute_deep_analytics(
     player_2pa_map: Optional[dict[tuple[str, str, str], dict[str, int]]] = None,
     player_career_years: Optional[dict[str, dict[str, Any]]] = None,
     official_season_game_counts: Optional[dict[str, int]] = None,
+    current_roster_players: Optional[list[dict[str, Any]]] = None,
+    current_roster_season: Optional[str] = None,
 ) -> dict[str, Any]:
     """Compute comprehensive team, clutch, shot-creation, drought, player, and opponent 3PT analytics."""
     # --- 1. Winning Formula (game-level from CSV rows) ---
@@ -636,6 +638,7 @@ def compute_deep_analytics(
                     },
                 )
                 pc["twoPa"] += int(cnt_2)
+                pc["seasons"].add(r["Season"])
                 if pname_2 not in box_seen_in_game:
                     box_seen_in_game.add(pname_2)
                     pc["boxOnlyGames"] += 1
@@ -882,6 +885,7 @@ def compute_deep_analytics(
                 },
             )
             pc["twoPa"] += int(cnt_2)
+            pc["seasons"].add(r["Season"])
             if pname_2 not in pbp_seen_in_game:
                 pbp_seen_in_game.add(pname_2)
                 pc["pbpGames"] += 1
@@ -1017,16 +1021,76 @@ def compute_deep_analytics(
             "note": "; ".join(parts) if parts else "Complete box-score and play-by-play coverage.",
         }
 
+    # Include official Record Book letterwinners active >= 2004-05 and current-roster players
+    # who have 0 tracked 2PA and 0 tracked 3PA (so the "0 3PA Only" list covers every player).
+    existing_lower = {k.lower() for k in player_career}
+    for rb_name, rb_info in (player_career_years or {}).items():
+        modern_seasons = [s for s in (rb_info.get("seasons") or []) if s >= "2004-05"]
+        if not modern_seasons:
+            continue
+        norm_rb = normalize_player_name(rb_name) or rb_name
+        if norm_rb.lower() in existing_lower:
+            continue
+        existing_lower.add(norm_rb.lower())
+        player_career[norm_rb] = {
+            "player": norm_rb,
+            "games": 0,
+            "m": 0,
+            "a": 0,
+            "pbpTpa": 0,
+            "twoPa": 0,
+            "pbpGames": 0,
+            "boxOnlyGames": 0,
+            "boxOnlySeasons": set(),
+            "assistedM": 0,
+            "clutchM": 0,
+            "games5Plus": 0,
+            "games7Plus": 0,
+            "bestM": 0,
+            "bestA": 0,
+            "bestDate": "",
+            "bestOpp": "",
+            "seasons": set(modern_seasons),
+            "zeroFgaEntry": True,
+        }
+
+    for rp in current_roster_players or []:
+        norm_rp = normalize_player_name(rp.get("name")) or ""
+        if not norm_rp or norm_rp.lower() in existing_lower:
+            continue
+        existing_lower.add(norm_rp.lower())
+        player_career[norm_rp] = {
+            "player": norm_rp,
+            "games": 0,
+            "m": 0,
+            "a": 0,
+            "pbpTpa": 0,
+            "twoPa": 0,
+            "pbpGames": 0,
+            "boxOnlyGames": 0,
+            "boxOnlySeasons": set(),
+            "assistedM": 0,
+            "clutchM": 0,
+            "games5Plus": 0,
+            "games7Plus": 0,
+            "bestM": 0,
+            "bestA": 0,
+            "bestDate": "",
+            "bestOpp": "",
+            "seasons": {current_roster_season} if current_roster_season else set(),
+            "zeroFgaEntry": True,
+        }
+
     career_list = sorted(
         [
             {
                 "player": v["player"],
-                "games": v["games"],
+                "games": v["games"] if v["a"] >= 1 else (v["pbpGames"] + v["boxOnlyGames"]),
                 "threePm": v["m"],
                 "threePa": v["a"],
                 "pct3p": _pct3(v["m"], v["a"]),
-                "fga": (v["pbpTpa"] + v["twoPa"]) if (v["pbpTpa"] + v["twoPa"]) > 0 else None,
-                "pbp3pa": v["pbpTpa"] if (v["pbpTpa"] + v["twoPa"]) > 0 else None,
+                "fga": 0 if v.get("zeroFgaEntry") else ((v["pbpTpa"] + v["twoPa"]) if (v["pbpTpa"] + v["twoPa"]) > 0 else None),
+                "pbp3pa": 0 if v.get("zeroFgaEntry") else (v["pbpTpa"] if (v["pbpTpa"] + v["twoPa"]) > 0 else None),
                 "threePtAttemptRate": (
                     _pct3(v["pbpTpa"], v["pbpTpa"] + v["twoPa"])
                     if (v["pbpTpa"] + v["twoPa"]) > 0
@@ -1043,9 +1107,9 @@ def compute_deep_analytics(
                 "dataCompleteness": _build_player_completeness(v),
             }
             for v in player_career.values()
-            if v["a"] >= 1
+            if v["a"] >= 1 or v["twoPa"] >= 1 or v.get("zeroFgaEntry")
         ],
-        key=lambda x: (-x["threePm"], -x["pct3p"], x["player"]),
+        key=lambda x: (-x["threePm"], -x["threePa"], -(x["fga"] if x["fga"] is not None else -1), x["player"]),
     )
 
     opponent_list = sorted(

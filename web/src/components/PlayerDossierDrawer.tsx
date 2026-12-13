@@ -195,12 +195,30 @@ export function PlayerDossierDrawer({
               )}
             </div>
             <div style={{ marginTop: 5, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-              <strong className="mono">
-                {totalMade}–{totalAtt}
-              </strong>{' '}
-              3PT (<span className="mono">{careerPct.toFixed(1)}%</span>) across{' '}
-              <strong className="mono">{playerGameLines.length}</strong>{' '}
-              {playerGameLines.length === 1 ? 'game' : 'games'} w/ 3PA
+              {totalAtt === 0 && careerStats ? (
+                careerStats.fga ? (
+                  <>
+                    <strong className="mono">0–0</strong> 3PT ·{' '}
+                    <strong className="mono">{careerStats.fga.toLocaleString()}</strong> FGA (
+                    <span className="mono">0.0%</span> 3PAr) across{' '}
+                    <strong className="mono">{careerStats.games}</strong>{' '}
+                    {careerStats.games === 1 ? 'game' : 'games'} w/ FGA
+                  </>
+                ) : (
+                  <>
+                    <strong className="mono">0–0</strong> 3PT · <strong className="mono">0</strong> FGA tracked
+                  </>
+                )
+              ) : (
+                <>
+                  <strong className="mono">
+                    {totalMade}–{totalAtt}
+                  </strong>{' '}
+                  3PT (<span className="mono">{careerPct.toFixed(1)}%</span>) across{' '}
+                  <strong className="mono">{playerGameLines.length}</strong>{' '}
+                  {playerGameLines.length === 1 ? 'game' : 'games'} w/ 3PA
+                </>
+              )}
               {seasonsSpan && (
                 <>
                   {' '}
@@ -511,7 +529,11 @@ export function PlayerDossierDrawer({
                   {displayedLines.length === 0 && (
                     <tr>
                       <td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>
-                        No tracked 3-point attempts in the archive yet.
+                        {totalAtt === 0 && careerStats
+                          ? careerStats.fga
+                            ? `No 3-point attempts in the tracked archive (${careerStats.fga.toLocaleString()} career 2-point field goal attempts tracked).`
+                            : 'No field goal attempts (2PA or 3PA) recorded in the tracked archive.'
+                          : 'No tracked 3-point attempts in the archive yet.'}
                       </td>
                     </tr>
                   )}

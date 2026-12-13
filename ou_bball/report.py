@@ -1333,6 +1333,8 @@ def export_web_dataset(
         player_2pa_map=player_2pa_map,
         player_career_years=player_career_years,
         official_season_game_counts=official_season_game_counts,
+        current_roster_players=current_roster.get("players") or [],
+        current_roster_season=current_roster.get("season"),
     )
     historical_recordbook = load_recordbook_seasons(path=recordbook_seasons_path)
     payload = {
