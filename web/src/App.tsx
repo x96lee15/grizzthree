@@ -696,8 +696,7 @@ export default function App() {
         <div className="app-footer-inner">
           <span>GrizzThree · Oakland University Men&apos;s Basketball 3-Point Analytics</span>
           <span>
-            Source: goldengrizzlies.com official box scores &amp; play-by-play · Generated via{' '}
-            <code className="mono">python main.py run</code>
+            Sources: goldengrizzlies.com official box scores, play-by-play &amp; OU Record Book · ESPN · Sports-Reference
           </span>
         </div>
       </footer>
