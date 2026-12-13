@@ -373,6 +373,23 @@ def parse_sidearm_game(
         e["team_side"] = team_side
         plays.append(e)
 
+    # Guard against corrupted Sidearm feeds that append 10-minute women's Q3/Q4 quarters
+    # after a regulation men's game (e.g. 2019-02-09 at Northern Kentucky). NCAA men's
+    # overtime periods are strictly 5:00, so any period >= 3 containing shot plays with
+    # clock > 05:00 is leaked non-OT data and must be excluded.
+    bogus_periods: set[int] = set()
+    for pl in plays:
+        per = pl.get("period")
+        if not isinstance(per, int) or per < 3 or pl.get("event_type") != "shot":
+            continue
+        clk = str(pl.get("clock") or "")
+        if re.fullmatch(r"\d{1,2}:\d{2}", clk):
+            mins, secs = map(int, clk.split(":"))
+            if mins * 60 + secs > 300:
+                bogus_periods.add(per)
+    if bogus_periods:
+        plays = [pl for pl in plays if pl.get("period") not in bogus_periods]
+
     if not plays and not box:
         return None
 

@@ -913,6 +913,31 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertFalse(is_streak_close_call({"threePm": 6, "first3ptPeriod": "1", "first3ptElapsedSec": 120}))
         self.assertFalse(is_streak_close_call({"threePm": 0, "first3ptPeriod": None, "first3ptElapsedSec": None}))
 
+    def test_sidearm_parser_drops_leaked_ten_minute_period_3_quarters(self) -> None:
+        html = """
+        <html><body>
+          <div id="period-1"><table class="play-by-play">
+            <thead><tr><th>Time</th><th>OAK</th><th>Score</th><th></th><th>Score</th><th>NKU</th></tr></thead>
+            <tbody>
+              <tr><td>18:10</td><td>GOOD 3PTR by CUMBERLAND,JAEVIN</td><td>3</td><td>-</td><td>0</td><td></td></tr>
+            </tbody>
+          </table></div>
+          <div id="period-3"><table class="play-by-play">
+            <thead><tr><th>Time</th><th>OAK</th><th>Score</th><th></th><th>Score</th><th>NKU</th></tr></thead>
+            <tbody>
+              <tr><td>09:45</td><td>MISS JUMPER by 05</td><td>64</td><td>-</td><td>79</td><td></td></tr>
+              <tr><td>00:49</td><td>GOOD 3PTR by 00</td><td>76</td><td>-</td><td>98</td><td></td></tr>
+            </tbody>
+          </table></div>
+        </body></html>
+        """
+        parsed = parse_sidearm_game(html, location="Away", opponent_name="Northern Kentucky")
+        self.assertIsNotNone(parsed)
+        assert parsed is not None
+        self.assertEqual(len(parsed.plays), 1)
+        self.assertEqual(parsed.plays[0]["period"], 1)
+        self.assertEqual(parsed.plays[0]["player"], "Jaevin Cumberland")
+
 
 if __name__ == "__main__":
     unittest.main()

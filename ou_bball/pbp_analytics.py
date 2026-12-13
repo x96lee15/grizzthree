@@ -732,7 +732,7 @@ def compute_deep_analytics(
                     )
 
             # Per-player career & per-game accumulation
-            if player != "Team":
+            if player != "Team" and not player.isdigit():
                 pg = per_game_player.setdefault(player, {"m": 0, "a": 0, "ast": 0, "clutchM": 0})
                 pg["a"] += 1
                 if made:
