@@ -102,11 +102,78 @@ _OPPONENT_EXACT_MAP = {
     "arizona st.": "Arizona State",
     "rochester college": "Rochester Christian",
     "rochester": "Rochester Christian",
+    "rochester university": "Rochester Christian",
     "rochester christian": "Rochester Christian",
+    "michigan christian": "Rochester Christian",
+    "tri-state": "Trine",
+    "trine": "Trine",
+    "louisiana": "Louisiana",
+    "louisiana-lafayette": "Louisiana",
+    "centenary": "Centenary",
+    "centenary college": "Centenary",
+    "defiance": "Defiance",
+    "defiance college": "Defiance",
     "st. francis brooklyn": "St. Francis Brooklyn",
     "st. xavier": "St. Xavier",
     "michigan-dearborn": "Michigan-Dearborn",
 }
+
+# Season-aware historical school names keyed by modern canonical name.
+# Each entry is an ordered list of (first_season_start_year, era_name) descending.
+_HISTORICAL_OPPONENT_ERAS: dict[str, list[tuple[int, str]]] = {
+    "IU Indy": [
+        (2024, "IU Indy"),
+        (0, "IUPUI"),
+    ],
+    "Purdue Fort Wayne": [
+        (2018, "Purdue Fort Wayne"),
+        (2016, "Fort Wayne"),
+        (0, "IPFW"),
+    ],
+    "Kansas City": [
+        (2019, "Kansas City"),
+        (0, "UMKC"),
+    ],
+    "Detroit Mercy": [
+        (2016, "Detroit Mercy"),
+        (0, "Detroit"),
+    ],
+    "Rochester Christian": [
+        (2024, "Rochester Christian"),
+        (2019, "Rochester University"),
+        (1997, "Rochester College"),
+        (0, "Michigan Christian"),
+    ],
+    "Louisiana": [
+        (2017, "Louisiana"),
+        (0, "Louisiana-Lafayette"),
+    ],
+    "Trine": [
+        (2008, "Trine"),
+        (0, "Tri-State"),
+    ],
+}
+
+
+def _parse_season_start_year(season: Optional[str]) -> Optional[int]:
+    if not season:
+        return None
+    m = re.match(r"^\s*(\d{4})\b", str(season))
+    return int(m.group(1)) if m else None
+
+
+def _apply_historical_opponent_name(canonical: str, season: Optional[str]) -> str:
+    """Return what a renamed school was called during the given season (e.g. '2010-11')."""
+    eras = _HISTORICAL_OPPONENT_ERAS.get(canonical)
+    if not eras:
+        return canonical
+    start_year = _parse_season_start_year(season)
+    if start_year is None:
+        return canonical
+    for min_year, era_name in eras:
+        if start_year >= min_year:
+            return era_name
+    return canonical
 
 
 def is_oakland_team_label(team_name: Optional[str], opponent_name: Optional[str] = None) -> bool:
@@ -304,8 +371,8 @@ def player_in_roster(player_name: Optional[str], roster: Iterable[str]) -> bool:
     return False
 
 
-def normalize_opponent_name(raw_opponent: Optional[str]) -> str:
-    """Clean and normalize an opponent name by removing rankings, seeds, and tourney notes."""
+def normalize_opponent_name(raw_opponent: Optional[str], season: Optional[str] = None) -> str:
+    """Clean and normalize an opponent name, optionally using the school's name during `season`."""
     if not raw_opponent:
         return "Unknown"
 
@@ -329,7 +396,7 @@ def normalize_opponent_name(raw_opponent: Optional[str]) -> str:
     name = re.sub(r"\s+", " ", name).strip()
 
     # Strip generic "University of " prefix or " University" / " College" suffix carefully
-    # (keep "College" for names like "Boston College" or "Defiance College" unless canonicalized)
+    # (keep "College" for names like "Boston College" unless canonicalized)
     stripped = re.sub(r"^University\s+of\s+", "", name, flags=re.IGNORECASE).strip()
     stripped = re.sub(r"\s+University$", "", stripped, flags=re.IGNORECASE).strip()
 
@@ -337,14 +404,14 @@ def normalize_opponent_name(raw_opponent: Optional[str]) -> str:
     stripped = re.sub(r"\s+", " ", stripped).strip()
     key = stripped.lower()
     if key in _OPPONENT_EXACT_MAP:
-        return _OPPONENT_EXACT_MAP[key]
+        return _apply_historical_opponent_name(_OPPONENT_EXACT_MAP[key], season)
 
     # Expand trailing "St." -> "State" (e.g., "Youngstown St." -> "Youngstown State")
     expanded = re.sub(r"\bSt\.?$", "State", stripped)
     if expanded.lower() in _OPPONENT_EXACT_MAP:
-        return _OPPONENT_EXACT_MAP[expanded.lower()]
+        return _apply_historical_opponent_name(_OPPONENT_EXACT_MAP[expanded.lower()], season)
 
-    return expanded or name
+    return _apply_historical_opponent_name(expanded or name, season)
 
 
 def extract_opponent_rank(raw_opponent: Optional[str]) -> Optional[int]:

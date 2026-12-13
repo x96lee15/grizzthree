@@ -143,7 +143,7 @@ def enrich_3pt_plays(game: dict[str, Any]) -> list[dict[str, Any]]:
     if not plays:
         return []
 
-    opponent_name = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"))
+    opponent_name = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"), season=game.get("season"))
     legacy_oak_first = _detect_legacy_oak_first(game)
 
     cur_oak = 0
@@ -313,7 +313,7 @@ def extract_oakland_player_2pa(game: dict[str, Any]) -> dict[str, int]:
     if not plays:
         return {}
     roster = game.get("oakland_roster") or []
-    opponent = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"))
+    opponent = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"), season=game.get("season"))
     location = game.get("location") or "Unknown"
 
     counts: dict[str, int] = {}

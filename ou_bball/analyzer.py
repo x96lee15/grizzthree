@@ -220,7 +220,7 @@ def _load_v1_fallback(filepath: str, plays: list[dict[str, Any]]) -> dict[str, A
         "game_date": game_date,
         "game_id": game_id,
         "opponent_raw": opp_raw,
-        "opponent": normalize_opponent_name(opp_raw),
+        "opponent": normalize_opponent_name(opp_raw, season=season),
         "opponent_rank": None,
         "location": "Unknown",
         "is_exhibition": is_exh,
@@ -241,7 +241,7 @@ def analyze_game_record(game: dict[str, Any]) -> tuple[dict[str, Any], Optional[
     game_date = game.get("game_date", "Unknown")
     game_id = game.get("game_id", "Unknown")
     location = game.get("location", "Unknown")
-    opponent = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"))
+    opponent = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"), season=season)
     opponent_rank = (
         extract_opponent_rank(game.get("opponent_raw"))
         if game.get("opponent_raw")

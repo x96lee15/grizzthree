@@ -343,7 +343,7 @@ def parse_espn_game_summary(
     if oak_3pm is None:
         return None
 
-    opp_norm = normalize_opponent_name(opp_raw)
+    opp_norm = normalize_opponent_name(opp_raw, season=season)
     if opp_abbr == "OAK":
         opp_abbr = "OPP"
 

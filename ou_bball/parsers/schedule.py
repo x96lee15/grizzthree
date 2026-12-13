@@ -182,7 +182,7 @@ def parse_schedule_html(html: str, season: str, url: str) -> SeasonSchedule:
 
         opp_el = game_li.find(["div", "span"], class_="sidearm-schedule-game-opponent-name")
         opponent_raw = opp_el.get_text(" ", strip=True) if opp_el else "Unknown"
-        opponent = normalize_opponent_name(opponent_raw)
+        opponent = normalize_opponent_name(opponent_raw, season=season)
         opponent_rank = extract_opponent_rank(opponent_raw)
 
         result, oak_score, opp_score = _parse_result(game_li)
