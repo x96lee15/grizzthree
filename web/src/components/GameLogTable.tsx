@@ -24,7 +24,7 @@ type SortKey =
   | 'first3ptElapsedSec'
   | 'first3ptPlayer';
 
-type SpecialFilter = 'all' | 'one3' | 'hot15' | 'secondHalf' | 'ranked';
+type SpecialFilter = 'all' | 'closeCall' | 'one3' | 'hot15' | 'secondHalf' | 'ranked';
 
 interface GameLogTableProps {
   games: GameRecord[];
@@ -77,6 +77,14 @@ export function GameLogTable({
       if (seasonFilter !== 'All' && g.season !== seasonFilter) return false;
       if (location !== 'All' && g.location !== location) return false;
       if (result !== 'All' && g.result !== result) return false;
+      if (special === 'closeCall') {
+        const low3pm = g.oakland3pm !== null && g.oakland3pm >= 1 && g.oakland3pm <= 2;
+        const secondHalfFirst3 =
+          g.pbpAvailable &&
+          ((g.first3ptPeriod !== null && g.first3ptPeriod !== '1') ||
+            (g.first3ptElapsedSec !== null && g.first3ptElapsedSec >= 1200));
+        if (!low3pm && !secondHalfFirst3) return false;
+      }
       if (special === 'one3' && g.oakland3pm !== 1) return false;
       if (special === 'hot15' && (g.oakland3pm ?? 0) < 15) return false;
       if (special === 'secondHalf' && (!g.pbpAvailable || g.first3ptPeriod === '1')) return false;
@@ -427,16 +435,22 @@ export function GameLogTable({
             <div className="filter-pills" role="group" aria-label="Preset filters">
               {(
                 [
-                  ['all', 'All Games'],
-                  ['one3', 'Only 1 Three'],
-                  ['hot15', '15+ Threes'],
-                  ['secondHalf', '2nd-Half 1st 3'],
-                  ['ranked', 'Ranked Opponents'],
+                  ['all', 'All Games', undefined],
+                  [
+                    'closeCall',
+                    'Close Calls',
+                    "Games where Oakland made only 1–2 three-pointers or didn't hit its first 3 until the 2nd half",
+                  ],
+                  ['one3', 'Only 1 Three', undefined],
+                  ['hot15', '15+ Threes', undefined],
+                  ['secondHalf', '2nd-Half 1st 3', undefined],
+                  ['ranked', 'Ranked Opponents', undefined],
                 ] as const
-              ).map(([k, lbl]) => (
+              ).map(([k, lbl, tip]) => (
                 <button
                   key={k}
                   type="button"
+                  title={tip}
                   className={`pill-btn ${special === k ? 'active' : ''}`}
                   onClick={() => {
                     setSpecial(k);
