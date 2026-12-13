@@ -84,6 +84,7 @@ def _parse_espn_plays(
 ) -> list[dict[str, Any]]:
     """Convert ESPN play-by-play array into Schema v2 plays list."""
     plays: list[dict[str, Any]] = []
+    seen_non_ft_keys: set[tuple[int, str, str, str]] = set()
     for p in raw_plays or []:
         if not isinstance(p, dict):
             continue
@@ -105,6 +106,17 @@ def _parse_espn_plays(
         else:
             continue
 
+        low = text.lower()
+        # Guard against duplicated plays in legacy ESPN PBP feeds
+        # (e.g., 2008-11-25 at Kansas State where 1st-half plays were re-emitted
+        # with shifted scores at the same period/clock/team/text).
+        # Free throws can legitimately repeat identical text at the same clock.
+        if "free throw" not in low:
+            dedup_key = (period, clock, team_id, text)
+            if dedup_key in seen_non_ft_keys:
+                continue
+            seen_non_ft_keys.add(dedup_key)
+
         home_sc = p.get("homeScore")
         away_sc = p.get("awayScore")
         score_dict: Optional[dict[str, int]] = None
@@ -113,7 +125,6 @@ def _parse_espn_plays(
             opp_sc = away_sc if oak_is_home else home_sc
             score_dict = {"OAK": oak_sc, opp_label: opp_sc}
 
-        low = text.lower()
         is_3pt = bool(p.get("shootingPlay")) and (
             "three point" in low or "3-point" in low or "3pt" in low or p.get("scoreValue") == 3
         )
@@ -181,16 +192,20 @@ def _parse_espn_plays(
             ev_type = "shot" if p.get("shootingPlay") else ("turnover" if "turnover" in low else "rebound")
             shot_type = None
             shot_result = None
+            player_name = "Team"
             if ev_type == "shot":
                 shot_type = "ft" if "free throw" in low else "2pt"
                 shot_result = "made" if (bool(p.get("scoringPlay")) or " made " in low) else "missed"
+                m_shooter = re.match(r"^(.+?)\s+(?:made|missed)\s+", text, re.I)
+                if m_shooter:
+                    player_name = normalize_player_name(m_shooter.group(1)) or "Team"
             plays.append(
                 {
                     "period": period,
                     "clock": clock,
                     "team": team_lbl,
                     "team_side": side,
-                    "player": "Team",
+                    "player": player_name,
                     "event_type": ev_type,
                     "shot_type": shot_type,
                     "shot_result": shot_result,
@@ -394,15 +409,22 @@ def backfill_espn_season(
             events_by_id[eid] = ev
 
     existing_ids: set[str] = set()
+    existing_dates: set[str] = set()
     if not force:
         for fn in os.listdir(season_dir):
+            if not fn.endswith(".json"):
+                continue
             m = re.search(r"_espn_(\d+)_", fn)
             if m:
                 existing_ids.add(m.group(1))
+            m_date = re.match(r"^(\d{4}-\d{2}-\d{2})_", fn)
+            if m_date:
+                existing_dates.add(m_date.group(1))
 
     to_fetch: list[dict[str, Any]] = []
     for eid, ev in sorted(events_by_id.items(), key=lambda kv: kv[1].get("date", "")):
-        if eid in existing_ids and not force:
+        ev_date = _utc_iso_to_et_date(ev["date"]) if ev.get("date") else ""
+        if (eid in existing_ids or (ev_date and ev_date in existing_dates)) and not force:
             summary_stat.cached += 1
             continue
         to_fetch.append(ev)

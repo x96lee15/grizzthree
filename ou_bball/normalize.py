@@ -16,6 +16,8 @@ _UPPER_FIRST_TOKENS = {"DQ", "DJ", "AJ", "CJ", "EJ", "JJ", "JP", "JR", "KJ", "LJ
 _PLAYER_ALIAS_MAP = {
     "kahlil felder": "Kay Felder",
     "tray maddox": "Tray Maddox Jr.",
+    "s. dorsey-walker": "Sherron Dorsey-Walker",
+    "s dorsey-walker": "Sherron Dorsey-Walker",
 }
 
 # Common opponent name canonicalization rules applied after stripping rankings/notes.

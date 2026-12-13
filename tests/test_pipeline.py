@@ -43,7 +43,7 @@ class NormalizationTests(unittest.TestCase):
             "COLE,DQ": "DQ Cole",
             "McCUNE, Tommie": "Tommie McCune",
             "Travis Bader": "Travis Bader",
-            "DORSEY-WALKER, S.": "S. Dorsey-Walker",
+            "DORSEY-WALKER, S.": "Sherron Dorsey-Walker",
             "WHITE II,BRETT": "Brett White II",
         }
         for raw, expected in cases.items():
@@ -937,6 +937,63 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(len(parsed.plays), 1)
         self.assertEqual(parsed.plays[0]["period"], 1)
         self.assertEqual(parsed.plays[0]["player"], "Jaevin Cumberland")
+
+    def test_espn_plays_deduplicates_shifted_score_replays_but_keeps_free_throws(self) -> None:
+        from ou_bball.espn_backfill import _parse_espn_plays
+
+        raw_plays = [
+            {
+                "period": {"number": 1},
+                "clock": {"displayValue": "14:07"},
+                "team": {"id": "2473"},
+                "homeScore": 12,
+                "awayScore": 7,
+                "shootingPlay": True,
+                "scoringPlay": True,
+                "scoreValue": 3,
+                "text": "Erik Kangas made Three Point Jumper. Assisted by Johnathon Jones.",
+            },
+            {
+                "period": {"number": 1},
+                "clock": {"displayValue": "14:07"},
+                "team": {"id": "2473"},
+                "homeScore": 51,
+                "awayScore": 32,
+                "shootingPlay": True,
+                "scoringPlay": True,
+                "scoreValue": 3,
+                "text": "Erik Kangas made Three Point Jumper. Assisted by Johnathon Jones.",
+            },
+            {
+                "period": {"number": 1},
+                "clock": {"displayValue": "10:00"},
+                "team": {"id": "2473"},
+                "homeScore": 15,
+                "awayScore": 8,
+                "shootingPlay": True,
+                "scoringPlay": True,
+                "scoreValue": 1,
+                "text": "Erik Kangas made Free Throw.",
+            },
+            {
+                "period": {"number": 1},
+                "clock": {"displayValue": "10:00"},
+                "team": {"id": "2473"},
+                "homeScore": 15,
+                "awayScore": 9,
+                "shootingPlay": True,
+                "scoringPlay": True,
+                "scoreValue": 1,
+                "text": "Erik Kangas made Free Throw.",
+            },
+        ]
+        plays = _parse_espn_plays(raw_plays, oak_is_home=False, opp_label="KSU")
+        threes = [p for p in plays if p["shot_type"] == "3pt"]
+        fts = [p for p in plays if p["shot_type"] == "ft"]
+        self.assertEqual(len(threes), 1)
+        self.assertEqual(threes[0]["score"], {"OAK": 7, "KSU": 12})
+        self.assertEqual(len(fts), 2)
+        self.assertEqual(fts[0]["player"], "Erik Kangas")
 
 
 if __name__ == "__main__":
