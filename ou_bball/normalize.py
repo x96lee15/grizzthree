@@ -18,6 +18,10 @@ _PLAYER_ALIAS_MAP = {
     "tray maddox": "Tray Maddox Jr.",
     "s. dorsey-walker": "Sherron Dorsey-Walker",
     "s dorsey-walker": "Sherron Dorsey-Walker",
+    "christo gettelfinger": "CJ Gettelfinger",
+    "christopher gettelfinger": "CJ Gettelfinger",
+    "kenny pittman": "Kenny Pittman Jr.",
+    "b.-jay walker": "B-Jay Walker",
 }
 
 # Common opponent name canonicalization rules applied after stripping rankings/notes.

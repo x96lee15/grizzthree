@@ -44,6 +44,9 @@ class NormalizationTests(unittest.TestCase):
             "McCUNE, Tommie": "Tommie McCune",
             "Travis Bader": "Travis Bader",
             "DORSEY-WALKER, S.": "Sherron Dorsey-Walker",
+            "GETTELFINGER,Christo": "CJ Gettelfinger",
+            "PITTMAN,KENNY": "Kenny Pittman Jr.",
+            "B.-Jay Walker": "B-Jay Walker",
             "WHITE II,BRETT": "Brett White II",
         }
         for raw, expected in cases.items():
