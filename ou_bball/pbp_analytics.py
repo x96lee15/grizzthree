@@ -537,8 +537,10 @@ def compute_deep_analytics(
         score_str = _fmt_score_high_first(oak_sc_final, opp_sc_final)
 
         if not shots:
-            # Box-score-only game (e.g., 2004-05..2007-08 ESPN backfill): include individual player 3PT totals
+            # Box-score-only game (e.g., 2004-05..2007-08 ESPN backfill): include individual player 3PT & FGA/2PA totals
             box_players = (boxscore_players_map or {}).get(key) or []
+            game_2pa = (player_2pa_map or {}).get(key) or {}
+            has_box_fga = bool(game_2pa)
             for bp in box_players:
                 pname = normalize_player_name(bp.get("player")) or ""
                 pm = bp.get("made")
@@ -568,6 +570,8 @@ def compute_deep_analytics(
                 pc["games"] += 1
                 pc["m"] += int(pm)
                 pc["a"] += int(pa)
+                if has_box_fga:
+                    pc["pbpTpa"] += int(pa)
                 pc["seasons"].add(r["Season"])
                 if pm >= 5:
                     pc["games5Plus"] += 1
@@ -592,6 +596,30 @@ def compute_deep_analytics(
                     pc["bestA"] = int(pa)
                     pc["bestDate"] = r["Game_Date"]
                     pc["bestOpp"] = r["Opponent"]
+            for pname_2, cnt_2 in game_2pa.items():
+                if not pname_2 or pname_2 == "Team" or cnt_2 <= 0:
+                    continue
+                pc = player_career.setdefault(
+                    pname_2,
+                    {
+                        "player": pname_2,
+                        "games": 0,
+                        "m": 0,
+                        "a": 0,
+                        "pbpTpa": 0,
+                        "twoPa": 0,
+                        "assistedM": 0,
+                        "clutchM": 0,
+                        "games5Plus": 0,
+                        "games7Plus": 0,
+                        "bestM": 0,
+                        "bestA": 0,
+                        "bestDate": "",
+                        "bestOpp": "",
+                        "seasons": set(),
+                    },
+                )
+                pc["twoPa"] += int(cnt_2)
             continue
 
         oak_m_tot = _to_int(r.get("Oakland_3PM"))

@@ -1546,7 +1546,7 @@
       "total3pa": null,
       "pct3p": null,
       "avg3pm": 10.37,
-      "milestoneNote": "#4 all-time 3PM/g \u00b7 #10 all-time 3PM",
+      "milestoneNote": "#4 all-time 3PM/g · #10 all-time 3PM",
       "games": [
         {
           "gameDate": "1998-11-13",
@@ -2078,7 +2078,7 @@
       "total3pa": 869,
       "pct3p": 0.3832,
       "avg3pm": 10.74,
-      "milestoneNote": "#2 all-time 3PM/g \u00b7 #3 all-time 3PM \u00b7 NCAA D-II Regional",
+      "milestoneNote": "#2 all-time 3PM/g · #3 all-time 3PM · NCAA D-II Regional",
       "games": [
         {
           "gameDate": "1996-11-19",
@@ -2164,7 +2164,7 @@
           "result": "L",
           "oaklandScore": 70,
           "opponentScore": 73,
-          "note": "High Desert Classic (Las Vegas, Nev.) \u00b7 Game later forfeited to OU due to an illegal player"
+          "note": "High Desert Classic (Las Vegas, Nev.) · Game later forfeited to OU due to an illegal player; Game later forfeited to OU due to an illegal player (Record Book lists 23-7 overall)"
         },
         {
           "gameDate": "1996-12-27",
@@ -2406,7 +2406,7 @@
       "total3pa": 753,
       "pct3p": 0.3971,
       "avg3pm": 10.31,
-      "milestoneNote": "#2 all-time 3P% (.397) \u00b7 #5 all-time 3PM/g \u00b7 NCAA D-II 1st Rd",
+      "milestoneNote": "#2 all-time 3P% (.397) · #5 all-time 3PM/g · NCAA D-II 1st Rd",
       "games": [
         {
           "gameDate": "1995-11-21",
@@ -2714,7 +2714,7 @@
       "total3pa": 802,
       "pct3p": 0.384,
       "avg3pm": 10.62,
-      "milestoneNote": "#3 all-time 3PM/g \u00b7 #6 all-time 3PM \u00b7 NCAA D-II 1st Rd",
+      "milestoneNote": "#3 all-time 3PM/g · #6 all-time 3PM · NCAA D-II 1st Rd",
       "games": [
         {
           "gameDate": "1994-11-22",
@@ -3295,7 +3295,7 @@
           "result": "W",
           "oaklandScore": 107,
           "opponentScore": 106,
-          "note": "OT \u00b7 GLIAC Tournament (Detroit, Mich.)"
+          "note": "OT · GLIAC Tournament (Detroit, Mich.)"
         },
         {
           "gameDate": "1994-03-08",
@@ -3365,7 +3365,7 @@
           "result": "L",
           "oaklandScore": 97,
           "opponentScore": 99,
-          "note": "OT \u00b7 Calvin Tipoff (Grand Rapids, Mich.)"
+          "note": "OT · Calvin Tipoff (Grand Rapids, Mich.)"
         },
         {
           "gameDate": "1992-11-30",
@@ -4521,7 +4521,7 @@
       "total3pa": 430,
       "pct3p": 0.3744,
       "avg3pm": 5.75,
-      "milestoneNote": "T-#9 all-time 3P% (.374) \u00b7 First full season of active 3PT streak",
+      "milestoneNote": "T-#9 all-time 3P% (.374) · First full season of active 3PT streak",
       "games": [
         {
           "gameDate": "1988-11-18",
@@ -4817,7 +4817,7 @@
       "total3pa": 385,
       "pct3p": 0.374,
       "avg3pm": 5.14,
-      "milestoneNote": "T-#9 all-time 3P% (.374) \u00b7 Active NCAA 3PT streak began after Jan. 30, 1988",
+      "milestoneNote": "T-#9 all-time 3P% (.374) · Active NCAA 3PT streak began after Jan. 30, 1988",
       "games": [
         {
           "gameDate": "1987-11-21",
@@ -5207,7 +5207,7 @@
           "result": "L",
           "oaklandScore": 68,
           "opponentScore": 69,
-          "note": "Game later forfeited to OU due to an illegal player"
+          "note": "Game later forfeited to OU due to an illegal player (Record Book lists 19-8 overall)"
         },
         {
           "gameDate": "1986-12-30",
@@ -7993,7 +7993,7 @@
           "gameDate": "1976-12-04",
           "dateDisplay": "12/4",
           "location": "Neutral",
-          "opponent": "Norwegian N\u2019atl Team",
+          "opponent": "Norwegian N’atl Team",
           "result": "W",
           "oaklandScore": 79,
           "opponentScore": 48
@@ -8827,7 +8827,7 @@
           "gameDate": "1973-12-05",
           "dateDisplay": "12/5",
           "location": "Home",
-          "opponent": "Denmark N\u2019atl Team",
+          "opponent": "Denmark N’atl Team",
           "result": "W",
           "oaklandScore": 116,
           "opponentScore": 66
@@ -9153,7 +9153,7 @@
           "result": "L",
           "oaklandScore": 79,
           "opponentScore": 83,
-          "note": "2OT \u00b7 Shaw Class (Detroit, Mich.)"
+          "note": "2OT · Shaw Class (Detroit, Mich.)"
         },
         {
           "gameDate": "1973-01-02",

@@ -296,9 +296,10 @@ def parse_espn_game_summary(
         else:
             opp_3pm, opp_3pa = m3, a3
 
-    # Individual Oakland player 3PT stats & roster
+    # Individual Oakland player 3PT stats, 2PA (from FG - 3PT), & roster
     oak_roster: list[str] = []
     boxscore_player_3pt: list[dict[str, Any]] = []
+    boxscore_player_2pa: dict[str, int] = {}
     sum_p_m = 0
     sum_p_a = 0
     has_player_3pt = False
@@ -310,6 +311,7 @@ def parse_espn_game_summary(
         for stat_grp in pb.get("statistics") or []:
             names = [str(n).upper() for n in stat_grp.get("names") or []]
             idx_3pt = names.index("3PT") if "3PT" in names else -1
+            idx_fg = names.index("FG") if "FG" in names else -1
             for ath in stat_grp.get("athletes") or []:
                 pname = normalize_player_name((ath.get("athlete") or {}).get("displayName"))
                 if not pname:
@@ -317,6 +319,8 @@ def parse_espn_game_summary(
                 if pname not in oak_roster:
                     oak_roster.append(pname)
                 st_vals = ath.get("stats") or []
+                pm: Optional[int] = None
+                pa: Optional[int] = None
                 if idx_3pt >= 0 and idx_3pt < len(st_vals):
                     pm, pa = _parse_made_att(st_vals[idx_3pt])
                     if pm is not None and pa is not None:
@@ -325,6 +329,12 @@ def parse_espn_game_summary(
                         sum_p_a += pa
                         if pa > 0 or pm > 0:
                             boxscore_player_3pt.append({"player": pname, "made": pm, "attempts": pa})
+                if idx_fg >= 0 and idx_fg < len(st_vals):
+                    fgm, fga = _parse_made_att(st_vals[idx_fg])
+                    if fga is not None:
+                        two_pa = max(0, fga - (pa or 0))
+                        if two_pa > 0:
+                            boxscore_player_2pa[pname] = boxscore_player_2pa.get(pname, 0) + two_pa
 
     if oak_3pm is None and has_player_3pt:
         oak_3pm, oak_3pa = sum_p_m, sum_p_a
@@ -372,6 +382,7 @@ def parse_espn_game_summary(
             "opponent_3pa": opp_3pa,
         },
         "boxscore_player_3pt": boxscore_player_3pt,
+        **({"player_2pa_totals": boxscore_player_2pa} if boxscore_player_2pa else {}),
         "plays": plays if pbp_available else [],
     }
 

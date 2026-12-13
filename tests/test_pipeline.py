@@ -69,6 +69,9 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(normalize_opponent_name("University_of_Illinois_-_Chicago"), "UIC")
         self.assertEqual(normalize_opponent_name("South_Dakota_St."), "South Dakota State")
         self.assertEqual(normalize_opponent_name("Michigan_State_University"), "Michigan State")
+        self.assertEqual(normalize_opponent_name("IUPUI"), "IU Indy")
+        self.assertEqual(normalize_opponent_name("IU Indianapolis"), "IU Indy")
+        self.assertEqual(normalize_opponent_name("IU Indy"), "IU Indy")
         self.assertEqual(normalize_opponent_name("Alma College (Exh.)"), "Alma College")
 
         self.assertEqual(extract_opponent_rank("#7 Michigan"), 7)
@@ -708,6 +711,7 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertFalse(rec["pbp_available"])
         self.assertEqual(len(rec["boxscore_player_3pt"]), 2)
         self.assertEqual(rec["boxscore_player_3pt"][0]["player"], "Brandon Cassise")
+        self.assertEqual(rec["player_2pa_totals"], {"Brandon Cassise": 4, "Erik Kangas": 5})
 
     def test_team_seasons_merges_official_and_live(self) -> None:
         from ou_bball.team_seasons import build_team_seasons_payload
