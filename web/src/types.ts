@@ -81,6 +81,10 @@ export interface NcaaStreakGame {
   score: string | null;
   threePm: number | null;
   threePa: number | null;
+  first3ptPeriod?: string | null;
+  first3ptClock?: string | null;
+  first3ptElapsedSec?: number | null;
+  first3ptPlayer?: string | null;
 }
 
 export interface NcaaNextGame {
@@ -98,6 +102,10 @@ export interface NcaaCloseCall {
   threePa: number | null;
   result: 'W' | 'L' | null;
   score: string | null;
+  first3ptPeriod?: string | null;
+  first3ptClock?: string | null;
+  first3ptElapsedSec?: number | null;
+  first3ptPlayer?: string | null;
 }
 
 export interface NcaaTrackedTeam {
@@ -138,6 +146,10 @@ export interface NcaaRecentFeedItem {
   score: string | null;
   threePm: number | null;
   threePa: number | null;
+  first3ptPeriod?: string | null;
+  first3ptClock?: string | null;
+  first3ptElapsedSec?: number | null;
+  first3ptPlayer?: string | null;
   snapped: boolean;
   closeCall: boolean;
 }

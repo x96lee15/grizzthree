@@ -214,6 +214,7 @@ def _oakland_recent_games_for_streak(rows: list[dict[str, str]]) -> list[dict[st
         raw_3pa = str(r.get("Oakland_3PA", "")).strip()
         if not raw_3pm.isdigit():
             continue
+        raw_elapsed = str(r.get("First_3Pt_Elapsed_Sec", "")).strip()
         out.append(
             {
                 "eventId": str(r.get("Game_ID") or ""),
@@ -228,6 +229,10 @@ def _oakland_recent_games_for_streak(rows: list[dict[str, str]]) -> list[dict[st
                 ),
                 "threePm": int(raw_3pm),
                 "threePa": int(raw_3pa) if raw_3pa.isdigit() else None,
+                "first3ptPeriod": (r.get("First_3Pt_Period") or "").strip() or None,
+                "first3ptClock": (r.get("First_3Pt_Clock") or "").strip() or None,
+                "first3ptElapsedSec": int(raw_elapsed) if raw_elapsed.isdigit() else None,
+                "first3ptPlayer": (r.get("First_3Pt_Player") or "").strip() or None,
             }
         )
     return out[:10]

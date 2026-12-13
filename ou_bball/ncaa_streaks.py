@@ -28,6 +28,7 @@ from ou_bball.config import (
     STREAK_LAST_ZERO_OPPONENT,
     USER_AGENT,
 )
+from ou_bball.normalize import compute_elapsed_seconds, normalize_player_name
 
 logger = logging.getLogger(__name__)
 
@@ -266,6 +267,57 @@ def _format_score_high_first(score_a: Optional[int], score_b: Optional[int]) -> 
     return f"{max(score_a, score_b)}–{min(score_a, score_b)}"
 
 
+def _extract_first_3pt_from_espn_plays(team_id: str, summary: dict[str, Any]) -> dict[str, Any]:
+    """Extract period, clock, elapsed seconds, and player for a team's first made 3PT from ESPN plays."""
+    empty = {
+        "first3ptPeriod": None,
+        "first3ptClock": None,
+        "first3ptElapsedSec": None,
+        "first3ptPlayer": None,
+    }
+    plays = summary.get("plays") or []
+    if not isinstance(plays, list) or not plays:
+        return empty
+
+    tid_str = str(team_id)
+    for pl in plays:
+        if not isinstance(pl, dict):
+            continue
+        pl_team = str((pl.get("team") or {}).get("id") or "")
+        if pl_team != tid_str:
+            continue
+
+        txt = str(pl.get("text") or "")
+        txt_low = txt.lower()
+        is_made_3 = bool(pl.get("scoringPlay") is True and pl.get("scoreValue") == 3)
+        if not is_made_3:
+            is_made_3 = ("three point" in txt_low or "3-point" in txt_low) and "made" in txt_low
+        if not is_made_3:
+            continue
+
+        per_raw = (pl.get("period") or {}).get("number")
+        try:
+            per_num = int(per_raw) if per_raw is not None else None
+        except (TypeError, ValueError):
+            per_num = None
+        clock_str = str((pl.get("clock") or {}).get("displayValue") or "").strip() or None
+        elapsed = compute_elapsed_seconds(per_num, clock_str) if (per_num is not None and clock_str) else None
+
+        player_name: Optional[str] = None
+        m_p = re.match(r"^([A-Za-z][A-Za-z.'\- ]+?)\s+(?:made|makes)\s+", txt)
+        if m_p:
+            player_name = normalize_player_name(m_p.group(1)) or m_p.group(1).strip()
+
+        return {
+            "first3ptPeriod": str(per_num) if per_num is not None else None,
+            "first3ptClock": clock_str,
+            "first3ptElapsedSec": elapsed,
+            "first3ptPlayer": player_name,
+        }
+
+    return empty
+
+
 def _extract_event_boxscore(
     event_id: str,
     team_id: str,
@@ -324,6 +376,17 @@ def _extract_event_boxscore(
         elif team_score < opp_score:
             result = "L"
 
+    first_3 = (
+        _extract_first_3pt_from_espn_plays(team_id, summary)
+        if three_pm >= 1
+        else {
+            "first3ptPeriod": None,
+            "first3ptClock": None,
+            "first3ptElapsedSec": None,
+            "first3ptPlayer": None,
+        }
+    )
+
     return {
         "eventId": str(event_id),
         "date": date_str,
@@ -333,7 +396,30 @@ def _extract_event_boxscore(
         "score": _format_score_high_first(team_score, opp_score),
         "threePm": three_pm,
         "threePa": three_pa,
+        **first_3,
     }
+
+
+def is_streak_close_call(game: dict[str, Any]) -> bool:
+    """Return True if a completed streak-extending game was a close call.
+
+    A game qualifies as a close call if the team made only 1–2 three-pointers
+    OR did not make its first 3-pointer until the 2nd half (period >= 2 / OT).
+    """
+    pm = game.get("threePm")
+    if pm is None or pm <= 0:
+        return False
+    if pm <= 2:
+        return True
+    per = game.get("first3ptPeriod")
+    if per is not None:
+        per_str = str(per).strip()
+        if per_str.isdigit() and int(per_str) >= 2:
+            return True
+    elapsed = game.get("first3ptElapsedSec")
+    if isinstance(elapsed, int) and elapsed >= 1200:
+        return True
+    return False
 
 
 def evaluate_team_streak(
@@ -365,7 +451,7 @@ def evaluate_team_streak(
             continue
         if pm >= 1:
             count += 1
-            if pm <= 2:
+            if is_streak_close_call(g):
                 close_calls.append(
                     {
                         "date": g["date"],
@@ -374,6 +460,10 @@ def evaluate_team_streak(
                         "threePa": pa,
                         "result": g.get("result"),
                         "score": g.get("score"),
+                        "first3ptPeriod": g.get("first3ptPeriod"),
+                        "first3ptClock": g.get("first3ptClock"),
+                        "first3ptElapsedSec": g.get("first3ptElapsedSec"),
+                        "first3ptPlayer": g.get("first3ptPlayer"),
                     }
                 )
         else:
@@ -463,7 +553,12 @@ def _sync_single_program(
             if completed and date_str > program.anchor_date:
                 cache_key = f"{program.espn_id}:{ev_id}"
                 box = cached_events.get(cache_key)
-                if box is None:
+                needs_first3_backfill = (
+                    box is not None
+                    and (box.get("threePm") or 0) >= 1
+                    and "first3ptElapsedSec" not in box
+                )
+                if box is None or needs_first3_backfill:
                     summary = _fetch_json(ESPN_SUMMARY_URL.format(event_id=ev_id))
                     box = _extract_event_boxscore(ev_id, program.espn_id, date_str, comp, summary)
                     if box is not None:
@@ -565,7 +660,7 @@ def sync_ncaa_streaks(
                             "streakCount": entry["count"],
                             "active": entry["active"],
                             "snapped": pm == 0,
-                            "closeCall": pm is not None and 1 <= pm <= 2,
+                            "closeCall": is_streak_close_call(box),
                         }
                     )
             except Exception as exc:
@@ -670,9 +765,13 @@ def build_ncaa_streaks_leaderboard(
             "threePa": g.get("threePa"),
             "result": g.get("result"),
             "score": g.get("score"),
+            "first3ptPeriod": g.get("first3ptPeriod"),
+            "first3ptClock": g.get("first3ptClock"),
+            "first3ptElapsedSec": g.get("first3ptElapsedSec"),
+            "first3ptPlayer": g.get("first3ptPlayer"),
         }
         for g in oak_recent
-        if g.get("threePm") is not None and 1 <= g["threePm"] <= 2
+        if is_streak_close_call(g)
     ]
 
     teams_by_school["Oakland"] = {
@@ -747,8 +846,12 @@ def build_ncaa_streaks_leaderboard(
                     "score": g.get("score"),
                     "threePm": g.get("threePm"),
                     "threePa": g.get("threePa"),
+                    "first3ptPeriod": g.get("first3ptPeriod"),
+                    "first3ptClock": g.get("first3ptClock"),
+                    "first3ptElapsedSec": g.get("first3ptElapsedSec"),
+                    "first3ptPlayer": g.get("first3ptPlayer"),
                     "snapped": g.get("threePm") == 0,
-                    "closeCall": g.get("threePm") is not None and 1 <= g["threePm"] <= 2,
+                    "closeCall": is_streak_close_call(g),
                 }
             )
     recent_feed.sort(key=lambda item: (item["date"], item["school"]), reverse=True)

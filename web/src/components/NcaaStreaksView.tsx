@@ -1,5 +1,6 @@
 import { AlertTriangle, Calendar, CheckCircle2, Flame, ShieldAlert, Trophy } from 'lucide-react';
 import { useState } from 'react';
+import { formatElapsed, formatPeriodShort } from '../analytics';
 import type { NcaaStreaksPayload, NcaaTrackedTeam } from '../types';
 
 interface NcaaStreaksViewProps {
@@ -22,6 +23,7 @@ export function NcaaStreaksView({
   onSelectOaklandLatest,
 }: NcaaStreaksViewProps) {
   const [internalShowBubble, setInternalShowBubble] = useState(false);
+  const [onlyCloseCalls, setOnlyCloseCalls] = useState(false);
   const showBubble = controlledShowBubble ?? internalShowBubble;
   const setShowBubble = (v: boolean) => {
     setInternalShowBubble(v);
@@ -114,7 +116,7 @@ export function NcaaStreaksView({
         </div>
 
         <div className="summary-cell">
-          <div className="summary-label">Recent Close Calls (1–2 3PM)</div>
+          <div className="summary-label">Recent Close Calls (1–2 3PM or 2H 1st 3)</div>
           <div className="summary-value">
             <span className="mono" style={{ color: allCloseCalls.length > 0 ? 'var(--accent-amber)' : 'var(--accent-green)' }}>
               {allCloseCalls.length}
@@ -129,7 +131,7 @@ export function NcaaStreaksView({
                   .slice(0, 2)
                   .map((c) => `${c.school} (${c.threePm}–${c.threePa ?? '?'})`)
                   .join(' · ')
-              : 'No recent 1–2 3PM scares'}
+              : 'No recent 1–2 3PM or 2nd-half scares'}
           </div>
         </div>
 
@@ -199,7 +201,15 @@ export function NcaaStreaksView({
                     ? 24 + ((t.count - minDisplayed) / (maxStreak - minDisplayed)) * 76
                     : 100;
                 const lg = t.latestGame;
-                const isClose = lg?.threePm !== null && lg?.threePm !== undefined && lg.threePm <= 2 && lg.threePm >= 1;
+                const isSecondHalfFirst3 =
+                  lg?.first3ptPeriod !== null &&
+                  lg?.first3ptPeriod !== undefined &&
+                  Number(lg.first3ptPeriod) >= 2;
+                const isClose =
+                  lg?.threePm !== null &&
+                  lg?.threePm !== undefined &&
+                  lg.threePm >= 1 &&
+                  (lg.threePm <= 2 || isSecondHalfFirst3);
                 const delta = t.deltaVsOakland ?? 0;
 
                 return (
@@ -270,7 +280,11 @@ export function NcaaStreaksView({
                           </span>
                           {isClose && (
                             <span
-                              title="Close call: made only 1 or 2 three-pointers"
+                              title={
+                                isSecondHalfFirst3 && (lg?.threePm ?? 0) > 2
+                                  ? `Close call: first 3-pointer came in ${formatPeriodShort(lg?.first3ptPeriod ?? null)} (${lg?.first3ptClock ?? ''})`
+                                  : 'Close call: made only 1 or 2 three-pointers'
+                              }
                               style={{ color: 'var(--accent-amber)', display: 'inline-flex' }}
                             >
                               <AlertTriangle size={13} />
@@ -323,12 +337,30 @@ export function NcaaStreaksView({
             <div>
               <h2 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                 <Flame size={15} style={{ color: 'var(--accent-gold)' }} />
-                Recent Streak Watch Log ({data.recentGames.length} games verified)
+                Recent Streak Watch Log ({onlyCloseCalls ? allCloseCalls.length : data.recentGames.length} games verified)
               </h2>
               <p className="panel-desc">
-                Every completed game across the tracked NCAA Top 12 since the baseline anchor — highlighting close calls and extensions
+                Every completed game across the tracked NCAA Top 12 since the baseline anchor — highlighting close calls, first 3PT timing, and extensions
               </p>
             </div>
+            {allCloseCalls.length > 0 && (
+              <div className="segmented" role="group" aria-label="Filter recent streak watch log">
+                <button
+                  type="button"
+                  className={`segmented-btn ${!onlyCloseCalls ? 'active' : ''}`}
+                  onClick={() => setOnlyCloseCalls(false)}
+                >
+                  All Recent ({data.recentGames.length})
+                </button>
+                <button
+                  type="button"
+                  className={`segmented-btn ${onlyCloseCalls ? 'active' : ''}`}
+                  onClick={() => setOnlyCloseCalls(true)}
+                >
+                  Close Calls ({allCloseCalls.length})
+                </button>
+              </div>
+            )}
           </div>
           <div className="table-scroll">
             <table className="data-table">
@@ -339,11 +371,12 @@ export function NcaaStreaksView({
                   <th>Opponent</th>
                   <th>Result</th>
                   <th className="num">3PT Made–Att</th>
+                  <th className="num">1st 3PT Time</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {data.recentGames.map((item, idx) => (
+                {(onlyCloseCalls ? allCloseCalls : data.recentGames).map((item, idx) => (
                   <tr
                     key={`${item.school}-${item.date}-${idx}`}
                     style={item.isOakland ? { background: 'var(--accent-gold-soft)' } : undefined}
@@ -374,11 +407,45 @@ export function NcaaStreaksView({
                     <td className="num mono" style={{ fontWeight: 700 }}>
                       {item.threePm ?? '—'}–{item.threePa ?? '—'}
                     </td>
+                    <td className="num mono">
+                      {item.first3ptClock && item.first3ptPeriod ? (
+                        <span
+                          title={
+                            item.first3ptPlayer
+                              ? `${item.first3ptPlayer} · ${formatPeriodShort(item.first3ptPeriod)} ${item.first3ptClock}${item.first3ptElapsedSec !== null && item.first3ptElapsedSec !== undefined ? ` (${formatElapsed(item.first3ptElapsedSec)} elapsed)` : ''}`
+                              : `${formatPeriodShort(item.first3ptPeriod)} ${item.first3ptClock}`
+                          }
+                        >
+                          <span
+                            className={`badge ${item.first3ptPeriod === '1' ? 'neutral' : 'warn'}`}
+                            style={{ marginRight: 6 }}
+                          >
+                            {formatPeriodShort(item.first3ptPeriod)} {item.first3ptClock}
+                          </span>
+                          {item.first3ptElapsedSec !== null && item.first3ptElapsedSec !== undefined && (
+                            <span style={{ color: 'var(--ink-muted)', fontSize: 11.5 }}>
+                              {formatElapsed(item.first3ptElapsedSec)}
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span style={{ color: 'var(--ink-muted)' }}>—</span>
+                      )}
+                    </td>
                     <td>
                       {item.snapped ? (
                         <span className="badge loss">SNAPPED</span>
                       ) : item.closeCall ? (
-                        <span className="badge warn">Close Call</span>
+                        <span
+                          className="badge warn"
+                          title={
+                            item.first3ptPeriod && Number(item.first3ptPeriod) >= 2
+                              ? `First 3-pointer didn't fall until ${formatPeriodShort(item.first3ptPeriod)} ${item.first3ptClock ?? ''}`
+                              : `Only ${item.threePm} made 3-pointer${item.threePm === 1 ? '' : 's'}`
+                          }
+                        >
+                          Close Call
+                        </span>
                       ) : (
                         <span className="badge win" style={{ gap: 4 }}>
                           <CheckCircle2 size={11} /> Extended

@@ -869,6 +869,50 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(by_p["Kay Felder"]["fga"], 3)
         self.assertEqual(by_p["Kay Felder"]["threePtAttemptRate"], 33.3)
 
+    def test_ncaa_streak_extracts_first_3pt_time_from_espn_plays(self) -> None:
+        from ou_bball.ncaa_streaks import _extract_first_3pt_from_espn_plays
+
+        summary = {
+            "plays": [
+                {
+                    "team": {"id": "2439"},
+                    "period": {"number": 1},
+                    "clock": {"displayValue": "18:40"},
+                    "scoringPlay": False,
+                    "scoreValue": 0,
+                    "text": "Player A missed Three Point Jumper.",
+                },
+                {
+                    "team": {"id": "265"},
+                    "period": {"number": 1},
+                    "clock": {"displayValue": "17:10"},
+                    "scoringPlay": True,
+                    "scoreValue": 3,
+                    "text": "Opp Player made Three Point Jumper.",
+                },
+                {
+                    "team": {"id": "2439"},
+                    "period": {"number": 2},
+                    "clock": {"displayValue": "11:25"},
+                    "scoringPlay": True,
+                    "scoreValue": 3,
+                    "text": "Dedan Thomas Jr. made Three Point Jumper.",
+                },
+            ]
+        }
+        res = _extract_first_3pt_from_espn_plays("2439", summary)
+        self.assertEqual(res["first3ptPeriod"], "2")
+        self.assertEqual(res["first3ptClock"], "11:25")
+        self.assertEqual(res["first3ptElapsedSec"], 1715)
+        self.assertEqual(res["first3ptPlayer"], "Dedan Thomas Jr.")
+
+        from ou_bball.ncaa_streaks import is_streak_close_call
+
+        self.assertTrue(is_streak_close_call({"threePm": 6, "first3ptPeriod": "2", "first3ptElapsedSec": 1715}))
+        self.assertTrue(is_streak_close_call({"threePm": 2, "first3ptPeriod": "1", "first3ptElapsedSec": 120}))
+        self.assertFalse(is_streak_close_call({"threePm": 6, "first3ptPeriod": "1", "first3ptElapsedSec": 120}))
+        self.assertFalse(is_streak_close_call({"threePm": 0, "first3ptPeriod": None, "first3ptElapsedSec": None}))
+
 
 if __name__ == "__main__":
     unittest.main()
