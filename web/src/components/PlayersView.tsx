@@ -339,7 +339,7 @@ export function PlayersView({
 
               {mode === 'career' && (
                 <>
-                  {[1, 10, 50, 100].map((n) => (
+                  {[0, 10, 50, 100].map((n) => (
                     <button
                       key={n}
                       type="button"
@@ -349,7 +349,7 @@ export function PlayersView({
                         setCareerMin3pm(n);
                       }}
                     >
-                      {n === 1 ? 'All Shooters' : `${n}+ 3PM`}
+                      {n === 0 ? 'All Shooters' : `${n}+ 3PM`}
                     </button>
                   ))}
                   <button
