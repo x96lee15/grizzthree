@@ -164,6 +164,7 @@ export interface NcaaStreaksPayload {
   activeTeams: NcaaTrackedTeam[];
   snappedTeams: NcaaTrackedTeam[];
   recentGames: NcaaRecentFeedItem[];
+  closeCalls?: NcaaRecentFeedItem[];
 }
 
 export interface RosterPlayer {

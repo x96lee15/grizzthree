@@ -51,7 +51,7 @@ export function NcaaStreaksView({
   const displayedTeams: NcaaTrackedTeam[] = showBubble ? data.activeTeams : data.top10;
   const bubbleCount = Math.max(0, data.activeTeams.length - data.top10.length);
 
-  const allCloseCalls = data.recentGames.filter((g) => g.closeCall);
+  const allCloseCalls = data.closeCalls ?? data.recentGames.filter((g) => g.closeCall);
   const maxStreak = leader?.count || 1;
   const minDisplayed = displayedTeams[displayedTeams.length - 1]?.count ?? 0;
 
@@ -115,8 +115,15 @@ export function NcaaStreaksView({
           </div>
         </div>
 
-        <div className="summary-cell">
-          <div className="summary-label">Recent Close Calls (1–2 3PM or 2H 1st 3)</div>
+        <div
+          className="summary-cell"
+          style={allCloseCalls.length > 0 ? { cursor: 'pointer' } : undefined}
+          onClick={() => {
+            if (allCloseCalls.length > 0) setOnlyCloseCalls((v) => !v);
+          }}
+          title={allCloseCalls.length > 0 ? 'Click to filter the Streak Watch Log to all season close calls' : undefined}
+        >
+          <div className="summary-label">Season Close Calls (1–2 3PM or 2H 1st 3)</div>
           <div className="summary-value">
             <span className="mono" style={{ color: allCloseCalls.length > 0 ? 'var(--accent-amber)' : 'var(--accent-green)' }}>
               {allCloseCalls.length}
@@ -131,7 +138,7 @@ export function NcaaStreaksView({
                   .slice(0, 2)
                   .map((c) => `${c.school} (${c.threePm}–${c.threePa ?? '?'})`)
                   .join(' · ')
-              : 'No recent 1–2 3PM or 2nd-half scares'}
+              : 'No season 1–2 3PM or 2nd-half scares'}
           </div>
         </div>
 
@@ -337,10 +344,14 @@ export function NcaaStreaksView({
             <div>
               <h2 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                 <Flame size={15} style={{ color: 'var(--accent-gold)' }} />
-                Recent Streak Watch Log ({onlyCloseCalls ? allCloseCalls.length : data.recentGames.length} games verified)
+                {onlyCloseCalls
+                  ? `All Season Close Calls (${allCloseCalls.length} scares since baseline)`
+                  : `Recent Streak Watch Log (${data.recentGames.length} most recent games)`}
               </h2>
               <p className="panel-desc">
-                Every completed game across the tracked NCAA Top 12 since the baseline anchor — highlighting close calls, first 3PT timing, and extensions
+                {onlyCloseCalls
+                  ? 'Every 1–2 3PM or 2nd-half first-3PT scare across all tracked NCAA programs this season'
+                  : 'Most recent completed games across the tracked NCAA Top 12 — switch to Season Close Calls to view all scares from the full season'}
               </p>
             </div>
             {allCloseCalls.length > 0 && (
@@ -350,14 +361,14 @@ export function NcaaStreaksView({
                   className={`segmented-btn ${!onlyCloseCalls ? 'active' : ''}`}
                   onClick={() => setOnlyCloseCalls(false)}
                 >
-                  All Recent ({data.recentGames.length})
+                  Recent ({data.recentGames.length})
                 </button>
                 <button
                   type="button"
                   className={`segmented-btn ${onlyCloseCalls ? 'active' : ''}`}
                   onClick={() => setOnlyCloseCalls(true)}
                 >
-                  Close Calls ({allCloseCalls.length})
+                  Season Close Calls ({allCloseCalls.length})
                 </button>
               </div>
             )}

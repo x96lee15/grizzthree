@@ -235,7 +235,7 @@ def _oakland_recent_games_for_streak(rows: list[dict[str, str]]) -> list[dict[st
                 "first3ptPlayer": (r.get("First_3Pt_Player") or "").strip() or None,
             }
         )
-    return out[:10]
+    return out
 
 
 def compute_report_data(

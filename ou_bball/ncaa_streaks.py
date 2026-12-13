@@ -456,6 +456,7 @@ def evaluate_team_streak(
                     {
                         "date": g["date"],
                         "opponent": g["opponent"],
+                        "location": g.get("location") or "Home",
                         "threePm": pm,
                         "threePa": pa,
                         "result": g.get("result"),
@@ -756,11 +757,13 @@ def build_ncaa_streaks_leaderboard(
             "threePa": oakland_streak.get("latestGame3pa"),
         }
 
-    oak_recent = oakland_recent_games if oakland_recent_games is not None else (oak_cached.get("recentGames") or [])
+    oak_all_post = oakland_recent_games if oakland_recent_games is not None else (oak_cached.get("recentGames") or [])
+    oak_recent = oak_all_post[:10]
     oak_close_calls = [
         {
             "date": g["date"],
             "opponent": g["opponent"],
+            "location": g.get("location") or "Home",
             "threePm": g["threePm"],
             "threePa": g.get("threePa"),
             "result": g.get("result"),
@@ -770,7 +773,7 @@ def build_ncaa_streaks_leaderboard(
             "first3ptElapsedSec": g.get("first3ptElapsedSec"),
             "first3ptPlayer": g.get("first3ptPlayer"),
         }
-        for g in oak_recent
+        for g in oak_all_post
         if is_streak_close_call(g)
     ]
 
@@ -856,6 +859,59 @@ def build_ncaa_streaks_leaderboard(
             )
     recent_feed.sort(key=lambda item: (item["date"], item["school"]), reverse=True)
 
+    # Collect ALL season-long close calls across every tracked program (never rolled off by the 30-game feed cap)
+    event_boxscores = raw.get("eventBoxscores") or {}
+    team_by_espn_id = {str(t.get("espnId") or ""): t for t in list(active_list) + list(snapped_list)}
+    close_calls_seen: set[tuple[str, str, str]] = set()
+    all_close_calls: list[dict[str, Any]] = []
+
+    def _add_close_call(team_meta: dict[str, Any], g: dict[str, Any]) -> None:
+        if not is_streak_close_call(g):
+            return
+        dedup_key = (team_meta["school"], str(g.get("date") or ""), str(g.get("opponent") or ""))
+        if dedup_key in close_calls_seen:
+            return
+        close_calls_seen.add(dedup_key)
+        all_close_calls.append(
+            {
+                "school": team_meta["school"],
+                "abbr": team_meta["abbr"],
+                "isOakland": bool(team_meta.get("isOakland")),
+                "date": g["date"],
+                "opponent": g["opponent"],
+                "location": g.get("location") or "Home",
+                "result": g.get("result"),
+                "score": g.get("score"),
+                "threePm": g.get("threePm"),
+                "threePa": g.get("threePa"),
+                "first3ptPeriod": g.get("first3ptPeriod"),
+                "first3ptClock": g.get("first3ptClock"),
+                "first3ptElapsedSec": g.get("first3ptElapsedSec"),
+                "first3ptPlayer": g.get("first3ptPlayer"),
+                "snapped": False,
+                "closeCall": True,
+            }
+        )
+
+    # 1) Full cached eventBoxscores for all ESPN-tracked non-Oakland teams
+    for cache_key, box in event_boxscores.items():
+        if not isinstance(box, dict) or ":" not in str(cache_key):
+            continue
+        espn_id = str(cache_key).split(":", 1)[0]
+        team_meta = team_by_espn_id.get(espn_id)
+        if not team_meta or team_meta.get("isOakland"):
+            continue
+        if str(box.get("date") or "") <= str(team_meta.get("anchorDate") or ""):
+            continue
+        _add_close_call(team_meta, box)
+
+    # 2) Any team-level closeCalls / recentGames (covers Oakland & offline tests without eventBoxscores)
+    for t in list(active_list) + list(snapped_list):
+        for g in (t.get("closeCalls") or []) + (t.get("recentGames") or []):
+            _add_close_call(t, g)
+
+    all_close_calls.sort(key=lambda item: (item["date"], item["school"]), reverse=True)
+
     return {
         "syncedAt": raw.get("syncedAt"),
         "sourceNote": raw.get("sourceNote") or NCAA_STREAK_SOURCE_NOTE,
@@ -867,4 +923,5 @@ def build_ncaa_streaks_leaderboard(
         "activeTeams": active_list,
         "snappedTeams": snapped_list,
         "recentGames": recent_feed[:30],
+        "closeCalls": all_close_calls,
     }
