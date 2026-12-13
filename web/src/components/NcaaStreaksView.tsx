@@ -16,6 +16,31 @@ function formatLocationPrefix(location: string): string {
   return 'vs.';
 }
 
+function formatLocalTimestamp(iso: string | null | undefined): string {
+  if (!iso) return 'offline';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.replace('T', ' ').replace('+00:00', ' UTC');
+  return d.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+}
+
+function formatLocalDate(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  return d.toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
 export function NcaaStreaksView({
   data,
   showBubble: controlledShowBubble,
@@ -151,7 +176,7 @@ export function NcaaStreaksView({
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)' }}>intact</span>
           </div>
           <div className="summary-sub">
-            {data.syncedAt ? `Synced ${data.syncedAt.slice(0, 10)} via ESPN` : 'Baseline SID snapshot'}
+            {data.syncedAt ? `Synced ${formatLocalDate(data.syncedAt)} via ESPN` : 'Baseline SID snapshot'}
           </div>
         </div>
       </section>
@@ -332,9 +357,7 @@ export function NcaaStreaksView({
         </div>
         <div className="table-footer">
           <span>{data.sourceNote}</span>
-          <span className="mono">
-            Updated {data.syncedAt ? data.syncedAt.replace('T', ' ').replace('+00:00', ' UTC') : 'offline'}
-          </span>
+          <span className="mono">Updated {formatLocalTimestamp(data.syncedAt)}</span>
         </div>
       </section>
 
