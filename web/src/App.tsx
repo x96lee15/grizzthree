@@ -558,6 +558,38 @@ export default function App() {
                   </>
                 )}
               </div>
+              {(payload.teamSeasons?.totals || stats) && (() => {
+                const di = payload.teamSeasons?.totals;
+                const made = di ? di.total3pm : stats!.total3pm;
+                const att = di ? di.total3pa : stats!.total3pa;
+                const pct = di
+                  ? (di.pct3p * 100).toFixed(1)
+                  : (stats!.total3pa > 0 ? (stats!.total3pm / stats!.total3pa) * 100 : 0).toFixed(1);
+                const archivePct =
+                  stats && stats.total3pa > 0 ? ((stats.total3pm / stats.total3pa) * 100).toFixed(1) : '0.0';
+                const subTip =
+                  di && stats
+                    ? `Complete published team totals (1999–2027, ${di.games.toLocaleString()} games): ${di.total3pm.toLocaleString()}–${di.total3pa.toLocaleString()} (${pct}%) · Tracked 2004–27 game logs (${stats.totalGames} games): ${stats.total3pm.toLocaleString()}–${stats.total3pa.toLocaleString()} (${archivePct}%)`
+                    : undefined;
+                return (
+                  <button
+                    type="button"
+                    className="streak-totals-pill"
+                    onClick={() => navigateTab('seasons')}
+                    title={subTip}
+                  >
+                    <span className="streak-totals-num">
+                      {made.toLocaleString()}–{att.toLocaleString()}
+                    </span>
+                    <span style={{ fontWeight: 700, color: '#e2e8f0' }}>
+                      3PT <span className="mono">({pct}%)</span>
+                    </span>
+                    <span style={{ fontSize: 11.5, color: '#cbd5e1' }}>
+                      · Total 3s made in tracked program history (1999–27)
+                    </span>
+                  </button>
+                );
+              })()}
             </div>
 
             {(payload.streak.latestGameOpponent || payload.streak.nextGame) && (

@@ -361,6 +361,39 @@ select {
   color: #e2e8f0;
 }
 
+.streak-totals-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(242, 213, 126, 0.35);
+  background: rgba(242, 213, 126, 0.11);
+  color: #f8fafc;
+  font-size: 13px;
+  cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
+  text-align: left;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.streak-totals-pill:hover {
+  background: rgba(242, 213, 126, 0.2);
+  border-color: var(--accent-gold-bright);
+}
+
+.streak-totals-num {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f2d57e;
+}
+
 .streak-context {
   font-size: 12px;
   color: #a8b2c4;
