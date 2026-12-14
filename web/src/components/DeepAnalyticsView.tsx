@@ -1,4 +1,4 @@
-import { Activity, ArrowDown, ArrowUp, Clock, Flame, Search, Shield, Sparkles, Target } from 'lucide-react';
+import { Activity, ArrowDown, ArrowUp, Clock, Flame, Search, Shield, Sparkles, Target, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { DeepAnalyticsPayload, GameRecord, OpponentSplit, WinRateBucket } from '../types';
 
@@ -11,7 +11,7 @@ interface DeepAnalyticsViewProps {
   onSelectPlayer: (player: string) => void;
 }
 
-type SubView = 'formula' | 'clutch' | 'opponents';
+type SubView = 'formula' | 'clutch' | 'vault' | 'opponents';
 type OppSortKey = 'games' | 'winPct' | 'oak3pmPerGame' | 'oak3pPct' | 'opp3pPct' | 'marginPerGame';
 
 function WinRateTable({
@@ -101,6 +101,7 @@ export function DeepAnalyticsView({
   const [oppSearch, setOppSearch] = useState('');
   const [oppSort, setOppSort] = useState<OppSortKey>('games');
   const [oppDir, setOppDir] = useState<'asc' | 'desc'>('desc');
+  const [onlyLateBuzzers, setOnlyLateBuzzers] = useState(false);
 
   const gameLookup = useMemo(() => {
     const map = new Map<string, GameRecord>();
@@ -137,7 +138,7 @@ export function DeepAnalyticsView({
     );
   }
 
-  const { winningFormula, shotContext, clutch, droughts, passerCombos, opponentBreakdown } = analytics;
+  const { winningFormula, shotContext, clutch, droughts, passerCombos, opponentBreakdown, specialtyVault } = analytics;
   const homeSplit = winningFormula.byLocation.find((l) => l.location.startsWith('Home'));
   const secondChanceDelta = (shotContext.secondChancePct - shotContext.regularPct).toFixed(1);
 
@@ -186,6 +187,13 @@ export function DeepAnalyticsView({
               onClick={() => setSubView('clutch')}
             >
               Clutch, Duos &amp; Droughts
+            </button>
+            <button
+              type="button"
+              className={`segmented-btn ${subView === 'vault' ? 'active' : ''}`}
+              onClick={() => setSubView('vault')}
+            >
+              4PT Plays &amp; Bursts
             </button>
             <button
               type="button"
@@ -749,6 +757,393 @@ export function DeepAnalyticsView({
               </div>
             </section>
           </div>
+        </>
+      )}
+
+      {subView === 'vault' && specialtyVault && (
+        <>
+          <div className="summary-strip" aria-label="Specialty 3-point vault summary">
+            <div className="summary-cell">
+              <div className="summary-label">All-Time 4-Point Plays</div>
+              <div className="summary-value" style={{ color: 'var(--accent-green)' }}>
+                {specialtyVault.counts.fourPointPlays}
+              </div>
+              <div className="summary-sub">
+                {specialtyVault.fourPointPlayLeaders[0]
+                  ? `Leader: ${specialtyVault.fourPointPlayLeaders[0].player} (${specialtyVault.fourPointPlayLeaders[0].count})`
+                  : 'Made 3PT + and-1 free throw'}
+              </div>
+            </div>
+            <div className="summary-cell">
+              <div className="summary-label">Buzzer Beaters (≤ 0:03)</div>
+              <div className="summary-value" style={{ color: 'var(--accent-gold)' }}>
+                {specialtyVault.counts.buzzerBeaters}
+              </div>
+              <div className="summary-sub">
+                <span className="mono">{specialtyVault.counts.secondHalfBuzzers}</span> in 2nd half / OT
+              </div>
+            </div>
+            <div className="summary-cell">
+              <div className="summary-label">Hottest Player 5-Min Burst</div>
+              <div className="summary-value">
+                {specialtyVault.playerBursts[0] ? `${specialtyVault.playerBursts[0].count} 3PM` : '—'}
+              </div>
+              <div className="summary-sub">
+                {specialtyVault.playerBursts[0]
+                  ? `${specialtyVault.playerBursts[0].player} in ${specialtyVault.playerBursts[0].durationFmt} vs ${specialtyVault.playerBursts[0].opponent}`
+                  : 'Single player within 5:00'}
+              </div>
+            </div>
+            <div className="summary-cell">
+              <div className="summary-label">Hottest Team 5-Min Burst</div>
+              <div className="summary-value">
+                {specialtyVault.teamBursts[0] ? `${specialtyVault.teamBursts[0].count} 3PM` : '—'}
+              </div>
+              <div className="summary-sub">
+                {specialtyVault.teamBursts[0]
+                  ? `in ${specialtyVault.teamBursts[0].durationFmt} vs ${specialtyVault.teamBursts[0].opponent} (${specialtyVault.teamBursts[0].season})`
+                  : 'Team makes within 5:00'}
+              </div>
+            </div>
+          </div>
+
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <Zap size={15} style={{ color: 'var(--accent-green)' }} />
+                  All-Time 4-Point Plays ({specialtyVault.fourPointPlays.length})
+                </h3>
+                <p className="panel-desc">
+                  Every made Oakland 3-pointer fouled on the shot with the bonus free throw converted (click any row to
+                  inspect the game)
+                </p>
+              </div>
+            </div>
+            {specialtyVault.fourPointPlayLeaders.length > 0 && (
+              <div
+                style={{
+                  padding: '10px 16px',
+                  borderBottom: '1px solid var(--border-hairline)',
+                  background: 'var(--bg-subtle)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  flexWrap: 'wrap',
+                  fontSize: 12,
+                }}
+              >
+                <span style={{ fontWeight: 700, color: 'var(--ink-secondary)' }}>Multi-4PT Leaders:</span>
+                {specialtyVault.fourPointPlayLeaders.map((l) => (
+                  <button
+                    key={l.player}
+                    type="button"
+                    className="pill-btn"
+                    onClick={() => onSelectPlayer(l.player)}
+                    style={{ padding: '3px 9px', fontSize: 11.5 }}
+                  >
+                    <strong>{l.player}</strong>{' '}
+                    <span className="mono" style={{ color: 'var(--accent-green)', fontWeight: 800 }}>
+                      ×{l.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Season</th>
+                    <th>Player</th>
+                    <th>Time</th>
+                    <th>Opponent</th>
+                    <th>Result</th>
+                    <th>Assist</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {specialtyVault.fourPointPlays.map((fp, idx) => (
+                    <tr
+                      key={`${fp.gameDate}-${fp.clock}-${idx}`}
+                      className="clickable"
+                      onClick={() => openGameByKey(fp.gameDate, fp.gameId)}
+                    >
+                      <td className="mono">{fp.gameDate}</td>
+                      <td className="mono" style={{ color: 'var(--ink-secondary)' }}>
+                        {fp.season}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectPlayer(fp.player);
+                          }}
+                          style={{
+                            border: 'none',
+                            background: 'transparent',
+                            padding: 0,
+                            color: 'var(--accent-gold)',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {fp.player}
+                        </button>
+                      </td>
+                      <td className="mono">
+                        <span className="badge win" style={{ marginRight: 5 }}>
+                          {fp.periodLabel}
+                        </span>
+                        {fp.clock}
+                      </td>
+                      <td style={{ fontWeight: 700 }}>{fp.opponent}</td>
+                      <td>
+                        {fp.result && (
+                          <span className={`badge ${fp.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 6 }}>
+                            {fp.result}
+                          </span>
+                        )}
+                        <span className="mono">{fp.score}</span>
+                      </td>
+                      <td style={{ color: 'var(--ink-secondary)', fontSize: 12.5 }}>{fp.assistedBy ?? 'Unassisted'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div className="two-col">
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Flame size={15} style={{ color: 'var(--accent-gold)' }} />
+                    Hottest Individual 5-Min Flurries
+                  </h3>
+                  <p className="panel-desc">Most 3-pointers made by one player within any 5:00 game-clock window</p>
+                </div>
+              </div>
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th className="num">3PM</th>
+                      <th>Span</th>
+                      <th>Player</th>
+                      <th>Game</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {specialtyVault.playerBursts.map((b, idx) => (
+                      <tr
+                        key={`${b.gameDate}-${b.player}-${idx}`}
+                        className="clickable"
+                        onClick={() => openGameByKey(b.gameDate, b.gameId)}
+                      >
+                        <td className="num mono" style={{ fontWeight: 800, color: 'var(--accent-gold)' }}>
+                          {b.count}
+                        </td>
+                        <td className="mono" style={{ fontSize: 12 }}>
+                          <strong>{b.durationFmt}</strong>
+                          <span style={{ display: 'block', fontSize: 10.5, color: 'var(--ink-muted)' }}>
+                            {b.window}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectPlayer(b.player);
+                            }}
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              padding: 0,
+                              color: 'var(--ink-primary)',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              textDecoration: 'underline',
+                            }}
+                          >
+                            {b.player}
+                          </button>
+                        </td>
+                        <td style={{ fontSize: 12 }}>
+                          <strong>{b.opponent}</strong>
+                          <span className="mono" style={{ display: 'block', fontSize: 11, color: 'var(--ink-muted)' }}>
+                            {b.gameDate} · {b.result ?? ''} {b.score}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Sparkles size={15} style={{ color: 'var(--accent-green)' }} />
+                    Hottest Team 5-Min Barrages (6+ 3PM)
+                  </h3>
+                  <p className="panel-desc">Most team 3-pointers buried within any 5:00 stretch</p>
+                </div>
+              </div>
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th className="num">3PM</th>
+                      <th>Span</th>
+                      <th>Game</th>
+                      <th>Shooters</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {specialtyVault.teamBursts.map((b, idx) => (
+                      <tr
+                        key={`${b.gameDate}-${idx}`}
+                        className="clickable"
+                        onClick={() => openGameByKey(b.gameDate, b.gameId)}
+                      >
+                        <td className="num mono" style={{ fontWeight: 800, color: 'var(--accent-green)' }}>
+                          {b.count}
+                        </td>
+                        <td className="mono" style={{ fontSize: 12 }}>
+                          <strong>{b.durationFmt}</strong>
+                          <span style={{ display: 'block', fontSize: 10.5, color: 'var(--ink-muted)' }}>
+                            {b.window}
+                          </span>
+                        </td>
+                        <td style={{ fontSize: 12 }}>
+                          <strong>{b.opponent}</strong>
+                          <span className="mono" style={{ display: 'block', fontSize: 11, color: 'var(--ink-muted)' }}>
+                            {b.gameDate} · {b.result ?? ''} {b.score}
+                          </span>
+                        </td>
+                        <td style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                          {b.shooters.map((s) => `${s.player} (${s.count})`).join(', ')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <Clock size={15} style={{ color: 'var(--accent-gold)' }} />
+                  Period-Ending Buzzer Beaters (≤ 0:03 Left)
+                </h3>
+                <p className="panel-desc">
+                  Made Oakland 3-pointers in the final 3 seconds of the 1st half, 2nd half, or overtime
+                </p>
+              </div>
+              <div className="filter-pills">
+                <button
+                  type="button"
+                  className={`pill-btn ${!onlyLateBuzzers ? 'active' : ''}`}
+                  onClick={() => setOnlyLateBuzzers(false)}
+                >
+                  All Periods ({specialtyVault.buzzerBeaters.length})
+                </button>
+                <button
+                  type="button"
+                  className={`pill-btn ${onlyLateBuzzers ? 'active' : ''}`}
+                  onClick={() => setOnlyLateBuzzers(true)}
+                >
+                  2nd Half &amp; OT Only ({specialtyVault.counts.secondHalfBuzzers})
+                </button>
+              </div>
+            </div>
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Season</th>
+                    <th>Player</th>
+                    <th>Clock</th>
+                    <th>Opponent</th>
+                    <th>Result</th>
+                    <th>Situation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {specialtyVault.buzzerBeaters
+                    .filter((b) => !onlyLateBuzzers || b.isSecondHalfOrOt)
+                    .map((b, idx) => (
+                      <tr
+                        key={`${b.gameDate}-${b.period}-${b.clock}-${idx}`}
+                        className="clickable"
+                        onClick={() => openGameByKey(b.gameDate, b.gameId)}
+                      >
+                        <td className="mono">{b.gameDate}</td>
+                        <td className="mono" style={{ color: 'var(--ink-secondary)' }}>
+                          {b.season}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectPlayer(b.player);
+                            }}
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              padding: 0,
+                              color: 'var(--accent-gold)',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {b.player}
+                          </button>
+                        </td>
+                        <td className="mono" style={{ fontWeight: 700 }}>
+                          <span className={`badge ${b.isSecondHalfOrOt ? 'gold' : 'neutral'}`} style={{ marginRight: 5 }}>
+                            {b.periodLabel}
+                          </span>
+                          {b.clock}
+                        </td>
+                        <td style={{ fontWeight: 700 }}>{b.opponent}</td>
+                        <td>
+                          {b.result && (
+                            <span className={`badge ${b.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 6 }}>
+                              {b.result}
+                            </span>
+                          )}
+                          <span className="mono">{b.score}</span>
+                        </td>
+                        <td>
+                          {b.goAhead ? (
+                            <span className="badge win">Go-Ahead</span>
+                          ) : b.tying ? (
+                            <span className="badge gold">Game-Tying</span>
+                          ) : b.isSecondHalfOrOt ? (
+                            <span className="badge neutral">End of {b.periodLabel}</span>
+                          ) : (
+                            <span className="badge neutral">Halftime Buzzer</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </>
       )}
 

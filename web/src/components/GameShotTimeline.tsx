@@ -442,6 +442,7 @@ export function GameShotTimeline({ game, onSelectPlayer }: GameShotTimelineProps
                 {activeShot.ev.made ? 'Made 3PT' : 'Missed 3PT'}
               </span>
               {activeShot.isFirstOakMake && <span className="badge gold">1st OU 3PT</span>}
+              {activeShot.ev.fourPointPlay && <span className="badge win">4PT Play</span>}
               {activeShot.ev.assistedBy && <span>Ast: {activeShot.ev.assistedBy}</span>}
               {activeShot.ev.secondChance && <span className="badge neutral">2nd Chance</span>}
               {activeShot.ev.clutch && <span className="badge warn">Clutch</span>}

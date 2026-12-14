@@ -24,7 +24,7 @@ import { TimingHistogramView } from './components/TimingHistogramView';
 import type { DatasetPayload, GameRecord } from './types';
 
 type TabKey = 'games' | 'timing' | 'analytics' | 'streaks' | 'ncaa' | 'players' | 'seasons';
-type AnalyticsSubTab = 'clutch' | 'formula' | 'opponents';
+type AnalyticsSubTab = 'clutch' | 'vault' | 'formula' | 'opponents';
 type PlayersSubTab = 'first3' | 'career' | 'explosions';
 type NcaaSubTab = 'top10' | 'all';
 
@@ -42,6 +42,7 @@ function routeToPath(r: RouteState): string {
     case 'timing':
       return '/timing';
     case 'analytics':
+      if (r.analyticsSub === 'vault') return '/analytics/vault';
       if (r.analyticsSub === 'formula') return '/analytics/winning-formula';
       if (r.analyticsSub === 'opponents') return '/analytics/opponents';
       return '/analytics/clutch';
@@ -65,6 +66,7 @@ function routeToTitle(r: RouteState): string {
     case 'timing':
       return 'Timing & Histogram — GrizzThree';
     case 'analytics':
+      if (r.analyticsSub === 'vault') return '4-Point Plays, Buzzer Beaters & 5-Min Bursts — Analytics — GrizzThree';
       if (r.analyticsSub === 'formula') return 'Winning Formula & Splits — Analytics — GrizzThree';
       if (r.analyticsSub === 'opponents') return 'Opponents & Rivals — Analytics — GrizzThree';
       return 'Clutch, Duos & Droughts — Analytics — GrizzThree';
@@ -100,6 +102,9 @@ function parseRouteFromPath(pathname: string): RouteState {
 
   if (cleaned === '/analytics' || cleaned === '/analytics/clutch') {
     return { ...base, tab: 'analytics', analyticsSub: 'clutch' };
+  }
+  if (cleaned === '/analytics/vault' || cleaned === '/analytics/4pt-plays') {
+    return { ...base, tab: 'analytics', analyticsSub: 'vault' };
   }
   if (cleaned === '/analytics/winning-formula' || cleaned === '/analytics/formula') {
     return { ...base, tab: 'analytics', analyticsSub: 'formula' };

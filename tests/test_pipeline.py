@@ -1126,6 +1126,78 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertIsNone(by_player["Evan Solomon"]["threePtAttemptRate"])
         self.assertEqual(by_player["Evan Solomon"]["seasons"], ["2022-23", "2023-24"])
 
+    def test_specialty_vault_4pt_plays_buzzers_and_5min_bursts(self) -> None:
+        from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays
+
+        game = {
+            "season": "2017-18",
+            "game_date": "2017-12-16",
+            "game_id": "9999",
+            "location": "Home",
+            "opponent": "Michigan State",
+            "oakland_score": 73,
+            "opponent_score": 86,
+            "plays": [
+                {"period": 2, "clock": "16:56", "team_side": "oakland", "player": "Martez Walker", "event_type": "shot", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 43, "MSU": 50}},
+                {"period": 2, "clock": "16:56", "team_side": "oakland", "player": "Kendrick Nunn", "event_type": "assist", "shot_type": None, "shot_result": None, "event_detail": "ASSIST by NUNN,Kendrick"},
+                {"period": 2, "clock": "16:55", "team_side": "oakland", "player": "Martez Walker", "event_type": "shot", "shot_type": "ft", "shot_result": "made", "event_detail": "GOOD! FT SHOT by WALKER,Martez"},
+                {"period": 2, "clock": "15:30", "team_side": "oakland", "player": "Martez Walker", "event_type": "shot", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 47, "MSU": 52}},
+                {"period": 2, "clock": "14:40", "team_side": "oakland", "player": "Martez Walker", "event_type": "shot", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 50, "MSU": 52}},
+                {"period": 2, "clock": "14:00", "team_side": "oakland", "player": "Martez Walker", "event_type": "shot", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 53, "MSU": 52}},
+                {"period": 2, "clock": "00:01", "team_side": "oakland", "player": "Kendrick Nunn", "event_type": "shot", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 73, "MSU": 72}},
+            ],
+        }
+        enriched = enrich_3pt_plays(game)
+        self.assertTrue(enriched[0].get("four_point_play"))
+        self.assertFalse(enriched[1].get("four_point_play", False))
+        # Preserved on second pass (archive roundtrip)
+        re_enriched = enrich_3pt_plays({**game, "plays": enriched})
+        self.assertTrue(re_enriched[0].get("four_point_play"))
+
+        rows = [
+            {
+                "Season": "2017-18",
+                "Game_Date": "2017-12-16",
+                "Game_ID": "9999",
+                "Location": "Home",
+                "Opponent": "Michigan State",
+                "Result": "L",
+                "Oakland_Score": "73",
+                "Opponent_Score": "86",
+                "Oakland_3PM": "5",
+                "Oakland_3PA": "5",
+                "Opponent_3PM": "5",
+                "Opponent_3PA": "10",
+            }
+        ]
+        ev_map = {
+            ("2017-18", "2017-12-16", "9999"): [
+                {
+                    "period": p["period"],
+                    "clock": p["clock"],
+                    "side": p["team_side"],
+                    "player": p["player"],
+                    "made": p["shot_result"] == "made",
+                    "assisted_by": p.get("assisted_by"),
+                    "second_chance": bool(p.get("second_chance")),
+                    "four_point_play": bool(p.get("four_point_play")),
+                    "oak_score_before": p.get("oak_score_before"),
+                    "opp_score_before": p.get("opp_score_before"),
+                }
+                for p in re_enriched
+            ]
+        }
+        analytics = compute_deep_analytics(rows, ev_map)
+        vault = analytics["specialtyVault"]
+        self.assertEqual(vault["counts"]["fourPointPlays"], 1)
+        self.assertEqual(vault["fourPointPlays"][0]["player"], "Martez Walker")
+        self.assertEqual(vault["fourPointPlays"][0]["assistedBy"], "Kendrick Nunn")
+        self.assertEqual(vault["counts"]["buzzerBeaters"], 1)
+        self.assertEqual(vault["buzzerBeaters"][0]["player"], "Kendrick Nunn")
+        self.assertEqual(vault["counts"]["playerBursts4Plus"], 1)
+        self.assertEqual(vault["playerBursts"][0]["player"], "Martez Walker")
+        self.assertEqual(vault["playerBursts"][0]["count"], 4)
+
 
 if __name__ == "__main__":
     unittest.main()

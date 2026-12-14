@@ -1154,6 +1154,7 @@ def _load_3pt_events_by_game(build_dir: str) -> dict[tuple[str, str, str], list[
                     "made": p.get("shot_result") == "made",
                     "assisted_by": p.get("assisted_by"),
                     "second_chance": bool(p.get("second_chance")),
+                    "four_point_play": bool(p.get("four_point_play")),
                     "oak_score_before": p.get("oak_score_before"),
                     "opp_score_before": p.get("opp_score_before"),
                 }
@@ -1255,6 +1256,8 @@ def export_web_dataset(
                 item["assistedBy"] = ev["assisted_by"]
             if ev.get("second_chance"):
                 item["secondChance"] = True
+            if ev.get("four_point_play"):
+                item["fourPointPlay"] = True
             per = ev.get("period")
             rem = clock_to_seconds_remaining(ev.get("clock"))
             ob = ev.get("oak_score_before")

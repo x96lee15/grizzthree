@@ -334,6 +334,11 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
                         <td>
                           <span className={`shot-dot ${ev.made ? 'made' : 'missed'}`} />
                           {ev.made ? 'Made 3PT' : 'Missed 3PT'}
+                          {ev.fourPointPlay && (
+                            <span className="badge win" style={{ marginLeft: 6, fontSize: 10 }}>
+                              4PT Play
+                            </span>
+                          )}
                           {ev.assistedBy && (
                             <span style={{ marginLeft: 6, fontSize: 11.5, color: 'var(--ink-secondary)' }}>
                               (ast. {ev.assistedBy})

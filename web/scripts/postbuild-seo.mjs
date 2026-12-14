@@ -67,6 +67,7 @@ function buildRoutes(meta) {
     ['/', 'Game Log'],
     ['/timing/', 'Timing & Histogram'],
     ['/analytics/clutch/', 'Clutch, Duos & Droughts'],
+    ['/analytics/vault/', '4-Point Plays & Bursts'],
     ['/analytics/winning-formula/', 'Winning Formula'],
     ['/analytics/opponents/', 'Opponents & Rivals'],
     ['/streaks/', 'In-Game Streaks'],
@@ -169,6 +170,15 @@ function buildRoutes(meta) {
       description: `Play-by-play Oakland 3-point analytics: clutch final-5-minute and go-ahead 3s, top passer-to-shooter combinations (Kay Felder to Max Hooper), and longest clock-time 3PT droughts.`,
       heading: 'Oakland Clutch 3-Pointers, Passer-Shooter Duos & Droughts',
       bodyHtml: `<p>Deep play-by-play analysis of Oakland's clutch 3-point shooting, top assist duos, and longest 3-point droughts across ${meta.pbpGames} PBP-verified games.</p><nav>${navLinksHtml}</nav>`,
+    },
+    {
+      routePath: '/analytics/vault/',
+      priority: '0.8',
+      changefreq: 'weekly',
+      title: 'All-Time 4-Point Plays, Buzzer Beaters & 5-Min Bursts — Oakland Basketball — GrizzThree',
+      description: `Every Oakland Golden Grizzlies 4-point play, period-ending buzzer beater (≤ 0:03), and hottest 5-minute team and individual 3-point flurry across ${meta.pbpGames} play-by-play games.`,
+      heading: 'Oakland Basketball 4-Point Plays, Buzzer Beaters & 5-Minute Bursts',
+      bodyHtml: `<p>Complete play-by-play vault of Oakland Golden Grizzlies 4-point plays (made 3PT + bonus free throw), half- and game-ending buzzer beaters, and hottest 5-minute 3-point shooting bursts.</p><nav>${navLinksHtml}</nav>`,
     },
     {
       routePath: '/analytics/winning-formula/',

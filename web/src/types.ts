@@ -7,6 +7,7 @@ export interface ThreePtShotEvent {
   assistedBy?: string;
   secondChance?: boolean;
   clutch?: boolean;
+  fourPointPlay?: boolean;
 }
 
 export interface GameRecord {
@@ -336,6 +337,80 @@ export interface OppTorchedGame {
   oak3pa: number | null;
 }
 
+export interface FourPointPlayItem {
+  player: string;
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+  period: number | null;
+  periodLabel: string;
+  clock: string;
+  assistedBy: string | null;
+}
+
+export interface BuzzerBeaterItem {
+  player: string;
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+  period: number | null;
+  periodLabel: string;
+  clock: string;
+  clockRemSec: number;
+  isSecondHalfOrOt: boolean;
+  goAhead: boolean;
+  tying: boolean;
+}
+
+export interface TeamBurstItem {
+  count: number;
+  durationSec: number;
+  durationFmt: string;
+  window: string;
+  shooters: Array<{ player: string; count: number }>;
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+}
+
+export interface PlayerBurstItem {
+  player: string;
+  count: number;
+  durationSec: number;
+  durationFmt: string;
+  window: string;
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+}
+
+export interface SpecialtyVaultPayload {
+  counts: {
+    fourPointPlays: number;
+    buzzerBeaters: number;
+    secondHalfBuzzers: number;
+    teamBursts6Plus: number;
+    playerBursts4Plus: number;
+  };
+  fourPointPlayLeaders: Array<{ player: string; count: number }>;
+  fourPointPlays: FourPointPlayItem[];
+  buzzerBeaters: BuzzerBeaterItem[];
+  teamBursts: TeamBurstItem[];
+  playerBursts: PlayerBurstItem[];
+}
+
 export interface DeepAnalyticsPayload {
   winningFormula: {
     by3pmTier: WinRateBucket[];
@@ -385,6 +460,7 @@ export interface DeepAnalyticsPayload {
     opponents: OpponentSplit[];
     mostOpp3pmGames: OppTorchedGame[];
   };
+  specialtyVault?: SpecialtyVaultPayload;
 }
 
 export interface TeamSeasonRecord {

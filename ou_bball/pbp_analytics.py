@@ -221,10 +221,53 @@ def enrich_3pt_plays(game: dict[str, Any]) -> list[dict[str, Any]]:
                     if prv.get("team_side") != side and prv.get("event_type") in ("shot", "rebound", "turnover"):
                         break
 
+            # 4-point play detection (made 3PT + single non-technical made FT by same shooter within <= 2s)
+            if "four_point_play" in pl:
+                four_point_play = bool(pl.get("four_point_play"))
+            else:
+                four_point_play = False
+                if made:
+                    shooter_norm = normalize_player_name(pl.get("player")) or "Unknown"
+                    shot_rem_4 = clock_to_seconds_remaining(pl.get("clock"))
+                    for j in range(i + 1, min(len(plays), i + 8)):
+                        nxt = plays[j]
+                        if not isinstance(nxt, dict) or nxt.get("period") != period:
+                            break
+                        nclk = str(nxt.get("clock") or "").strip()
+                        nrem = clock_to_seconds_remaining(nclk)
+                        if shot_rem_4 is not None and nrem is not None and abs(shot_rem_4 - nrem) > 2:
+                            break
+                        if nxt.get("shot_type") == "ft" and nxt.get("shot_result") == "made":
+                            if nxt.get("team_side") != side:
+                                continue
+                            raw_ft = str(nxt.get("raw_text") or nxt.get("event_detail") or "").lower()
+                            if "technical" in raw_ft:
+                                continue
+                            ft_player = normalize_player_name(nxt.get("player")) or "Team"
+                            last_tok = shooter_norm.lower().split()[-1] if shooter_norm else ""
+                            if ft_player == shooter_norm or (ft_player == "Team" and last_tok and last_tok in raw_ft):
+                                same_clk_fts = sum(
+                                    1
+                                    for k in range(i + 1, min(len(plays), i + 10))
+                                    if isinstance(plays[k], dict)
+                                    and plays[k].get("period") == period
+                                    and str(plays[k].get("clock") or "").strip() == nclk
+                                    and plays[k].get("shot_type") == "ft"
+                                    and (
+                                        (normalize_player_name(plays[k].get("player")) or "") == shooter_norm
+                                        or (last_tok and last_tok in str(plays[k].get("raw_text") or plays[k].get("event_detail") or "").lower())
+                                    )
+                                )
+                                if same_clk_fts == 1:
+                                    four_point_play = True
+                                break
+
             item = dict(pl)
             item["player"] = normalize_player_name(pl.get("player")) or "Unknown"
             item["assisted_by"] = assisted_by
             item["second_chance"] = second_chance
+            if four_point_play:
+                item["four_point_play"] = True
             item["oak_score_before"] = oak_before
             item["opp_score_before"] = opp_before
             enriched.append(item)
@@ -535,6 +578,11 @@ def compute_deep_analytics(
 
     player_career: dict[str, dict[str, Any]] = {}
     single_game_explosions: list[dict[str, Any]] = []
+    four_point_plays: list[dict[str, Any]] = []
+    four_point_play_counts: collections.Counter[str] = collections.Counter()
+    buzzer_beaters: list[dict[str, Any]] = []
+    team_bursts: list[dict[str, Any]] = []
+    player_bursts: list[dict[str, Any]] = []
 
     for r in rows:
         key = (r["Season"], r["Game_Date"], r["Game_ID"])
@@ -648,8 +696,9 @@ def compute_deep_analytics(
         oak_m_tot = _to_int(r.get("Oakland_3PM"))
         oak_a_tot = _to_int(r.get("Oakland_3PA"))
 
-        # Track Oakland's made 3PT elapsed timestamps for clock-time drought calculation
+        # Track Oakland's made 3PT elapsed timestamps for clock-time drought & 5-minute burst calculations
         made_timestamps: list[tuple[int, str]] = []
+        made_with_player: list[tuple[int, str, str]] = []
         max_period_seen = 2
         per_game_player: dict[str, dict[str, int]] = {}
 
@@ -675,7 +724,27 @@ def compute_deep_analytics(
             if made:
                 total_3pm += 1
                 if elapsed is not None:
-                    made_timestamps.append((elapsed, f"{_fmt_period_short(period)} {clock}"))
+                    ts_lbl = f"{_fmt_period_short(period)} {clock}"
+                    made_timestamps.append((elapsed, ts_lbl))
+                    made_with_player.append((elapsed, ts_lbl, player))
+
+                if ev.get("four_point_play") and player != "Team":
+                    four_point_play_counts[player] += 1
+                    four_point_plays.append(
+                        {
+                            "player": player,
+                            "gameDate": r["Game_Date"],
+                            "gameId": r["Game_ID"],
+                            "season": r["Season"],
+                            "opponent": r["Opponent"],
+                            "result": r.get("Result"),
+                            "score": score_str,
+                            "period": period,
+                            "periodLabel": _fmt_period_short(period),
+                            "clock": clock,
+                            "assistedBy": assisted_by if assisted_by and assisted_by != "Team" else None,
+                        }
+                    )
 
                 if assisted_by and assisted_by != "Team":
                     assisted_3pm += 1
@@ -731,6 +800,26 @@ def compute_deep_analytics(
                 elif oak_b <= opp_b and (oak_b + 3) > opp_b:
                     is_go_ahead = True
                     go_ahead_count += 1
+
+            if made and clock_rem is not None and clock_rem <= 3 and player != "Team":
+                buzzer_beaters.append(
+                    {
+                        "player": player,
+                        "gameDate": r["Game_Date"],
+                        "gameId": r["Game_ID"],
+                        "season": r["Season"],
+                        "opponent": r["Opponent"],
+                        "result": r.get("Result"),
+                        "score": score_str,
+                        "period": period,
+                        "periodLabel": _fmt_period_short(period),
+                        "clock": clock,
+                        "clockRemSec": clock_rem,
+                        "isSecondHalfOrOt": bool(isinstance(period, int) and period >= 2),
+                        "goAhead": is_go_ahead,
+                        "tying": is_tying,
+                    }
+                )
 
             if is_clutch_5:
                 clutch_5_a += 1
@@ -889,6 +978,78 @@ def compute_deep_analytics(
             if pname_2 not in pbp_seen_in_game:
                 pbp_seen_in_game.add(pname_2)
                 pc["pbpGames"] += 1
+
+        # Hottest 5-minute (<= 300s) team & individual 3PT bursts in this game
+        if made_with_player:
+            made_with_player.sort(key=lambda x: x[0])
+            best_t_cnt = 0
+            best_t_dur = 9999
+            best_t_slice: list[tuple[int, str, str]] = []
+            for a_idx in range(len(made_with_player)):
+                b_idx = a_idx
+                while b_idx + 1 < len(made_with_player) and made_with_player[b_idx + 1][0] - made_with_player[a_idx][0] <= 300:
+                    b_idx += 1
+                cnt = b_idx - a_idx + 1
+                dur = made_with_player[b_idx][0] - made_with_player[a_idx][0]
+                if cnt >= 6 and (cnt > best_t_cnt or (cnt == best_t_cnt and dur < best_t_dur)):
+                    best_t_cnt = cnt
+                    best_t_dur = dur
+                    best_t_slice = made_with_player[a_idx : b_idx + 1]
+            if best_t_cnt >= 6 and best_t_slice:
+                shooter_cnts = collections.Counter(x[2] for x in best_t_slice if x[2] != "Team")
+                team_bursts.append(
+                    {
+                        "count": best_t_cnt,
+                        "durationSec": best_t_dur,
+                        "durationFmt": _fmt_elapsed(best_t_dur),
+                        "window": f"{best_t_slice[0][1]} -> {best_t_slice[-1][1]}",
+                        "shooters": [
+                            {"player": sh, "count": sc}
+                            for sh, sc in shooter_cnts.most_common()
+                        ],
+                        "gameDate": r["Game_Date"],
+                        "gameId": r["Game_ID"],
+                        "season": r["Season"],
+                        "opponent": r["Opponent"],
+                        "result": r.get("Result"),
+                        "score": score_str,
+                    }
+                )
+
+            by_shooter: dict[str, list[tuple[int, str]]] = {}
+            for el_s, lbl_s, pl_s in made_with_player:
+                if pl_s and pl_s != "Team" and not pl_s.isdigit():
+                    by_shooter.setdefault(pl_s, []).append((el_s, lbl_s))
+            for pl_s, pl_makes in by_shooter.items():
+                best_p_cnt = 0
+                best_p_dur = 9999
+                best_p_win = ""
+                for a_idx in range(len(pl_makes)):
+                    b_idx = a_idx
+                    while b_idx + 1 < len(pl_makes) and pl_makes[b_idx + 1][0] - pl_makes[a_idx][0] <= 300:
+                        b_idx += 1
+                    cnt = b_idx - a_idx + 1
+                    dur = pl_makes[b_idx][0] - pl_makes[a_idx][0]
+                    if cnt >= 4 and (cnt > best_p_cnt or (cnt == best_p_cnt and dur < best_p_dur)):
+                        best_p_cnt = cnt
+                        best_p_dur = dur
+                        best_p_win = f"{pl_makes[a_idx][1]} -> {pl_makes[b_idx][1]}"
+                if best_p_cnt >= 4:
+                    player_bursts.append(
+                        {
+                            "player": pl_s,
+                            "count": best_p_cnt,
+                            "durationSec": best_p_dur,
+                            "durationFmt": _fmt_elapsed(best_p_dur),
+                            "window": best_p_win,
+                            "gameDate": r["Game_Date"],
+                            "gameId": r["Game_ID"],
+                            "season": r["Season"],
+                            "opponent": r["Opponent"],
+                            "result": r.get("Result"),
+                            "score": score_str,
+                        }
+                    )
 
         # Clock-time 3PT droughts within this game
         total_game_sec = 2400 + max(0, max_period_seen - 2) * 300
@@ -1132,6 +1293,11 @@ def compute_deep_analytics(
         key=lambda x: (-x["games"], x["opponent"]),
     )
 
+    four_point_plays.sort(key=lambda x: (x["gameDate"], x["period"] or 0), reverse=True)
+    buzzer_beaters.sort(key=lambda x: (x["gameDate"], x["period"] or 0), reverse=True)
+    team_bursts.sort(key=lambda x: (-x["count"], x["durationSec"], x["gameDate"]))
+    player_bursts.sort(key=lambda x: (-x["count"], x["durationSec"], x["gameDate"]))
+
     return {
         "winningFormula": {
             "by3pmTier": [
@@ -1225,5 +1391,23 @@ def compute_deep_analytics(
         "opponentBreakdown": {
             "opponents": opponent_list,
             "mostOpp3pmGames": opp_torched[:15],
+        },
+        "specialtyVault": {
+            "counts": {
+                "fourPointPlays": len(four_point_plays),
+                "buzzerBeaters": len(buzzer_beaters),
+                "secondHalfBuzzers": sum(1 for b in buzzer_beaters if b["isSecondHalfOrOt"]),
+                "teamBursts6Plus": len(team_bursts),
+                "playerBursts4Plus": len(player_bursts),
+            },
+            "fourPointPlayLeaders": [
+                {"player": p, "count": c}
+                for p, c in four_point_play_counts.most_common(12)
+                if c >= 2
+            ],
+            "fourPointPlays": four_point_plays,
+            "buzzerBeaters": buzzer_beaters,
+            "teamBursts": team_bursts[:15],
+            "playerBursts": player_bursts[:20],
         },
     }
