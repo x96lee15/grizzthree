@@ -1241,15 +1241,17 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertIn("date-start=1998-11-14", range_url)
         self.assertIn("date-end=1998-11-15", range_url)
 
-        # Collection includes remaining 2004-07 modern gaps and excludes covered manual box scores
+        # Collection reflects 0 remaining 2004-07 modern gaps, includes pre-2004 Record Book games,
+        # and excludes all covered manual box scores
         payload = collect_missing_boxscore_games(
             csv_path=os.path.join(REPO_ROOT, "oakland_complete_3pt_stats.csv"),
             recordbook_path=os.path.join(REPO_ROOT, "data", "historical_recordbook_seasons.json"),
             manual_boxscores_path=os.path.join(REPO_ROOT, "data", "manual_boxscores.json"),
         )
-        self.assertGreaterEqual(payload["counts"]["modern_gap"], 1)
+        self.assertEqual(payload["counts"]["modern_gap"], 0)
         dates = {g["gameDate"] for g in payload["games"]}
-        self.assertIn("2004-11-27", dates)
+        self.assertIn("2003-11-15", dates)
+        self.assertNotIn("2004-11-27", dates)
         self.assertNotIn("2006-12-19", dates)
         self.assertNotIn("1998-11-13", dates)
 
