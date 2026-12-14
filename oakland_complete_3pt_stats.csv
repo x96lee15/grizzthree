@@ -61,6 +61,7 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 2006-07,2006-11-17,espn_263212473,Home,Massachusetts,,L,56,65,3,15,0.200,7,18,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263212473
 2006-07,2006-11-18,espn_263220111,Away,Northeastern,,W,67,52,5,12,0.417,6,20,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263220111
 2006-07,2006-11-19,espn_263230221,Away,Pittsburgh,4,L,55,66,3,9,0.333,5,12,Erik Kangas,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263230221
+2006-07,2006-11-22,manual_2006-11-22,Away,Duquesne,,W,67,53,4,8,0.500,3,17,Erik Kangas,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212165524/
 2006-07,2006-11-25,espn_263290127,Away,Michigan State,,L,53,71,4,12,0.333,4,13,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263290127
 2006-07,2006-11-29,espn_263332132,Away,Cincinnati,,L,61,68,5,13,0.385,2,13,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263332132
 2006-07,2006-12-02,espn_263362473,Home,Milwaukee,,W,76,70,7,12,0.583,9,22,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263362473
@@ -68,6 +69,7 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 2006-07,2006-12-10,espn_263440193,Away,Miami,,L,46,72,5,13,0.385,7,17,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263440193
 2006-07,2006-12-14,espn_263480008,Away,Arkansas,,L,57,91,5,19,0.263,12,21,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263480008
 2006-07,2006-12-16,espn_263500026,Away,UCLA,1,L,53,74,4,19,0.211,6,15,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263500026
+2006-07,2006-12-19,manual_2006-12-19,Away,Marquette,19,L,62,80,8,25,0.320,4,7,,,,,,,,,,,,False,https://www.newspapers.com/article/kingsport-times-news/212165238/
 2006-07,2006-12-30,espn_263642473,Home,Toledo,,W,88,78,7,10,0.700,7,19,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/263642473
 2006-07,2007-01-04,espn_270042473,Home,IUPUI,,W,62,57,11,25,0.440,4,14,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/270042473
 2006-07,2007-01-06,espn_270062473,Home,Chicago State,,L,78,79,6,17,0.353,3,10,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/270062473
