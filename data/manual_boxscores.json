@@ -62,6 +62,35 @@
       ]
     },
     {
+      "season": "2005-06",
+      "game_date": "2005-11-09",
+      "location": "Neutral",
+      "opponent": "Albany",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 73,
+      "opponent_score": 90,
+      "oakland_3pm": 11,
+      "oakland_3pa": 25,
+      "opponent_3pm": 13,
+      "opponent_3pa": 19,
+      "source": "The Berkshire Eagle (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-berkshire-eagle/212165726/",
+      "notes": "2K Sports College Hoops Classic season opener (Gainesville, Fla.; Halftime: Albany 48-35). Calvin Wooten scored 39 points on 8-12 3PT.",
+      "players": [
+        { "player": "Calvin Wooten", "fgm": 13, "fga": 20, "three_pm": 8, "three_pa": 12 },
+        { "player": "Erik Kangas", "fgm": 3, "fga": 5, "three_pm": 2, "three_pa": 3 },
+        { "player": "Brandon Cassise", "fgm": 1, "fga": 6, "three_pm": 1, "three_pa": 4 },
+        { "player": "David Carson", "fgm": 4, "fga": 11, "three_pm": 0, "three_pa": 3 },
+        { "player": "Keith Mackenzie", "fgm": 0, "fga": 3, "three_pm": 0, "three_pa": 3 },
+        { "player": "Shawn Hopes", "fgm": 4, "fga": 9, "three_pm": 0, "three_pa": 0 },
+        { "player": "Patrick McCloskey", "fgm": 2, "fga": 8, "three_pm": 0, "three_pa": 0 },
+        { "player": "Derick Nelson", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 },
+        { "player": "B-Jay Walker", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 }
+      ]
+    },
+    {
       "season": "1998-99",
       "game_date": "1998-11-13",
       "location": "Away",
