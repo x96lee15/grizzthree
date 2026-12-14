@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, Calendar, ChevronRight, Search, Shuffle } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import {
   buildRosterLookup,
   canonicalPlayerKey,
@@ -60,6 +60,60 @@ export function GameLogTable({
   const [sortKey, setSortKey] = useState<SortKey>('gameDate');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [pageSize, setPageSize] = useState(50);
+  const [otdIndex, setOtdIndex] = useState(0);
+  const lastRandomKeyRef = useRef<string | null>(null);
+
+  const { todayLabel, onThisDayGames, classicGames } = useMemo(() => {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mmdd = `${mm}-${dd}`;
+    const label = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+    const scoreGame = (g: GameRecord) => {
+      let sc = 0;
+      if (g.opponentRank !== null && g.result === 'W') sc += 50;
+      if (g.opponentRank !== null) sc += 20;
+      if ((g.oakland3pm ?? 0) >= 14) sc += 30;
+      else if ((g.oakland3pm ?? 0) >= 10) sc += 10;
+      if (g.result === 'W') sc += 12;
+      if (g.pbpAvailable) sc += 8;
+      if (g.threePtEvents.some((e) => e.side === 'oakland' && e.fourPointPlay)) sc += 15;
+      return sc;
+    };
+
+    const otd = games
+      .filter((g) => g.gameDate.slice(5) === mmdd)
+      .sort((a, b) => scoreGame(b) - scoreGame(a) || b.gameDate.localeCompare(a.gameDate));
+
+    const classics = games.filter((g) => {
+      if (!g.pbpAvailable) return false;
+      const rankedWin = g.opponentRank !== null && g.result === 'W';
+      const barrage = (g.oakland3pm ?? 0) >= 15;
+      const fourPt = g.threePtEvents.some((e) => e.side === 'oakland' && e.fourPointPlay);
+      const streakScare = g.oakland3pm === 1 || (g.first3ptElapsedSec !== null && g.first3ptElapsedSec >= 1200);
+      const bigRun = (g.maxConsecutive3pm ?? 0) >= 6;
+      return rankedWin || barrage || fourPt || streakScare || bigRun;
+    });
+
+    return { todayLabel: label, onThisDayGames: otd, classicGames: classics.length > 0 ? classics : games };
+  }, [games]);
+
+  const featuredOtd =
+    onThisDayGames.length > 0 ? onThisDayGames[otdIndex % onThisDayGames.length] : classicGames[0] ?? null;
+
+  const handleRandomClassic = () => {
+    if (classicGames.length === 0) return;
+    const pool =
+      classicGames.length > 1
+        ? classicGames.filter((g) => `${g.gameDate}:${g.gameId}` !== lastRandomKeyRef.current)
+        : classicGames;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) {
+      lastRandomKeyRef.current = `${pick.gameDate}:${pick.gameId}`;
+      onSelectGame(pick);
+    }
+  };
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -176,7 +230,105 @@ export function GameLogTable({
   };
 
   return (
-    <section className="panel" aria-label="Oakland University Men's Basketball 3-Point Game Log">
+    <div className="panel-stack">
+      {seasonFilter === 'All' && featuredOtd && (
+        <section
+          className="panel"
+          aria-label="On This Day in GrizzThree History"
+          style={{ borderLeft: '4px solid var(--accent-gold)' }}
+        >
+          <div
+            style={{
+              padding: '12px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', minWidth: 0, flex: '1 1 320px' }}>
+              <span
+                className="badge gold"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, padding: '4px 9px' }}
+              >
+                <Calendar size={12} />
+                {onThisDayGames.length > 0 ? `On This Day · ${todayLabel}` : 'Featured Classic'}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => onSelectGame(featuredOtd)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  padding: 0,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  flexWrap: 'wrap',
+                  color: 'var(--ink-primary)',
+                  fontSize: 13.5,
+                }}
+              >
+                <span className="mono" style={{ fontWeight: 700, color: 'var(--ink-secondary)' }}>
+                  {featuredOtd.gameDate}
+                </span>
+                {featuredOtd.result && (
+                  <span className={`badge ${featuredOtd.result === 'W' ? 'win' : 'loss'}`}>{featuredOtd.result}</span>
+                )}
+                <strong style={{ textDecoration: 'underline', textDecorationColor: 'var(--border)' }}>
+                  {featuredOtd.location === 'Away' ? 'at' : 'vs.'}{' '}
+                  {featuredOtd.opponentRank !== null ? `#${featuredOtd.opponentRank} ` : ''}
+                  {featuredOtd.opponent}
+                </strong>
+                <span className="mono" style={{ color: 'var(--ink-secondary)' }}>
+                  {formatScore(featuredOtd.oaklandScore, featuredOtd.opponentScore)}
+                </span>
+                <span className="badge neutral">
+                  {featuredOtd.oakland3pm ?? '—'}–{featuredOtd.oakland3pa ?? '—'} 3PT
+                </span>
+                {featuredOtd.first3ptPlayer && (
+                  <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
+                    1st 3PT: <strong style={{ color: 'var(--ink-secondary)' }}>{featuredOtd.first3ptPlayer}</strong>
+                    {featuredOtd.first3ptClock ? ` (${formatPeriodShort(featuredOtd.first3ptPeriod)} ${featuredOtd.first3ptClock})` : ''}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+              {onThisDayGames.length > 1 && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setOtdIndex((i) => (i + 1) % onThisDayGames.length)}
+                  title="Cycle through other Oakland games played on this date"
+                  style={{ fontSize: 12, padding: '5px 9px' }}
+                >
+                  <span className="mono">
+                    {(otdIndex % onThisDayGames.length) + 1}/{onThisDayGames.length}
+                  </span>
+                  <ChevronRight size={13} />
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn"
+                onClick={handleRandomClassic}
+                title="Open a random memorable Oakland 3-point game dossier"
+                style={{ fontSize: 12, padding: '5px 10px' }}
+              >
+                <Shuffle size={13} /> Random Classic Game
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="panel" aria-label="Oakland University Men's Basketball 3-Point Game Log">
       <div className="toolbar">
         <div className="toolbar-group">
           <div className="search-wrap">
@@ -642,6 +794,7 @@ export function GameLogTable({
           </div>
         </>
       )}
-    </section>
+      </section>
+    </div>
   );
 }
