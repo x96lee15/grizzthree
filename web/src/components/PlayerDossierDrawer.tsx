@@ -1,4 +1,4 @@
-import { AlertTriangle, Info, X } from 'lucide-react';
+import { AlertTriangle, Check, Info, Link2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -50,9 +50,11 @@ export function PlayerDossierDrawer({
   onSelectGame,
 }: PlayerDossierDrawerProps) {
   const [logMode, setLogMode] = useState<'all' | 'first3'>('all');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setLogMode('all');
+    setCopied(false);
   }, [playerName]);
 
   const targetKey = useMemo(() => canonicalPlayerKey(playerName), [playerName]);
@@ -160,6 +162,26 @@ export function PlayerDossierDrawer({
   if (!playerName) return null;
 
   const displayName = careerStats?.player ?? first3Summary?.player ?? playerName;
+
+  const handleCopyLink = async () => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams({ player: displayName });
+    const shareUrl = `${window.location.origin}/players/?${sp.toString()}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
   const totalMade = careerStats?.threePm ?? playerGameLines.reduce((s, l) => s + l.made, 0);
   const totalAtt = careerStats?.threePa ?? playerGameLines.reduce((s, l) => s + l.attempts, 0);
   const careerPct = careerStats?.pct3p ?? (totalAtt > 0 ? (totalMade / totalAtt) * 100 : 0);
@@ -240,9 +262,25 @@ export function PlayerDossierDrawer({
             </div>
           </div>
 
-          <button type="button" className="btn" onClick={onClose} aria-label="Close drawer">
-            <X size={15} /> Close
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={handleCopyLink}
+              title="Copy direct shareable link to this player dossier"
+              style={
+                copied
+                  ? { borderColor: 'var(--accent-green)', color: 'var(--accent-green)', background: 'var(--accent-green-soft)' }
+                  : undefined
+              }
+            >
+              {copied ? <Check size={13} /> : <Link2 size={13} />}
+              {copied ? 'Copied!' : 'Copy Link'}
+            </button>
+            <button type="button" className="btn" onClick={onClose} aria-label="Close drawer">
+              <X size={15} /> Close
+            </button>
+          </div>
         </div>
 
         <div className="drawer-body">

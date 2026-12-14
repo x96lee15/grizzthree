@@ -1,4 +1,4 @@
-import { ExternalLink, X } from 'lucide-react';
+import { Check, ExternalLink, Link2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -20,7 +20,32 @@ interface GameDossierDrawerProps {
 
 export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer }: GameDossierDrawerProps) {
   const [shotFilter, setShotFilter] = useState<'oakland' | 'all' | 'made'>('oakland');
+  const [copied, setCopied] = useState(false);
   const rosterLookup = useMemo(() => buildRosterLookup(currentRoster), [currentRoster]);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [game?.gameDate, game?.gameId]);
+
+  const handleCopyLink = async () => {
+    if (!game || typeof window === 'undefined') return;
+    const sp = new URLSearchParams({ game: game.gameDate });
+    const shareUrl = `${window.location.origin}/?${sp.toString()}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
 
   useEffect(() => {
     if (!game) return;
@@ -69,7 +94,21 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={handleCopyLink}
+              title="Copy direct shareable link to this game dossier"
+              style={
+                copied
+                  ? { borderColor: 'var(--accent-green)', color: 'var(--accent-green)', background: 'var(--accent-green-soft)' }
+                  : undefined
+              }
+            >
+              {copied ? <Check size={13} /> : <Link2 size={13} />}
+              {copied ? 'Copied!' : 'Copy Link'}
+            </button>
             {game.boxscoreUrl && (
               <a
                 href={game.boxscoreUrl}

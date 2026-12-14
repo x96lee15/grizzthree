@@ -10,7 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { computeHeadlineStats, formatElapsed, formatPeriodShort } from './analytics';
+import { canonicalPlayerKey, computeHeadlineStats, formatElapsed, formatPeriodShort } from './analytics';
 import { loadDataset, syncCurrentSeason } from './api';
 import { DeepAnalyticsView } from './components/DeepAnalyticsView';
 import { GameDossierDrawer } from './components/GameDossierDrawer';
@@ -128,6 +128,39 @@ function parseRouteFromPath(pathname: string): RouteState {
   return base;
 }
 
+function resolveGameFromParam(games: GameRecord[], rawParam: string | null): GameRecord | null {
+  if (!rawParam) return null;
+  const param = rawParam.trim();
+  if (!param) return null;
+  return (
+    games.find((g) => `${g.gameDate}_${g.gameId}` === param) ??
+    games.find((g) => g.gameDate === param) ??
+    games.find((g) => g.gameId === param) ??
+    null
+  );
+}
+
+function resolvePlayerFromParam(payload: DatasetPayload, rawParam: string | null): string | null {
+  if (!rawParam) return null;
+  const key = canonicalPlayerKey(rawParam);
+  if (!key) return null;
+  const careerMatch = payload.deepAnalytics?.playerCareer3pt.find((p) => canonicalPlayerKey(p.player) === key);
+  if (careerMatch) return careerMatch.player;
+  const rosterMatch = payload.currentRoster?.players.find((p) => canonicalPlayerKey(p.name) === key);
+  if (rosterMatch) return rosterMatch.name;
+  const first3Match = payload.games.find((g) => canonicalPlayerKey(g.first3ptPlayer) === key);
+  if (first3Match?.first3ptPlayer) return first3Match.first3ptPlayer;
+  return rawParam.trim() || null;
+}
+
+function buildDossierSearch(params: { game?: string | null; player?: string | null }): string {
+  const sp = new URLSearchParams();
+  if (params.game) sp.set('game', params.game);
+  else if (params.player) sp.set('player', params.player);
+  const qs = sp.toString();
+  return qs ? `?${qs}` : '';
+}
+
 export default function App() {
   const [route, setRoute] = useState<RouteState>(() =>
     typeof window !== 'undefined'
@@ -199,11 +232,13 @@ export default function App() {
   };
 
   const navigateRoute = (patch: Partial<RouteState>) => {
+    setSelectedGame(null);
+    setSelectedPlayer(null);
     setRoute((prev) => {
       const next = { ...prev, ...patch };
       if (typeof window !== 'undefined') {
         const targetPath = routeToPath(next);
-        if (window.location.pathname !== targetPath) {
+        if (window.location.pathname !== targetPath || window.location.search !== '') {
           window.history.pushState(next, '', targetPath);
         }
       }
@@ -215,13 +250,79 @@ export default function App() {
     navigateRoute({ tab: nextTab });
   };
 
+  const openGameDossier = (g: GameRecord) => {
+    setSelectedPlayer(null);
+    setSelectedGame(g);
+    if (typeof window !== 'undefined') {
+      const targetUrl = `${window.location.pathname}${buildDossierSearch({ game: g.gameDate })}`;
+      if (`${window.location.pathname}${window.location.search}` !== targetUrl) {
+        window.history.pushState(route, '', targetUrl);
+      }
+    }
+  };
+
+  const openPlayerDossier = (playerName: string) => {
+    setSelectedGame(null);
+    setSelectedPlayer(playerName);
+    if (typeof window !== 'undefined') {
+      const targetUrl = `${window.location.pathname}${buildDossierSearch({ player: playerName })}`;
+      if (`${window.location.pathname}${window.location.search}` !== targetUrl) {
+        window.history.pushState(route, '', targetUrl);
+      }
+    }
+  };
+
+  const closeDossiers = () => {
+    setSelectedGame(null);
+    setSelectedPlayer(null);
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.has('game') || sp.has('player')) {
+        sp.delete('game');
+        sp.delete('player');
+        const nextSearch = sp.toString() ? `?${sp.toString()}` : '';
+        window.history.pushState(route, '', `${window.location.pathname}${nextSearch}`);
+      }
+    }
+  };
+
+  // Sync deep-linked ?game=... or ?player=... query params on initial load and browser back/forward
   useEffect(() => {
+    if (!payload) return;
+    const syncFromLocation = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const gameParam = sp.get('game');
+      const playerParam = sp.get('player');
+      if (gameParam) {
+        const foundGame = resolveGameFromParam(payload.games, gameParam);
+        setSelectedPlayer(null);
+        setSelectedGame(foundGame);
+      } else if (playerParam) {
+        const foundPlayer = resolvePlayerFromParam(payload, playerParam);
+        setSelectedGame(null);
+        setSelectedPlayer(foundPlayer);
+      } else {
+        setSelectedGame(null);
+        setSelectedPlayer(null);
+      }
+    };
+    syncFromLocation();
+    const onPopState = () => {
+      setRoute(parseRouteFromPath(window.location.pathname));
+      syncFromLocation();
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [payload]);
+
+  useEffect(() => {
+    if (payload) return;
     const onPopState = () => {
       setRoute(parseRouteFromPath(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [payload]);
 
   const navTabsRef = useRef<HTMLElement | null>(null);
   const prevTabRef = useRef<TabKey>(tab);
@@ -234,7 +335,14 @@ export default function App() {
   }, [tab]);
 
   useEffect(() => {
-    document.title = routeToTitle(route);
+    if (selectedGame) {
+      const prep = selectedGame.location === 'Away' ? 'at' : 'vs.';
+      document.title = `Oakland ${prep} ${selectedGame.opponent} (${selectedGame.gameDate}) | GrizzThree`;
+    } else if (selectedPlayer) {
+      document.title = `${selectedPlayer} — 3PT Career Dossier | GrizzThree`;
+    } else {
+      document.title = routeToTitle(route);
+    }
     const canonicalPath = routeToPath(route);
     const canonicalHref = `https://grizzthree.com${canonicalPath === '/' ? '/' : `${canonicalPath}/`}`;
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -247,7 +355,7 @@ export default function App() {
       const targetLeft = activeBtn.offsetLeft - (navEl.clientWidth - activeBtn.clientWidth) / 2;
       navEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
     }
-  }, [route]);
+  }, [route, selectedGame, selectedPlayer]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, nextTab: TabKey) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -457,7 +565,7 @@ export default function App() {
                       const latest = payload.games.find(
                         (g) => g.gameDate === payload.streak!.asOfDate && g.gameId === payload.streak!.latestGameId,
                       );
-                      if (latest) setSelectedGame(latest);
+                      if (latest) openGameDossier(latest);
                     }}
                   >
                     <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#f2d57e', fontWeight: 700 }}>
@@ -506,7 +614,7 @@ export default function App() {
             <div
               className="summary-cell"
               style={{ cursor: 'pointer' }}
-              onClick={() => stats.fastestGames[0] && setSelectedGame(stats.fastestGames[0])}
+              onClick={() => stats.fastestGames[0] && openGameDossier(stats.fastestGames[0])}
             >
               <div className="summary-label">Fastest 1st 3-Pointer</div>
               <div className="summary-value">
@@ -525,7 +633,7 @@ export default function App() {
             <div
               className="summary-cell"
               style={{ cursor: 'pointer' }}
-              onClick={() => stats.longestGames[0] && setSelectedGame(stats.longestGames[0])}
+              onClick={() => stats.longestGames[0] && openGameDossier(stats.longestGames[0])}
             >
               <div className="summary-label">Longest Wait for 1st 3PT</div>
               <div className="summary-value">
@@ -545,7 +653,7 @@ export default function App() {
             <div
               className="summary-cell"
               style={{ cursor: 'pointer' }}
-              onClick={() => stats.most3Games[0] && setSelectedGame(stats.most3Games[0])}
+              onClick={() => stats.most3Games[0] && openGameDossier(stats.most3Games[0])}
             >
               <div className="summary-label">Most 3s in a Game</div>
               <div className="summary-value">
@@ -596,28 +704,16 @@ export default function App() {
                 currentRoster={payload.currentRoster}
                 historicalRecordBook={payload.historicalRecordBook}
                 onSeasonFilterChange={setSeasonFilter}
-                onSelectGame={(g) => {
-                  setSelectedPlayer(null);
-                  setSelectedGame(g);
-                }}
-                onSelectPlayer={(p) => {
-                  setSelectedGame(null);
-                  setSelectedPlayer(p);
-                }}
+                onSelectGame={openGameDossier}
+                onSelectPlayer={openPlayerDossier}
               />
             )}
 
             {tab === 'timing' && (
               <TimingHistogramView
                 games={payload.games}
-                onSelectGame={(g) => {
-                  setSelectedPlayer(null);
-                  setSelectedGame(g);
-                }}
-                onSelectPlayer={(p) => {
-                  setSelectedGame(null);
-                  setSelectedPlayer(p);
-                }}
+                onSelectGame={openGameDossier}
+                onSelectPlayer={openPlayerDossier}
               />
             )}
 
@@ -627,28 +723,16 @@ export default function App() {
                 games={payload.games}
                 subView={route.analyticsSub}
                 onSubViewChange={(analyticsSub) => navigateRoute({ tab: 'analytics', analyticsSub })}
-                onSelectGame={(g) => {
-                  setSelectedPlayer(null);
-                  setSelectedGame(g);
-                }}
-                onSelectPlayer={(p) => {
-                  setSelectedGame(null);
-                  setSelectedPlayer(p);
-                }}
+                onSelectGame={openGameDossier}
+                onSelectPlayer={openPlayerDossier}
               />
             )}
 
             {tab === 'streaks' && (
               <StreaksView
                 games={payload.games}
-                onSelectGame={(g) => {
-                  setSelectedPlayer(null);
-                  setSelectedGame(g);
-                }}
-                onSelectPlayer={(p) => {
-                  setSelectedGame(null);
-                  setSelectedPlayer(p);
-                }}
+                onSelectGame={openGameDossier}
+                onSelectPlayer={openPlayerDossier}
               />
             )}
 
@@ -662,10 +746,7 @@ export default function App() {
                   const latest = payload.games.find(
                     (g) => g.gameDate === payload.streak!.asOfDate && g.gameId === payload.streak!.latestGameId,
                   );
-                  if (latest) {
-                    setSelectedPlayer(null);
-                    setSelectedGame(latest);
-                  }
+                  if (latest) openGameDossier(latest);
                 }}
               />
             )}
@@ -677,14 +758,8 @@ export default function App() {
                 deepAnalytics={payload.deepAnalytics}
                 mode={route.playersSub}
                 onModeChange={(playersSub) => navigateRoute({ tab: 'players', playersSub })}
-                onSelectPlayer={(p) => {
-                  setSelectedGame(null);
-                  setSelectedPlayer(p);
-                }}
-                onSelectGame={(g) => {
-                  setSelectedPlayer(null);
-                  setSelectedGame(g);
-                }}
+                onSelectPlayer={openPlayerDossier}
+                onSelectGame={openGameDossier}
               />
             )}
 
@@ -694,10 +769,7 @@ export default function App() {
                 teamSeasons={payload.teamSeasons}
                 historicalRecordBook={payload.historicalRecordBook}
                 onSelectSeason={handleJumpToSeason}
-                onSelectGame={(g) => {
-                  setSelectedPlayer(null);
-                  setSelectedGame(g);
-                }}
+                onSelectGame={openGameDossier}
               />
             )}
           </>
@@ -716,11 +788,8 @@ export default function App() {
       <GameDossierDrawer
         game={selectedGame}
         currentRoster={payload?.currentRoster}
-        onClose={() => setSelectedGame(null)}
-        onSelectPlayer={(p) => {
-          setSelectedGame(null);
-          setSelectedPlayer(p);
-        }}
+        onClose={closeDossiers}
+        onSelectPlayer={openPlayerDossier}
       />
 
       <PlayerDossierDrawer
@@ -728,11 +797,8 @@ export default function App() {
         games={payload?.games ?? []}
         currentRoster={payload?.currentRoster}
         deepAnalytics={payload?.deepAnalytics}
-        onClose={() => setSelectedPlayer(null)}
-        onSelectGame={(g) => {
-          setSelectedPlayer(null);
-          setSelectedGame(g);
-        }}
+        onClose={closeDossiers}
+        onSelectGame={openGameDossier}
       />
     </div>
   );
