@@ -207,8 +207,8 @@ export function PlayersView({
     });
     const dir = careerSortDir === 'asc' ? 1 : -1;
     return [...list].sort((a: Career3ptPlayer, b: Career3ptPlayer) => {
-      const av = a[careerSortKey] ?? null;
-      const bv = b[careerSortKey] ?? null;
+      const av = careerSortKey === 'pct3p' && a.threePa === 0 ? null : (a[careerSortKey] ?? null);
+      const bv = careerSortKey === 'pct3p' && b.threePa === 0 ? null : (b[careerSortKey] ?? null);
       if (av === null && bv === null) return b.threePm - a.threePm || (b.fga ?? 0) - (a.fga ?? 0);
       if (av === null) return 1;
       if (bv === null) return -1;
@@ -596,8 +596,14 @@ export function PlayersView({
                       <td className="num mono" style={{ color: 'var(--ink-secondary)' }}>
                         {p.threePa}
                       </td>
-                      <td className="num mono" style={{ fontWeight: 700 }}>
-                        {p.pct3p.toFixed(1)}%
+                      <td
+                        className="num mono"
+                        style={{
+                          fontWeight: p.threePa > 0 ? 700 : 400,
+                          color: p.threePa > 0 ? undefined : 'var(--ink-muted)',
+                        }}
+                      >
+                        {p.threePa > 0 ? `${p.pct3p.toFixed(1)}%` : '–'}
                       </td>
                       <td
                         className="num mono"

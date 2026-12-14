@@ -363,7 +363,7 @@ export function PlayerDossierDrawer({
             <div className="formula-box">
               <div className="formula-box-head">
                 <span className="formula-box-title">Career 3-Point Profile</span>
-                <span className="badge gold">{careerPct.toFixed(1)}%</span>
+                <span className="badge gold">{totalAtt > 0 ? `${careerPct.toFixed(1)}%` : '–'}</span>
               </div>
               <div className="formula-big">
                 {totalMade}–{totalAtt}
