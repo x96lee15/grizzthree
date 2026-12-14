@@ -224,6 +224,14 @@ export default function App() {
   }, []);
 
   const navTabsRef = useRef<HTMLElement | null>(null);
+  const prevTabRef = useRef<TabKey>(tab);
+
+  useEffect(() => {
+    if (prevTabRef.current !== tab) {
+      prevTabRef.current = tab;
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, [tab]);
 
   useEffect(() => {
     document.title = routeToTitle(route);
@@ -233,8 +241,12 @@ export default function App() {
     if (canonicalEl) canonicalEl.href = canonicalHref;
     const ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
     if (ogUrlEl) ogUrlEl.content = canonicalHref;
-    const activeBtn = navTabsRef.current?.querySelector<HTMLElement>('.nav-tab.active');
-    activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    const navEl = navTabsRef.current;
+    const activeBtn = navEl?.querySelector<HTMLElement>('.nav-tab.active');
+    if (navEl && activeBtn) {
+      const targetLeft = activeBtn.offsetLeft - (navEl.clientWidth - activeBtn.clientWidth) / 2;
+      navEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
   }, [route]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, nextTab: TabKey) => {
