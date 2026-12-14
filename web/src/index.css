@@ -1099,12 +1099,22 @@ select {
   .streak-banner {
     flex-wrap: wrap;
   }
+  .streak-left {
+    flex: 1 1 100%;
+  }
   .streak-right {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     flex-wrap: wrap;
     justify-content: flex-start;
   }
   .streak-latest-btn,
   .streak-next-card {
+    flex: 1 1 240px;
+    min-width: 0;
+    max-width: 100%;
     text-align: left;
     white-space: normal;
   }
@@ -1145,6 +1155,18 @@ select {
   }
   .main-container {
     padding: 16px 14px 40px;
+  }
+  .streak-banner {
+    padding: 14px 15px;
+    gap: 12px;
+  }
+  .streak-right {
+    flex-direction: column;
+  }
+  .streak-latest-btn,
+  .streak-next-card {
+    flex: 1 1 auto;
+    width: 100%;
   }
   .summary-strip {
     grid-template-columns: 1fr;
