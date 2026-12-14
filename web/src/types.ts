@@ -38,6 +38,9 @@ export interface GameRecord {
   maxConsecutive3pMissWindow: string | null;
   pbpAvailable: boolean;
   boxscoreUrl: string | null;
+  boxscoreImage?: string | null;
+  sourceLabel?: string | null;
+  notes?: string | null;
   threePtEvents: ThreePtShotEvent[];
   boxscorePlayer3pt?: { player: string; made: number; attempts: number }[];
 }

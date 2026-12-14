@@ -1114,12 +1114,12 @@ def compute_deep_analytics(
         key=lambda x: (-x["threePm"], -x["pct3p"], x["player"]),
     )[:15]
 
-    # Compute per-season unarchived box-score gaps (e.g., 2004-05: 4, 2005-06: 1, 2006-07: 2)
+    # Compute per-season unarchived box-score gaps (e.g., 2004-05: 4, 2005-06: 1, 2006-07: 2, or partial pre-2004 seasons)
     season_missing_box: dict[str, int] = {}
     for s_key, off_g in (official_season_game_counts or {}).items():
-        if s_key < "2004-05":
-            continue
         actual_g = scraped_games_by_season.get(s_key, 0)
+        if s_key < "2004-05" and actual_g == 0:
+            continue
         if off_g > actual_g:
             season_missing_box[s_key] = off_g - actual_g
 
@@ -1128,8 +1128,10 @@ def compute_deep_analytics(
         rb = (player_career_years or {}).get(pname) or {}
         rb_seasons = list(rb.get("seasons") or [])
         rb_years_display = rb.get("yearsDisplay") or None
-        missing_pre_2004 = sorted(s for s in rb_seasons if s < "2004-05")
-        known_archive_seasons = set(v["seasons"]) | {s for s in rb_seasons if s >= "2004-05"}
+        missing_pre_2004 = sorted(s for s in rb_seasons if s < "2004-05" and scraped_games_by_season.get(s, 0) == 0)
+        known_archive_seasons = set(v["seasons"]) | {
+            s for s in rb_seasons if s >= "2004-05" or scraped_games_by_season.get(s, 0) > 0
+        }
         missing_box_seasons = [
             {"season": s, "missingGames": season_missing_box[s]}
             for s in sorted(known_archive_seasons)

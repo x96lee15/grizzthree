@@ -49,6 +49,27 @@ export function GameLogTable({
 }: GameLogTableProps) {
   const rosterLookup = useMemo(() => buildRosterLookup(currentRoster), [currentRoster]);
   const recordBookSeasons = historicalRecordBook?.seasons ?? [];
+  const recordBookSeasonSet = useMemo(() => new Set(recordBookSeasons.map((s) => s.season)), [recordBookSeasons]);
+  const modernDropdownSeasons = useMemo(
+    () => seasons.filter((s) => !recordBookSeasonSet.has(s)),
+    [seasons, recordBookSeasonSet],
+  );
+  const gamesByDate = useMemo(() => {
+    const map = new Map<string, GameRecord>();
+    for (const g of games) {
+      map.set(g.gameDate, g);
+    }
+    return map;
+  }, [games]);
+  const manualBoxCountBySeason = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const g of games) {
+      if (recordBookSeasonSet.has(g.season)) {
+        map.set(g.season, (map.get(g.season) ?? 0) + 1);
+      }
+    }
+    return map;
+  }, [games, recordBookSeasonSet]);
   const activeRecordBookSeason = useMemo(
     () => (seasonFilter !== 'All' ? recordBookSeasons.find((s) => s.season === seasonFilter) ?? null : null),
     [recordBookSeasons, seasonFilter],
@@ -354,21 +375,25 @@ export function GameLogTable({
               setPageSize(50);
             }}
           >
-            <option value="All">All 3PT Seasons ({seasons.length})</option>
+            <option value="All">All 3PT Games ({games.length})</option>
             <optgroup label="3PT Box Score &amp; PBP Era (2004–27)">
-              {seasons.map((s) => (
+              {modernDropdownSeasons.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
             </optgroup>
             {recordBookSeasons.length > 0 && (
-              <optgroup label="OU Record Book Schedules (1967–2004 · No Per-Game 3PT)">
-                {recordBookSeasons.map((s) => (
-                  <option key={s.season} value={s.season}>
-                    {s.season} ({s.wins}–{s.losses})
-                  </option>
-                ))}
+              <optgroup label="OU Record Book Schedules (1967–2004)">
+                {recordBookSeasons.map((s) => {
+                  const boxCnt = manualBoxCountBySeason.get(s.season) ?? 0;
+                  return (
+                    <option key={s.season} value={s.season}>
+                      {s.season} ({s.wins}–{s.losses}
+                      {boxCnt > 0 ? ` · ${boxCnt} box ${boxCnt === 1 ? 'score' : 'scores'}` : ''})
+                    </option>
+                  );
+                })}
               </optgroup>
             )}
           </select>
@@ -500,13 +525,19 @@ export function GameLogTable({
                 </tr>
               </thead>
               <tbody>
-                {filteredRecordBookGames.map((g, idx) => (
+                {filteredRecordBookGames.map((g, idx) => {
+                  const matchedBox = g.gameDate ? gamesByDate.get(g.gameDate) : undefined;
+                  return (
                   <tr
                     key={`${activeRecordBookSeason.season}-${idx}-${g.gameDate}-${g.opponent}`}
+                    className={matchedBox ? 'clickable' : undefined}
+                    onClick={matchedBox ? () => onSelectGame(matchedBox) : undefined}
                     style={
                       g.gameDate === '1988-01-30'
                         ? { background: 'var(--accent-gold-soft)' }
-                        : undefined
+                        : matchedBox
+                          ? { background: 'hsl(43 70% 97.5%)' }
+                          : undefined
                     }
                   >
                     <td className="mono">{g.gameDate || g.dateDisplay}</td>
@@ -546,10 +577,20 @@ export function GameLogTable({
                       <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                     </td>
                     <td style={{ fontSize: 12.5, color: g.gameDate === '1988-01-30' ? 'var(--accent-gold)' : 'var(--ink-secondary)', fontWeight: g.gameDate === '1988-01-30' ? 700 : 400 }}>
-                      {g.note || '—'}
+                      {matchedBox ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <span className="badge gold">
+                            {matchedBox.oakland3pm}–{matchedBox.oakland3pa} 3PT · Box Score
+                          </span>
+                          {g.note && <span>{g.note}</span>}
+                        </span>
+                      ) : (
+                        g.note || '—'
+                      )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
                 {filteredRecordBookGames.length === 0 && (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: 28, color: 'var(--ink-muted)' }}>

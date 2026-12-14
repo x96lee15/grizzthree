@@ -15,6 +15,7 @@ from typing import Any, Optional
 
 from ou_bball.config import (
     DEFAULT_BUILD_DIR,
+    DEFAULT_MANUAL_BOXSCORES_JSON,
     DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
     DEFAULT_PLAYER_CAREER_YEARS_JSON,
@@ -29,6 +30,7 @@ from ou_bball.config import (
     STREAK_LAST_ZERO_OPPONENT,
     STREAK_NCAA_RANK_NOTE,
 )
+from ou_bball.manual_boxscores import load_manual_boxscore_games
 from ou_bball.ncaa_streaks import build_ncaa_streaks_leaderboard
 from ou_bball.normalize import clock_to_seconds_remaining, normalize_player_name
 from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays, extract_oakland_player_2pa
@@ -1163,55 +1165,96 @@ def _load_3pt_events_by_game(build_dir: str) -> dict[tuple[str, str, str], list[
     return events_map
 
 
-def _load_boxscore_players_by_game(build_dir: str) -> dict[tuple[str, str, str], list[dict[str, Any]]]:
+def _load_boxscore_players_by_game(
+    build_dir: str,
+    manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
+) -> dict[tuple[str, str, str], list[dict[str, Any]]]:
     """Load per-game Oakland player 3PT boxscore stats (used for box-score-only historical games)."""
     out: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
-    if not build_dir or not os.path.isdir(build_dir):
-        return out
+    if build_dir and os.path.isdir(build_dir):
+        for filepath in glob.glob(os.path.join(build_dir, "**", "*.json"), recursive=True):
+            try:
+                with open(filepath, "r", encoding="utf-8") as f:
+                    game = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(game, dict):
+                continue
+            bp = game.get("boxscore_player_3pt")
+            if not isinstance(bp, list) or not bp:
+                continue
+            key = (
+                str(game.get("season", "")),
+                str(game.get("game_date", "")),
+                str(game.get("game_id", "")),
+            )
+            out[key] = bp
 
-    for filepath in glob.glob(os.path.join(build_dir, "**", "*.json"), recursive=True):
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                game = json.load(f)
-        except (OSError, json.JSONDecodeError):
-            continue
-        if not isinstance(game, dict):
-            continue
-        bp = game.get("boxscore_player_3pt")
-        if not isinstance(bp, list) or not bp:
-            continue
-        key = (
-            str(game.get("season", "")),
-            str(game.get("game_date", "")),
-            str(game.get("game_id", "")),
-        )
-        out[key] = bp
+    for mgame in load_manual_boxscore_games(manual_boxscores_path):
+        bp = mgame.get("boxscore_player_3pt")
+        if isinstance(bp, list) and bp:
+            key = (
+                str(mgame.get("season", "")),
+                str(mgame.get("game_date", "")),
+                str(mgame.get("game_id", "")),
+            )
+            out.setdefault(key, bp)
     return out
 
 
-def _load_player_2pa_by_game(build_dir: str) -> dict[tuple[str, str, str], dict[str, int]]:
+def _load_player_2pa_by_game(
+    build_dir: str,
+    manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
+) -> dict[tuple[str, str, str], dict[str, int]]:
     """Load per-game Oakland player 2-point field goal attempts (for Career 3PA / FGA rate)."""
     out: dict[tuple[str, str, str], dict[str, int]] = {}
-    if not build_dir or not os.path.isdir(build_dir):
-        return out
+    if build_dir and os.path.isdir(build_dir):
+        for filepath in glob.glob(os.path.join(build_dir, "**", "*.json"), recursive=True):
+            try:
+                with open(filepath, "r", encoding="utf-8") as f:
+                    game = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(game, dict) or ("game_date" not in game and "plays" not in game):
+                continue
+            two_pa = extract_oakland_player_2pa(game)
+            if not two_pa:
+                continue
+            key = (
+                str(game.get("season", "")),
+                str(game.get("game_date", "")),
+                str(game.get("game_id", "")),
+            )
+            out[key] = two_pa
 
-    for filepath in glob.glob(os.path.join(build_dir, "**", "*.json"), recursive=True):
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                game = json.load(f)
-        except (OSError, json.JSONDecodeError):
-            continue
-        if not isinstance(game, dict) or ("game_date" not in game and "plays" not in game):
-            continue
-        two_pa = extract_oakland_player_2pa(game)
-        if not two_pa:
-            continue
+    for mgame in load_manual_boxscore_games(manual_boxscores_path):
+        two_pa = extract_oakland_player_2pa(mgame)
+        if two_pa:
+            key = (
+                str(mgame.get("season", "")),
+                str(mgame.get("game_date", "")),
+                str(mgame.get("game_id", "")),
+            )
+            out.setdefault(key, two_pa)
+    return out
+
+
+def _load_manual_meta_by_game(
+    manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
+) -> dict[tuple[str, str, str], dict[str, Optional[str]]]:
+    """Load archival clipping image, source credit, and notes for manual box-score games."""
+    out: dict[tuple[str, str, str], dict[str, Optional[str]]] = {}
+    for mgame in load_manual_boxscore_games(manual_boxscores_path):
         key = (
-            str(game.get("season", "")),
-            str(game.get("game_date", "")),
-            str(game.get("game_id", "")),
+            str(mgame.get("season", "")),
+            str(mgame.get("game_date", "")),
+            str(mgame.get("game_id", "")),
         )
-        out[key] = two_pa
+        out[key] = {
+            "boxscoreImage": mgame.get("boxscore_image") or None,
+            "sourceLabel": mgame.get("source_label") or None,
+            "notes": mgame.get("notes") or None,
+        }
     return out
 
 
@@ -1224,14 +1267,16 @@ def export_web_dataset(
     team_seasons_path: str = DEFAULT_TEAM_SEASONS_JSON,
     recordbook_seasons_path: str = DEFAULT_RECORDBOOK_SEASONS_JSON,
     player_career_years_path: str = DEFAULT_PLAYER_CAREER_YEARS_JSON,
+    manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
 ) -> str:
     """Export a clean JSON bundle consumed by the GrizzThree React web dashboard."""
     with open(csv_path, "r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
     events_map = _load_3pt_events_by_game(build_dir)
-    boxscore_players_map = _load_boxscore_players_by_game(build_dir)
-    player_2pa_map = _load_player_2pa_by_game(build_dir)
+    boxscore_players_map = _load_boxscore_players_by_game(build_dir, manual_boxscores_path=manual_boxscores_path)
+    player_2pa_map = _load_player_2pa_by_game(build_dir, manual_boxscores_path=manual_boxscores_path)
+    manual_meta_map = _load_manual_meta_by_game(manual_boxscores_path=manual_boxscores_path)
 
     def _to_int(val: str) -> Optional[int]:
         return int(val) if val and val.lstrip("-").isdigit() else None
@@ -1299,6 +1344,7 @@ def export_web_dataset(
                 "maxConsecutive3pMissWindow": r.get("Max_Consecutive_3PMiss_Window") or None,
                 "pbpAvailable": r["PBP_Available"] == "True",
                 "boxscoreUrl": r["Boxscore_URL"] or None,
+                **({k: v for k, v in (manual_meta_map.get(key) or {}).items() if v is not None}),
                 "threePtEvents": _compact_web_events(events_map.get(key, [])),
                 "boxscorePlayer3pt": [] if events_map.get(key) else boxscore_players_map.get(key, []),
             }
@@ -1329,6 +1375,13 @@ def export_web_dataset(
                 player_career_years = pcy_raw["players"]
         except (OSError, json.JSONDecodeError):
             player_career_years = {}
+    historical_recordbook = load_recordbook_seasons(path=recordbook_seasons_path)
+    for rb_s in historical_recordbook.get("seasons") or []:
+        s_lbl = str(rb_s.get("season") or "")
+        if s_lbl and s_lbl not in official_season_game_counts:
+            g_cnt = rb_s.get("gamesPlayed") or len(rb_s.get("games") or [])
+            if isinstance(g_cnt, int) and g_cnt > 0:
+                official_season_game_counts[s_lbl] = g_cnt
     deep_analytics = compute_deep_analytics(
         rows,
         events_map,
@@ -1339,7 +1392,6 @@ def export_web_dataset(
         current_roster_players=current_roster.get("players") or [],
         current_roster_season=current_roster.get("season"),
     )
-    historical_recordbook = load_recordbook_seasons(path=recordbook_seasons_path)
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "asOfDate": max((g["gameDate"] for g in games), default=""),

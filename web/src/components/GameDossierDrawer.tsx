@@ -110,6 +110,17 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
               {copied ? <Check size={13} /> : <Link2 size={13} />}
               {copied ? 'Copied!' : 'Copy Link'}
             </button>
+            {game.boxscoreImage && (
+              <a
+                href={`${import.meta.env.BASE_URL}${game.boxscoreImage}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn"
+                title={game.sourceLabel ? `Open archival box score (${game.sourceLabel})` : 'Open archival box score clipping'}
+              >
+                <ExternalLink size={13} /> Box Score Clipping
+              </a>
+            )}
             {game.boxscoreUrl && (
               <a
                 href={game.boxscoreUrl}
@@ -210,57 +221,102 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
           </div>
 
           {!game.pbpAvailable && game.boxscorePlayer3pt && game.boxscorePlayer3pt.length > 0 ? (
-            <section className="panel">
-              <div className="panel-header">
-                <div>
-                  <h3 className="panel-title">Oakland Player 3-Point Box Score</h3>
-                  <p className="panel-desc">
-                    Play-by-play timing unavailable for this historical game · Individual 3PT totals from ESPN box score
-                  </p>
+            <>
+              <section className="panel">
+                <div className="panel-header">
+                  <div>
+                    <h3 className="panel-title">Oakland Player 3-Point Box Score</h3>
+                    <p className="panel-desc">
+                      Play-by-play timing unavailable for this historical game · Individual 3PT totals from{' '}
+                      {game.sourceLabel ?? 'ESPN box score'}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="table-scroll">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Player</th>
-                      <th className="num">3PM–3PA</th>
-                      <th className="num">3P%</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...game.boxscorePlayer3pt]
-                      .sort((a, b) => b.made - a.made || b.attempts - a.attempts || a.player.localeCompare(b.player))
-                      .map((bp) => (
-                        <tr key={bp.player}>
-                          <td>
-                            <button
-                              type="button"
-                              onClick={() => onSelectPlayer(bp.player)}
-                              style={{
-                                border: 'none',
-                                background: 'transparent',
-                                padding: 0,
-                                color: 'var(--accent-gold)',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                              }}
-                            >
-                              {bp.player}
-                            </button>
-                          </td>
-                          <td className="num mono" style={{ fontWeight: 700 }}>
-                            {bp.made}–{bp.attempts}
-                          </td>
-                          <td className="num mono">
-                            {bp.attempts > 0 ? `${((bp.made / bp.attempts) * 100).toFixed(1)}%` : '—'}
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+                <div className="table-scroll">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Player</th>
+                        <th className="num">3PM–3PA</th>
+                        <th className="num">3P%</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...game.boxscorePlayer3pt]
+                        .sort((a, b) => b.made - a.made || b.attempts - a.attempts || a.player.localeCompare(b.player))
+                        .map((bp) => (
+                          <tr key={bp.player}>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={() => onSelectPlayer(bp.player)}
+                                style={{
+                                  border: 'none',
+                                  background: 'transparent',
+                                  padding: 0,
+                                  color: 'var(--accent-gold)',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {bp.player}
+                              </button>
+                            </td>
+                            <td className="num mono" style={{ fontWeight: 700 }}>
+                              {bp.made}–{bp.attempts}
+                            </td>
+                            <td className="num mono">
+                              {bp.attempts > 0 ? `${((bp.made / bp.attempts) * 100).toFixed(1)}%` : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {game.boxscoreImage && (
+                <section className="panel">
+                  <div className="panel-header">
+                    <div>
+                      <h3 className="panel-title">Archival Box Score Clipping</h3>
+                      <p className="panel-desc">
+                        {game.sourceLabel ?? 'Newspaper archive'}
+                        {game.notes ? ` · ${game.notes}` : ''}
+                      </p>
+                    </div>
+                    <a
+                      href={`${import.meta.env.BASE_URL}${game.boxscoreImage}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn"
+                    >
+                      <ExternalLink size={13} /> Open Full Image
+                    </a>
+                  </div>
+                  <div className="panel-body" style={{ textAlign: 'center', background: 'var(--bg-subtle)' }}>
+                    <a
+                      href={`${import.meta.env.BASE_URL}${game.boxscoreImage}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Click to open full-size box score clipping"
+                    >
+                      <img
+                        src={`${import.meta.env.BASE_URL}${game.boxscoreImage}`}
+                        alt={`Archival newspaper box score for Oakland vs ${game.opponent} on ${game.gameDate}`}
+                        style={{
+                          maxWidth: '100%',
+                          maxHeight: 460,
+                          borderRadius: 8,
+                          border: '1px solid var(--border)',
+                          boxShadow: 'var(--shadow-card)',
+                        }}
+                      />
+                    </a>
+                  </div>
+                </section>
+              )}
+            </>
           ) : (
             <>
               <GameShotTimeline game={game} onSelectPlayer={onSelectPlayer} />

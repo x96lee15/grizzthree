@@ -1,4 +1,5 @@
 Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Opponent_Score,Oakland_3PM,Oakland_3PA,Oakland_3P_Pct,Opponent_3PM,Opponent_3PA,First_3Pt_Player,First_3Pt_Period,First_3Pt_Clock,First_3Pt_Elapsed_Sec,Opponent_First_3Pt_Player,Opponent_First_3Pt_Period,Opponent_First_3Pt_Clock,Max_Consecutive_3PM,Max_Consecutive_3PM_Window,Max_Consecutive_3PMiss,Max_Consecutive_3PMiss_Window,PBP_Available,Boxscore_URL
+1998-99,1998-11-13,manual_1998-11-13,Away,Ohio State,,L,61,89,11,26,0.423,13,28,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/212159513/
 2004-05,2004-11-19,espn_243242752,Away,Xavier,,L,58,69,2,19,0.105,7,21,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/243242752
 2004-05,2004-11-24,espn_243290356,Away,Illinois,5,L,54,85,3,12,0.250,12,24,Kris Krzyminski,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/243290356
 2004-05,2004-12-01,espn_243360245,Away,Texas A&M,,L,63,81,5,19,0.263,10,20,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/243360245

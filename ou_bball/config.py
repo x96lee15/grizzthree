@@ -16,6 +16,7 @@ DEFAULT_HISTORICAL_ARCHIVE = "data/historical_games_archive.json.gz"
 DEFAULT_TEAM_SEASONS_JSON = "data/official_team_seasons.json"
 DEFAULT_RECORDBOOK_SEASONS_JSON = "data/historical_recordbook_seasons.json"
 DEFAULT_PLAYER_CAREER_YEARS_JSON = "data/player_career_years.json"
+DEFAULT_MANUAL_BOXSCORES_JSON = "data/manual_boxscores.json"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "

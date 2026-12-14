@@ -1,0 +1,36 @@
+{
+  "sourceNote": "Manually verified historical box scores transcribed from archival newspaper clippings (e.g., Newspapers.com) and official game records for games missing from goldengrizzlies.com and ESPN.",
+  "games": [
+    {
+      "season": "1998-99",
+      "game_date": "1998-11-13",
+      "location": "Away",
+      "opponent": "Ohio State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 61,
+      "opponent_score": 89,
+      "oakland_3pm": 11,
+      "oakland_3pa": 26,
+      "opponent_3pm": 13,
+      "opponent_3pa": 28,
+      "source": "The Pantagraph (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-pantagraph/212159513/",
+      "notes": "Oakland's first game as a Division I transition program.",
+      "players": [
+        { "player": "Myke Thom", "fgm": 3, "fga": 5, "three_pm": 3, "three_pa": 4 },
+        { "player": "Mychal Covington", "fgm": 6, "fga": 12, "three_pm": 3, "three_pa": 4 },
+        { "player": "Brad Buddenborg", "fgm": 3, "fga": 10, "three_pm": 3, "three_pa": 9 },
+        { "player": "Sean Carlson", "fgm": 5, "fga": 10, "three_pm": 2, "three_pa": 5 },
+        { "player": "Dan Champagne", "fgm": 3, "fga": 6, "three_pm": 0, "three_pa": 2 },
+        { "player": "Jon Champagne", "fgm": 1, "fga": 3, "three_pm": 0, "three_pa": 1 },
+        { "player": "Jason Rozycki", "fgm": 0, "fga": 3, "three_pm": 0, "three_pa": 1 },
+        { "player": "Ryan Hiller", "fgm": 1, "fga": 2, "three_pm": 0, "three_pa": 0 },
+        { "player": "Ryan Williams", "fgm": 0, "fga": 1, "three_pm": 0, "three_pa": 0 },
+        { "player": "Steve Reynolds", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 },
+        { "player": "Jeff Mullett", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
-from ou_bball.config import DEFAULT_BUILD_DIR, DEFAULT_OUTPUT_CSV
+from ou_bball.config import DEFAULT_BUILD_DIR, DEFAULT_MANUAL_BOXSCORES_JSON, DEFAULT_OUTPUT_CSV
+from ou_bball.manual_boxscores import load_manual_boxscore_games
 from ou_bball.normalize import (
     compute_elapsed_seconds,
     extract_opponent_rank,
@@ -352,6 +353,7 @@ def analyze_build_dir(
     build_dir: str = DEFAULT_BUILD_DIR,
     output_csv: str = DEFAULT_OUTPUT_CSV,
     include_exhibitions: bool = False,
+    manual_boxscores_path: Optional[str] = None,
 ) -> AnalysisReport:
     """Read all cached game JSON files under build_dir and write the stats CSV."""
     report = AnalysisReport(output_csv=output_csv)
@@ -400,6 +402,29 @@ def analyze_build_dir(
 
         key = (str(row["Season"]), str(row["Game_Date"]), str(row["Game_ID"]))
         rows_by_key[key] = row
+
+    # Merge manually verified archival box scores (e.g., Newspapers.com clippings) for dates not in build/
+    effective_manual_path = (
+        manual_boxscores_path
+        if manual_boxscores_path is not None
+        else (DEFAULT_MANUAL_BOXSCORES_JSON if build_dir == DEFAULT_BUILD_DIR else "")
+    )
+    if effective_manual_path:
+        existing_dates = {(k[0], k[1]) for k in rows_by_key}
+        for mgame in load_manual_boxscore_games(effective_manual_path):
+            m_season = str(mgame.get("season") or "")
+            m_date = str(mgame.get("game_date") or "")
+            if (m_season, m_date) in existing_dates:
+                continue
+            row, mismatch = analyze_game_record(mgame)
+            if mismatch:
+                report.pbp_boxscore_mismatches.append(mismatch)
+            report.boxscore_only_games += 1
+            if str(row["Oakland_3PM"]) == "0":
+                report.zero_3pm_games.append(f"{row['Season']} {row['Game_Date']} vs {row['Opponent']} (id={row['Game_ID']})")
+            key = (str(row["Season"]), str(row["Game_Date"]), str(row["Game_ID"]))
+            rows_by_key[key] = row
+            existing_dates.add((m_season, m_date))
 
     sorted_rows = sorted(
         rows_by_key.values(),

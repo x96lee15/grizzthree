@@ -1198,6 +1198,20 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(vault["playerBursts"][0]["player"], "Martez Walker")
         self.assertEqual(vault["playerBursts"][0]["count"], 4)
 
+    def test_manual_boxscores_loader_and_merge(self) -> None:
+        from ou_bball.manual_boxscores import load_manual_boxscore_games
+
+        manual_path = os.path.join(REPO_ROOT, "data", "manual_boxscores.json")
+        games = load_manual_boxscore_games(manual_path)
+        self.assertGreaterEqual(len(games), 1)
+        osu = next(g for g in games if g["game_date"] == "1998-11-13")
+        self.assertEqual(osu["opponent"], "Ohio State")
+        self.assertEqual(osu["boxscore_3pt"]["oakland_3pm"], 11)
+        self.assertEqual(osu["boxscore_3pt"]["oakland_3pa"], 26)
+        self.assertEqual(osu["boxscore_url"], "https://www.newspapers.com/article/the-pantagraph/212159513/")
+        self.assertEqual(osu["player_2pa_totals"]["Mychal Covington"], 8)
+        self.assertEqual(osu["player_2pa_totals"]["Ryan Hiller"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
