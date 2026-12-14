@@ -31,6 +31,7 @@ from ou_bball.config import (
     STREAK_NCAA_RANK_NOTE,
 )
 from ou_bball.manual_boxscores import load_manual_boxscore_games
+from ou_bball.missing_helper import write_missing_boxscores_helper
 from ou_bball.ncaa_streaks import build_ncaa_streaks_leaderboard
 from ou_bball.normalize import clock_to_seconds_remaining, normalize_player_name
 from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays, extract_oakland_player_2pa
@@ -45,6 +46,7 @@ class GeneratedReports:
     web_json_path: Optional[str]
     total_games: int
     pbp_games: int
+    missing_helper_path: Optional[str] = None
 
 
 def _fmt_elapsed(seconds: int) -> str:
@@ -1435,12 +1437,18 @@ def generate_reports(
 
     md_path = os.path.join(report_dir, "oakland_3pt_report.md")
     html_path = os.path.join(report_dir, "oakland_3pt_report.html")
+    missing_helper_path = os.path.join(report_dir, "missing_boxscores_helper.html")
 
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(render_markdown_report(data))
 
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(render_html_report(data))
+
+    write_missing_boxscores_helper(
+        output_path=missing_helper_path,
+        csv_path=csv_path,
+    )
 
     exported_json: Optional[str] = None
     if web_json_path:
@@ -1458,4 +1466,5 @@ def generate_reports(
         web_json_path=exported_json,
         total_games=data["total_games"],
         pbp_games=data["pbp_games"],
+        missing_helper_path=missing_helper_path,
     )

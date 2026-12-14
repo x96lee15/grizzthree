@@ -314,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"\nReports generated:\n"
                 f"  Markdown: {generated.markdown_path}\n"
                 f"  HTML:     {generated.html_path}\n"
+                f"  Helper:   {generated.missing_helper_path}\n"
                 f"  Web JSON: {generated.web_json_path}"
             )
 
@@ -327,6 +328,7 @@ def main(argv: list[str] | None = None) -> int:
             f"\nReports generated ({generated.total_games} games, {generated.pbp_games} with PBP):\n"
             f"  Markdown: {generated.markdown_path}\n"
             f"  HTML:     {generated.html_path}\n"
+            f"  Helper:   {generated.missing_helper_path}\n"
             f"  Web JSON: {generated.web_json_path}"
         )
 

@@ -1212,6 +1212,50 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(osu["player_2pa_totals"]["Mychal Covington"], 8)
         self.assertEqual(osu["player_2pa_totals"]["Ryan Hiller"], 2)
 
+    def test_missing_boxscores_helper_urls_and_exclusions(self) -> None:
+        from ou_bball.missing_helper import (
+            add_days_iso,
+            build_newspapers_search_url,
+            collect_missing_boxscore_games,
+            render_missing_boxscores_helper_html,
+        )
+
+        # Next-day math including year rollover
+        self.assertEqual(add_days_iso("1998-11-13", 1), "1998-11-14")
+        self.assertEqual(add_days_iso("1999-12-31", 1), "2000-01-01")
+        self.assertIsNone(add_days_iso("", 1))
+
+        # Default Newspapers.com URL includes school names, boxscore, and day after game
+        url = build_newspapers_search_url("Marquette", "2004-11-27")
+        self.assertIn("https://www.newspapers.com/search/results/?", url)
+        self.assertIn("keyword=Oakland+Marquette+boxscore", url)
+        self.assertIn("date=2004-11-28", url)
+
+        # Range URL (+1 to +2 days) uses date-start and date-end
+        range_url = build_newspapers_search_url(
+            "Ohio State",
+            "1998-11-13",
+            day_offset_start=1,
+            day_offset_end=2,
+        )
+        self.assertIn("date-start=1998-11-14", range_url)
+        self.assertIn("date-end=1998-11-15", range_url)
+
+        # Collection includes the 7 missing 2004-07 games and excludes covered manual box scores (1998-11-13)
+        payload = collect_missing_boxscore_games(
+            csv_path=os.path.join(REPO_ROOT, "oakland_complete_3pt_stats.csv"),
+            recordbook_path=os.path.join(REPO_ROOT, "data", "historical_recordbook_seasons.json"),
+            manual_boxscores_path=os.path.join(REPO_ROOT, "data", "manual_boxscores.json"),
+        )
+        self.assertEqual(payload["counts"]["modern_gap"], 7)
+        dates = {g["gameDate"] for g in payload["games"]}
+        self.assertIn("2004-11-27", dates)
+        self.assertNotIn("1998-11-13", dates)
+
+        html_out = render_missing_boxscores_helper_html(payload)
+        self.assertIn("Missing Box Scores Helper", html_out)
+        self.assertIn("https://www.newspapers.com/search/results/?", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()
