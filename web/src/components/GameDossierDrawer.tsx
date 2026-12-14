@@ -10,6 +10,7 @@ import {
   formatScore,
 } from '../analytics';
 import type { CurrentRosterPayload, GameRecord } from '../types';
+import { GameShotTimeline } from './GameShotTimeline';
 
 interface GameDossierDrawerProps {
   game: GameRecord | null;
@@ -261,7 +262,9 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
               </div>
             </section>
           ) : (
-            <section className="panel">
+            <>
+              <GameShotTimeline game={game} onSelectPlayer={onSelectPlayer} />
+              <section className="panel">
               <div className="panel-header">
                 <div>
                   <h3 className="panel-title">Chronological 3-Point Shot Log</h3>
@@ -366,6 +369,7 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
               </table>
             </div>
           </section>
+            </>
           )}
         </div>
       </aside>
