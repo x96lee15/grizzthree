@@ -1,5 +1,13 @@
 Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Opponent_Score,Oakland_3PM,Oakland_3PA,Oakland_3P_Pct,Opponent_3PM,Opponent_3PA,First_3Pt_Player,First_3Pt_Period,First_3Pt_Clock,First_3Pt_Elapsed_Sec,Opponent_First_3Pt_Player,Opponent_First_3Pt_Period,Opponent_First_3Pt_Clock,Max_Consecutive_3PM,Max_Consecutive_3PM_Window,Max_Consecutive_3PMiss,Max_Consecutive_3PMiss_Window,PBP_Available,Boxscore_URL
 1998-99,1998-11-13,manual_1998-11-13,Away,Ohio State,,L,61,89,11,26,0.423,13,28,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/212159513/
+2003-04,2004-02-05,manual_2004-02-05,Away,Southern Utah,,L,68,78,7,18,0.389,7,21,,,,,,,,,,,,False,https://www.newspapers.com/article/the-salt-lake-tribune/212167148/
+2003-04,2004-02-07,manual_2004-02-07,Away,UMKC,,L,58,88,5,24,0.208,10,26,,,,,,,,,,,,False,https://www.newspapers.com/article/the-kansas-city-star/212167095/
+2003-04,2004-02-12,manual_2004-02-12,Home,Centenary,,W,76,64,5,12,0.417,3,12,,,,,,,,,,,,False,https://www.newspapers.com/article/petoskey-news-review/212167031/
+2003-04,2004-02-19,manual_2004-02-19,Away,IUPUI,,W,76,73,3,12,0.250,4,17,,,,,,,,,,,,False,https://www.newspapers.com/article/the-herald-times/212166967/
+2003-04,2004-02-21,manual_2004-02-21,Away,Oral Roberts,,L,75,84,9,24,0.375,9,17,,,,,,,,,,,,False,https://www.newspapers.com/article/the-daily-oklahoman/212166914/
+2003-04,2004-02-25,manual_2004-02-25,Home,IPFW,,W,88,77,6,12,0.500,5,21,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212166815/
+2003-04,2004-02-28,manual_2004-02-28,Home,Western Illinois,,W,88,59,5,23,0.217,6,22,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212166680/
+2003-04,2004-03-07,manual_2004-03-07,Neutral,Valparaiso,,L,64,73,4,18,0.222,5,20,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212166507/
 2004-05,2004-11-19,espn_243242752,Away,Xavier,,L,58,69,2,19,0.105,7,21,,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/243242752
 2004-05,2004-11-24,espn_243290356,Away,Illinois,5,L,54,85,3,12,0.250,12,24,Kris Krzyminski,,,,,,,,,,,False,https://www.espn.com/mens-college-basketball/boxscore/_/gameId/243290356
 2004-05,2004-11-27,manual_2004-11-27,Home,Marquette,,L,87,95,7,24,0.292,13,27,,,,,,,,,,,,False,https://www.newspapers.com/article/kenosha-news/212166216/
