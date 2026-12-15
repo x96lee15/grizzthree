@@ -15,6 +15,7 @@ from typing import Any, Optional
 
 from ou_bball.config import (
     DEFAULT_BUILD_DIR,
+    DEFAULT_GAME_HIGHLIGHTS_JSON,
     DEFAULT_MANUAL_BOXSCORES_JSON,
     DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
@@ -1270,6 +1271,7 @@ def export_web_dataset(
     recordbook_seasons_path: str = DEFAULT_RECORDBOOK_SEASONS_JSON,
     player_career_years_path: str = DEFAULT_PLAYER_CAREER_YEARS_JSON,
     manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
+    game_highlights_path: str = DEFAULT_GAME_HIGHLIGHTS_JSON,
 ) -> str:
     """Export a clean JSON bundle consumed by the GrizzThree React web dashboard."""
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -1279,6 +1281,17 @@ def export_web_dataset(
     boxscore_players_map = _load_boxscore_players_by_game(build_dir, manual_boxscores_path=manual_boxscores_path)
     player_2pa_map = _load_player_2pa_by_game(build_dir, manual_boxscores_path=manual_boxscores_path)
     manual_meta_map = _load_manual_meta_by_game(manual_boxscores_path=manual_boxscores_path)
+    game_highlights_map: dict[str, dict[str, Any]] = {}
+    if game_highlights_path and os.path.exists(game_highlights_path):
+        try:
+            with open(game_highlights_path, "r", encoding="utf-8") as f:
+                hl_raw = json.load(f)
+            for item in hl_raw.get("highlights") or []:
+                gdate = str(item.get("gameDate") or "").strip()
+                if gdate:
+                    game_highlights_map[gdate] = item
+        except (OSError, json.JSONDecodeError):
+            game_highlights_map = {}
 
     def _to_int(val: str) -> Optional[int]:
         return int(val) if val and val.lstrip("-").isdigit() else None
@@ -1347,6 +1360,7 @@ def export_web_dataset(
                 "pbpAvailable": r["PBP_Available"] == "True",
                 "boxscoreUrl": r["Boxscore_URL"] or None,
                 **({k: v for k, v in (manual_meta_map.get(key) or {}).items() if v is not None}),
+                **({"highlight": game_highlights_map[r["Game_Date"]]} if r["Game_Date"] in game_highlights_map else {}),
                 "threePtEvents": _compact_web_events(events_map.get(key, [])),
                 "boxscorePlayer3pt": [] if events_map.get(key) else boxscore_players_map.get(key, []),
             }
@@ -1393,6 +1407,7 @@ def export_web_dataset(
         official_season_game_counts=official_season_game_counts,
         current_roster_players=current_roster.get("players") or [],
         current_roster_season=current_roster.get("season"),
+        game_highlights=game_highlights_map,
     )
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),

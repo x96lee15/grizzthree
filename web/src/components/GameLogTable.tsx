@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Calendar, ChevronRight, Search, Shuffle } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, ChevronRight, Play, Search, Shuffle } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import {
   buildRosterLookup,
@@ -706,6 +706,22 @@ export function GameLogTable({
                     <td style={{ fontWeight: 700 }}>
                       {g.opponentRank !== null && <span className="rank-pill">#{g.opponentRank}</span>}
                       {g.opponent}
+                      {g.highlight && (
+                        <span
+                          className="badge gold"
+                          title={g.highlight.title}
+                          style={{
+                            marginLeft: 6,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 3,
+                            fontSize: 10.5,
+                            verticalAlign: 'middle',
+                          }}
+                        >
+                          <Play size={9} fill="currentColor" /> Classic
+                        </span>
+                      )}
                     </td>
                     <td>
                       {g.result && (

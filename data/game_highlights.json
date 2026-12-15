@@ -1,0 +1,32 @@
+{
+  "sourceNote": "Curated iconic Oakland Men's Basketball 3-point moments, historical notes, and verified video highlights (including video-verified late-game shots for pre-play-by-play games).",
+  "highlights": [
+    {
+      "gameDate": "2005-03-08",
+      "badge": "Classic · NCAA Berth",
+      "title": "Pierre Dukes Sends Oakland to Its First NCAA Tournament",
+      "summary": "With 7-seed Oakland trailing top-seeded Oral Roberts 60–58 in the Mid-Continent Conference Tournament Championship in Tulsa, Pierre Dukes buried a game-winning 3-pointer with 1.3 seconds left to lift the Golden Grizzlies to a 61–60 upset and the program's first-ever Division I NCAA Tournament berth.",
+      "youtubeId": "6q2dc2UixlI",
+      "videoUrl": "https://www.youtube.com/watch?v=6q2dc2UixlI",
+      "videoTitle": "Oakland beats Oral Roberts at the buzzer",
+      "verifiedShots": [
+        {
+          "player": "Pierre Dukes",
+          "period": 2,
+          "periodLabel": "2H",
+          "clock": "0:01",
+          "exactClock": "1.3s",
+          "assistedBy": null,
+          "goAhead": true,
+          "gameTying": false,
+          "isSecondHalfOrOt": true,
+          "isBuzzerBeater": true,
+          "isClutch": true,
+          "scoreBefore": "58–60",
+          "scoreAfter": "61–60",
+          "source": "Verified via game video"
+        }
+      ]
+    }
+  ]
+}

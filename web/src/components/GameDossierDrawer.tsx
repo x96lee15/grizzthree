@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Link2, X } from 'lucide-react';
+import { Check, ExternalLink, Link2, Play, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -22,10 +22,12 @@ interface GameDossierDrawerProps {
 export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer }: GameDossierDrawerProps) {
   const [shotFilter, setShotFilter] = useState<'oakland' | 'all' | 'made'>('oakland');
   const [copied, setCopied] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const rosterLookup = useMemo(() => buildRosterLookup(currentRoster), [currentRoster]);
 
   useEffect(() => {
     setCopied(false);
+    setVideoPlaying(false);
   }, [game?.gameDate, game?.gameId]);
 
   const handleCopyLink = async () => {
@@ -139,6 +141,227 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
         </div>
 
         <div className="drawer-body">
+          {game.highlight && (
+            <section
+              aria-label="Iconic Moment Highlight"
+              style={{
+                background: 'linear-gradient(135deg, hsl(220 18% 10%) 0%, hsl(220 15% 15%) 100%)',
+                color: '#fff',
+                border: '1px solid hsl(43 45% 42% / 0.55)',
+                borderRadius: 12,
+                padding: '15px 16px',
+                marginBottom: 14,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontSize: 10.5,
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.07em',
+                    padding: '3px 8px',
+                    borderRadius: 999,
+                    background: 'hsl(43 58% 52% / 0.2)',
+                    border: '1px solid hsl(43 58% 55% / 0.45)',
+                    color: 'hsl(43 75% 74%)',
+                  }}
+                >
+                  <Sparkles size={11} />
+                  {game.highlight.badge || 'Iconic Moment'}
+                </span>
+                {game.highlight.videoUrl && (
+                  <a
+                    href={game.highlight.videoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: 'hsl(43 75% 74%)',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <ExternalLink size={12} /> Watch on YouTube
+                  </a>
+                )}
+              </div>
+
+              <h3 style={{ margin: '9px 0 6px', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em', color: '#fff' }}>
+                {game.highlight.title}
+              </h3>
+              <p style={{ margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.55, color: 'hsl(220 12% 82%)' }}>
+                {game.highlight.summary}
+              </p>
+
+              {game.highlight.youtubeId && (
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '100%',
+                    paddingTop: '56.25%',
+                    borderRadius: 10,
+                    overflow: 'hidden',
+                    background: '#000',
+                    border: '1px solid rgba(255,255,255,0.14)',
+                  }}
+                >
+                  {videoPlaying ? (
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${game.highlight.youtubeId}?autoplay=1&rel=0`}
+                      title={game.highlight.videoTitle || game.highlight.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        border: 0,
+                      }}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setVideoPlaying(true)}
+                      aria-label={`Play highlight video: ${game.highlight.videoTitle || game.highlight.title}`}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        padding: 0,
+                        border: 0,
+                        background: '#000',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <img
+                        src={`https://i.ytimg.com/vi/${game.highlight.youtubeId}/hqdefault.jpg`}
+                        alt={game.highlight.videoTitle || game.highlight.title}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          opacity: 0.86,
+                          display: 'block',
+                        }}
+                      />
+                      <span
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 8,
+                          background: 'radial-gradient(circle, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.52) 100%)',
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: 58,
+                            height: 58,
+                            borderRadius: '50%',
+                            background: 'linear-gradient(135deg, #c7a958 0%, #9b7e34 100%)',
+                            color: '#101214',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+                          }}
+                        >
+                          <Play size={26} fill="currentColor" style={{ marginLeft: 3 }} />
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 700,
+                            color: '#fff',
+                            background: 'rgba(16, 18, 20, 0.78)',
+                            padding: '4px 10px',
+                            borderRadius: 999,
+                          }}
+                        >
+                          Play Highlight Clip{game.highlight.videoTitle ? ` · ${game.highlight.videoTitle}` : ''}
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {game.highlight.verifiedShots && game.highlight.verifiedShots.length > 0 && (
+                <div style={{ marginTop: 11, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {game.highlight.verifiedShots.map((vs, idx) => (
+                    <div
+                      key={`${vs.player}-${vs.clock}-${idx}`}
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: 8,
+                        fontSize: 12,
+                        padding: '7px 10px',
+                        borderRadius: 8,
+                        background: 'rgba(255,255,255,0.06)',
+                        border: '1px solid rgba(255,255,255,0.1)',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 800,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.05em',
+                          color: 'hsl(145 65% 68%)',
+                        }}
+                      >
+                        {vs.goAhead ? 'Go-Ahead 3PT' : vs.gameTying ? 'Game-Tying 3PT' : 'Verified 3PT'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlayer(vs.player)}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          padding: 0,
+                          color: 'hsl(43 78% 74%)',
+                          fontWeight: 800,
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                          fontSize: 12.5,
+                        }}
+                      >
+                        {vs.player}
+                      </button>
+                      <span className="mono" style={{ color: '#fff', fontWeight: 700 }}>
+                        {vs.periodLabel} {vs.exactClock || vs.clock}
+                      </span>
+                      {vs.scoreBefore && vs.scoreAfter && (
+                        <span className="mono" style={{ color: 'hsl(220 12% 78%)' }}>
+                          ({vs.scoreBefore} → <strong style={{ color: '#fff' }}>{vs.scoreAfter}</strong>)
+                        </span>
+                      )}
+                      {vs.source && (
+                        <span style={{ fontSize: 11, color: 'hsl(220 10% 66%)', marginLeft: 'auto' }}>
+                          {vs.source}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
           <div className="dossier-cards">
             <div className="formula-box">
               <div className="formula-box-head">

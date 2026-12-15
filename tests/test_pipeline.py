@@ -1259,6 +1259,55 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertIn("Missing Box Scores Helper", html_out)
         self.assertIn("https://www.newspapers.com/search/results/?", html_out)
 
+    def test_game_highlights_inject_video_verified_buzzer_and_clutch_shot(self) -> None:
+        import json
+        from ou_bball.pbp_analytics import compute_deep_analytics
+
+        hl_path = os.path.join(REPO_ROOT, "data", "game_highlights.json")
+        with open(hl_path, "r", encoding="utf-8") as f:
+            hl_raw = json.load(f)
+        hl_map = {h["gameDate"]: h for h in hl_raw["highlights"]}
+        self.assertIn("2005-03-08", hl_map)
+        self.assertEqual(hl_map["2005-03-08"]["youtubeId"], "6q2dc2UixlI")
+
+        key = ("2004-05", "2005-03-08", "espn_250670198")
+        rows = [
+            {
+                "Season": "2004-05",
+                "Game_Date": "2005-03-08",
+                "Game_ID": "espn_250670198",
+                "Location": "Away",
+                "Opponent": "Oral Roberts",
+                "Result": "W",
+                "Oakland_Score": "61",
+                "Opponent_Score": "60",
+                "Oakland_3PM": "5",
+                "Oakland_3PA": "11",
+                "Opponent_3PM": "7",
+                "Opponent_3PA": "19",
+                "PBP_Available": "False",
+            }
+        ]
+        deep = compute_deep_analytics(
+            rows,
+            {},
+            boxscore_players_map={key: [{"player": "Pierre Dukes", "made": 2, "attempts": 3}]},
+            game_highlights=hl_map,
+        )
+        buzzers = deep["specialtyVault"]["buzzerBeaters"]
+        self.assertEqual(len(buzzers), 1)
+        self.assertEqual(buzzers[0]["player"], "Pierre Dukes")
+        self.assertTrue(buzzers[0]["verifiedViaVideo"])
+        self.assertEqual(buzzers[0]["exactClock"], "1.3s")
+
+        clutch_shots = deep["clutch"]["notableClutchShots"]
+        self.assertEqual(len(clutch_shots), 1)
+        self.assertEqual(clutch_shots[0]["player"], "Pierre Dukes")
+        self.assertEqual(clutch_shots[0]["scoreAfter"], "61–60")
+
+        dukes = next(p for p in deep["playerCareer3pt"] if p["player"] == "Pierre Dukes")
+        self.assertEqual(dukes["clutch3pm"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

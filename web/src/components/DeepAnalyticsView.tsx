@@ -1,4 +1,4 @@
-import { Activity, ArrowDown, ArrowUp, Clock, Flame, Search, Shield, Sparkles, Target, Zap } from 'lucide-react';
+import { Activity, ArrowDown, ArrowUp, Clock, Flame, Play, Search, Shield, Sparkles, Target, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { DeepAnalyticsPayload, GameRecord, OpponentSplit, WinRateBucket } from '../types';
 
@@ -553,7 +553,7 @@ export function DeepAnalyticsView({
                         )}
                       </td>
                       <td className="mono" style={{ fontWeight: 700 }}>
-                        {s.period} {s.clock}
+                        {s.period} {s.exactClock || s.clock}
                       </td>
                       <td className="mono">
                         {s.scoreBefore} → <strong>{s.scoreAfter}</strong>
@@ -562,6 +562,15 @@ export function DeepAnalyticsView({
                         <span className={`badge ${s.tag === 'Go-Ahead' ? 'win' : s.tag === 'Game-Tying' ? 'gold' : 'warn'}`}>
                           {s.tag}
                         </span>
+                        {s.verifiedViaVideo && (
+                          <span
+                            className="badge gold"
+                            title={s.source || 'Verified via game video'}
+                            style={{ marginLeft: 5, display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10.5 }}
+                          >
+                            <Play size={9} fill="currentColor" /> Video
+                          </span>
+                        )}
                       </td>
                       <td>
                         {s.result && (
@@ -1116,7 +1125,7 @@ export function DeepAnalyticsView({
                           <span className={`badge ${b.isSecondHalfOrOt ? 'gold' : 'neutral'}`} style={{ marginRight: 5 }}>
                             {b.periodLabel}
                           </span>
-                          {b.clock}
+                          {b.exactClock || b.clock}
                         </td>
                         <td style={{ fontWeight: 700 }}>{b.opponent}</td>
                         <td>
@@ -1136,6 +1145,15 @@ export function DeepAnalyticsView({
                             <span className="badge neutral">End of {b.periodLabel}</span>
                           ) : (
                             <span className="badge neutral">Halftime Buzzer</span>
+                          )}
+                          {b.verifiedViaVideo && (
+                            <span
+                              className="badge gold"
+                              title={b.source || 'Verified via game video'}
+                              style={{ marginLeft: 5, display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10.5 }}
+                            >
+                              <Play size={9} fill="currentColor" /> Video
+                            </span>
                           )}
                         </td>
                       </tr>

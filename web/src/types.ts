@@ -10,6 +10,34 @@ export interface ThreePtShotEvent {
   fourPointPlay?: boolean;
 }
 
+export interface VerifiedIconicShot {
+  player: string;
+  period: number | null;
+  periodLabel: string;
+  clock: string;
+  exactClock?: string | null;
+  assistedBy?: string | null;
+  goAhead?: boolean;
+  gameTying?: boolean;
+  isSecondHalfOrOt?: boolean;
+  isBuzzerBeater?: boolean;
+  isClutch?: boolean;
+  scoreBefore?: string | null;
+  scoreAfter?: string | null;
+  source?: string | null;
+}
+
+export interface GameHighlight {
+  gameDate: string;
+  badge?: string | null;
+  title: string;
+  summary: string;
+  youtubeId?: string | null;
+  videoUrl?: string | null;
+  videoTitle?: string | null;
+  verifiedShots?: VerifiedIconicShot[];
+}
+
 export interface GameRecord {
   season: string;
   gameDate: string;
@@ -41,6 +69,7 @@ export interface GameRecord {
   boxscoreImage?: string | null;
   sourceLabel?: string | null;
   notes?: string | null;
+  highlight?: GameHighlight | null;
   threePtEvents: ThreePtShotEvent[];
   boxscorePlayer3pt?: { player: string; made: number; attempts: number }[];
 }
@@ -241,10 +270,13 @@ export interface NotableClutchShot {
   assistedBy: string | null;
   period: string;
   clock: string;
+  exactClock?: string | null;
   clockRem: number;
   scoreBefore: string;
   scoreAfter: string;
   tag: string;
+  verifiedViaVideo?: boolean;
+  source?: string | null;
 }
 
 export interface ClockDrought {
@@ -365,10 +397,13 @@ export interface BuzzerBeaterItem {
   period: number | null;
   periodLabel: string;
   clock: string;
+  exactClock?: string | null;
   clockRemSec: number;
   isSecondHalfOrOt: boolean;
   goAhead: boolean;
   tying: boolean;
+  verifiedViaVideo?: boolean;
+  source?: string | null;
 }
 
 export interface TeamBurstItem {

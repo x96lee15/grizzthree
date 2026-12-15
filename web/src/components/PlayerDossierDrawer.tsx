@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Info, Link2, X } from 'lucide-react';
+import { AlertTriangle, Check, Info, Link2, Play, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -158,6 +158,27 @@ export function PlayerDossierDrawer({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [playerName, onClose]);
+
+  const featuredMoments = useMemo(() => {
+    if (!targetKey) return [];
+    const items: Array<{ game: GameRecord; title: string; badge: string; shotLabel: string }> = [];
+    for (const line of playerGameLines) {
+      const hl = line.game.highlight;
+      if (!hl?.verifiedShots?.length) continue;
+      const match = hl.verifiedShots.find((s) => canonicalPlayerKey(s.player) === targetKey);
+      if (match) {
+        items.push({
+          game: line.game,
+          title: hl.title,
+          badge: hl.badge || 'Iconic Moment',
+          shotLabel: `${match.periodLabel} ${match.exactClock || match.clock}${
+            match.scoreBefore && match.scoreAfter ? ` · ${match.scoreBefore} → ${match.scoreAfter}` : ''
+          }`,
+        });
+      }
+    }
+    return items;
+  }, [targetKey, playerGameLines]);
 
   if (!playerName) return null;
 
@@ -356,6 +377,71 @@ export function PlayerDossierDrawer({
                   </li>
                 )}
               </ul>
+            </div>
+          )}
+
+          {featuredMoments.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
+              {featuredMoments.map((fm) => (
+                <button
+                  key={fm.game.gameDate}
+                  type="button"
+                  onClick={() => onSelectGame(fm.game)}
+                  style={{
+                    textAlign: 'left',
+                    width: '100%',
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    background: 'linear-gradient(135deg, hsl(220 18% 11%) 0%, hsl(220 15% 16%) 100%)',
+                    border: '1px solid hsl(43 50% 45% / 0.55)',
+                    color: '#fff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        color: 'hsl(43 75% 74%)',
+                        marginBottom: 4,
+                      }}
+                    >
+                      <Sparkles size={11} /> {fm.badge}
+                    </div>
+                    <div style={{ fontWeight: 800, fontSize: 14 }}>{fm.title}</div>
+                    <div className="mono" style={{ fontSize: 12, color: 'hsl(220 12% 76%)', marginTop: 3 }}>
+                      {fm.game.gameDate} vs. {fm.game.opponent} · {fm.shotLabel}
+                    </div>
+                  </div>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '6px 11px',
+                      borderRadius: 999,
+                      background: 'hsl(43 60% 52%)',
+                      color: '#101214',
+                      fontSize: 12,
+                      fontWeight: 800,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <Play size={12} fill="currentColor" /> Watch Clip
+                  </span>
+                </button>
+              ))}
             </div>
           )}
 

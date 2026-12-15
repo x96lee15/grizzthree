@@ -388,6 +388,7 @@ def compute_deep_analytics(
     official_season_game_counts: Optional[dict[str, int]] = None,
     current_roster_players: Optional[list[dict[str, Any]]] = None,
     current_roster_season: Optional[str] = None,
+    game_highlights: Optional[dict[str, dict[str, Any]]] = None,
 ) -> dict[str, Any]:
     """Compute comprehensive team, clutch, shot-creation, drought, player, and opponent 3PT analytics."""
     # --- 1. Winning Formula (game-level from CSV rows) ---
@@ -691,6 +692,79 @@ def compute_deep_analytics(
                     box_seen_in_game.add(pname_2)
                     pc["boxOnlyGames"] += 1
                     pc["boxOnlySeasons"].add(r["Season"])
+
+            # Include curated video-verified iconic shots for pre-PBP games (without fabricating full PBP)
+            hl = (game_highlights or {}).get(r["Game_Date"])
+            for vshot in (hl.get("verifiedShots") or []) if isinstance(hl, dict) else []:
+                vp = normalize_player_name(vshot.get("player")) or ""
+                if not vp or vp == "Team":
+                    continue
+                v_per = vshot.get("period")
+                v_per_lbl = str(vshot.get("periodLabel") or _fmt_period_short(v_per))
+                v_clock = str(vshot.get("clock") or "0:01")
+                v_clock_rem = clock_to_seconds_remaining(v_clock)
+                v_go_ahead = bool(vshot.get("goAhead"))
+                v_tying = bool(vshot.get("gameTying"))
+                v_source = str(vshot.get("source") or "Verified via game video")
+                v_exact = vshot.get("exactClock")
+
+                if vshot.get("isBuzzerBeater"):
+                    buzzer_beaters.append(
+                        {
+                            "player": vp,
+                            "gameDate": r["Game_Date"],
+                            "gameId": r["Game_ID"],
+                            "season": r["Season"],
+                            "opponent": r["Opponent"],
+                            "result": r.get("Result"),
+                            "score": score_str,
+                            "period": v_per,
+                            "periodLabel": v_per_lbl,
+                            "clock": v_clock,
+                            "exactClock": v_exact,
+                            "clockRemSec": v_clock_rem if v_clock_rem is not None else 1,
+                            "isSecondHalfOrOt": bool(vshot.get("isSecondHalfOrOt", isinstance(v_per, int) and v_per >= 2)),
+                            "goAhead": v_go_ahead,
+                            "tying": v_tying,
+                            "verifiedViaVideo": True,
+                            "source": v_source,
+                        }
+                    )
+
+                if vshot.get("isClutch"):
+                    if vp in player_career:
+                        player_career[vp]["clutchM"] += 1
+                    tag = "Go-Ahead" if v_go_ahead else ("Game-Tying" if v_tying else "Buzzer / Final 10s")
+                    rem_val = v_clock_rem if v_clock_rem is not None else 1
+                    drama = (
+                        (100 - min(99, rem_val))
+                        + (35 if isinstance(v_per, int) and v_per >= 3 else 0)
+                        + (20 if r.get("Result") == "W" else 0)
+                        + (15 if v_go_ahead else 10 if v_tying else 0)
+                        + 5  # Iconic video-verified game-winner tiebreaker
+                    )
+                    notable_clutch_shots.append(
+                        {
+                            "drama": drama,
+                            "gameDate": r["Game_Date"],
+                            "gameId": r["Game_ID"],
+                            "season": r["Season"],
+                            "opponent": r["Opponent"],
+                            "result": r.get("Result"),
+                            "score": score_str,
+                            "player": vp,
+                            "assistedBy": normalize_player_name(vshot.get("assistedBy")) or None,
+                            "period": v_per_lbl,
+                            "clock": v_clock,
+                            "exactClock": v_exact,
+                            "clockRem": rem_val,
+                            "scoreBefore": str(vshot.get("scoreBefore") or ""),
+                            "scoreAfter": str(vshot.get("scoreAfter") or ""),
+                            "tag": tag,
+                            "verifiedViaVideo": True,
+                            "source": v_source,
+                        }
+                    )
             continue
 
         oak_m_tot = _to_int(r.get("Oakland_3PM"))
