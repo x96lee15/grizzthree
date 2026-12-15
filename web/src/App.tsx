@@ -625,22 +625,67 @@ export default function App() {
                   </button>
                 )}
 
-                {payload.streak.nextGame && (
-                  <div className="streak-next-card">
-                    <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#7ee7b3', fontWeight: 700 }}>
-                      Next Game · Going for #{(payload.streak.active ? payload.streak.count + 1 : 1).toLocaleString()}
+                {payload.streak.nextGame && (() => {
+                  const now = new Date();
+                  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                  const isToday = payload.streak.nextGame!.date === localToday;
+                  return (
+                    <div
+                      className="streak-next-card"
+                      style={
+                        isToday
+                          ? {
+                              borderColor: 'rgba(126, 231, 179, 0.72)',
+                              background: 'rgba(22, 101, 52, 0.34)',
+                            }
+                          : undefined
+                      }
+                    >
+                      <div
+                        style={{
+                          fontSize: 11,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.06em',
+                          color: '#7ee7b3',
+                          fontWeight: 700,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        {isToday && (
+                          <span
+                            style={{
+                              background: '#7ee7b3',
+                              color: '#0b1f14',
+                              padding: '1px 6px',
+                              borderRadius: 999,
+                              fontSize: 10,
+                              fontWeight: 800,
+                              letterSpacing: '0.05em',
+                            }}
+                          >
+                            TODAY
+                          </span>
+                        )}
+                        <span>
+                          {isToday ? 'Gameday' : 'Next Game'} · Going for #
+                          {(payload.streak.active ? payload.streak.count + 1 : 1).toLocaleString()}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
+                        {payload.streak.nextGame!.location === 'Away' ? 'at' : 'vs.'}{' '}
+                        {payload.streak.nextGame!.opponent}
+                      </div>
+                      <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>
+                        <span className="mono">{isToday ? 'Today' : payload.streak.nextGame!.date}</span>
+                        {payload.streak.nextGame!.tipoffEt ? ` · ${payload.streak.nextGame!.tipoffEt}` : ''} ·{' '}
+                        {payload.streak.nextGame!.location}
+                      </div>
                     </div>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
-                      {payload.streak.nextGame.location === 'Away' ? 'at' : 'vs.'}{' '}
-                      {payload.streak.nextGame.opponent}
-                    </div>
-                    <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>
-                      <span className="mono">{payload.streak.nextGame.date}</span>
-                      {payload.streak.nextGame.tipoffEt ? ` · ${payload.streak.nextGame.tipoffEt}` : ''} ·{' '}
-                      {payload.streak.nextGame.location}
-                    </div>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
             )}
           </section>

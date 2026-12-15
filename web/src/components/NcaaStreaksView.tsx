@@ -41,6 +41,14 @@ function formatLocalDate(iso: string | null | undefined): string | null {
   });
 }
 
+function getLocalTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function NcaaStreaksView({
   data,
   showBubble: controlledShowBubble,
@@ -75,6 +83,8 @@ export function NcaaStreaksView({
 
   const displayedTeams: NcaaTrackedTeam[] = showBubble ? data.activeTeams : data.top10;
   const bubbleCount = Math.max(0, data.activeTeams.length - data.top10.length);
+  const todayIso = getLocalTodayIso();
+  const playingTodayCount = displayedTeams.filter((t) => t.nextGame?.date === todayIso).length;
 
   const allCloseCalls = data.closeCalls ?? data.recentGames.filter((g) => g.closeCall);
   const maxStreak = leader?.count || 1;
@@ -184,9 +194,14 @@ export function NcaaStreaksView({
       <section className="panel">
         <div className="panel-header">
           <div>
-            <h2 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h2 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <Trophy size={16} style={{ color: 'var(--accent-gold)' }} />
               NCAA Division I Longest Active 3-Point Streaks (Top 10)
+              {playingTodayCount > 0 && (
+                <span className="badge win" style={{ fontSize: 11, fontWeight: 800 }}>
+                  {playingTodayCount} Playing Today
+                </span>
+              )}
             </h2>
             <p className="panel-desc">
               Live-checked against ESPN box scores after each game. Any program that goes 0-for-X drops off automatically.
@@ -329,13 +344,39 @@ export function NcaaStreaksView({
                         </span>
                       )}
                     </td>
-                    <td style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                    <td
+                      style={{
+                        fontSize: 12.5,
+                        color: t.nextGame?.date === todayIso ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                        background:
+                          t.nextGame?.date === todayIso && !t.isOakland ? 'hsl(145 55% 96%)' : undefined,
+                      }}
+                    >
                       {t.nextGame ? (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                          <Calendar size={12} style={{ color: 'var(--ink-muted)' }} />
-                          <span className="mono">{t.nextGame.date.slice(5)}</span>{' '}
-                          {formatLocationPrefix(t.nextGame.location)} {t.nextGame.opponent}
-                        </span>
+                        t.nextGame.date === todayIso ? (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <span
+                              className="badge win"
+                              style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.04em' }}
+                            >
+                              TODAY
+                            </span>
+                            <strong style={{ color: 'var(--ink-primary)' }}>
+                              {formatLocationPrefix(t.nextGame.location)} {t.nextGame.opponent}
+                            </strong>
+                            {t.nextGame.tipoffEt && (
+                              <span className="mono" style={{ fontSize: 11.5, color: 'var(--accent-green)', fontWeight: 700 }}>
+                                {t.nextGame.tipoffEt}
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                            <Calendar size={12} style={{ color: 'var(--ink-muted)' }} />
+                            <span className="mono">{t.nextGame.date.slice(5)}</span>{' '}
+                            {formatLocationPrefix(t.nextGame.location)} {t.nextGame.opponent}
+                          </span>
+                        )
                       ) : (
                         '—'
                       )}
