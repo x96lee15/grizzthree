@@ -276,6 +276,7 @@ export interface NotableClutchShot {
   scoreAfter: string;
   tag: string;
   verifiedViaVideo?: boolean;
+  verifiedManual?: boolean;
   source?: string | null;
 }
 
@@ -403,6 +404,7 @@ export interface BuzzerBeaterItem {
   goAhead: boolean;
   tying: boolean;
   verifiedViaVideo?: boolean;
+  verifiedManual?: boolean;
   source?: string | null;
 }
 

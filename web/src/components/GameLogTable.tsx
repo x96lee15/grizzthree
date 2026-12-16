@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Calendar, ChevronRight, Play, Search, Shuffle } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, ChevronRight, Play, Search, Shuffle, Sparkles } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import {
   buildRosterLookup,
@@ -719,7 +719,12 @@ export function GameLogTable({
                             verticalAlign: 'middle',
                           }}
                         >
-                          <Play size={9} fill="currentColor" /> Classic
+                          {g.highlight.youtubeId || g.highlight.videoUrl ? (
+                            <Play size={9} fill="currentColor" />
+                          ) : (
+                            <Sparkles size={9} />
+                          )}{' '}
+                          Classic
                         </span>
                       )}
                     </td>

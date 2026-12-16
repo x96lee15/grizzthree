@@ -562,7 +562,7 @@ export function DeepAnalyticsView({
                         <span className={`badge ${s.tag === 'Go-Ahead' ? 'win' : s.tag === 'Game-Tying' ? 'gold' : 'warn'}`}>
                           {s.tag}
                         </span>
-                        {s.verifiedViaVideo && (
+                        {s.verifiedViaVideo ? (
                           <span
                             className="badge gold"
                             title={s.source || 'Verified via game video'}
@@ -570,7 +570,15 @@ export function DeepAnalyticsView({
                           >
                             <Play size={9} fill="currentColor" /> Video
                           </span>
-                        )}
+                        ) : s.verifiedManual ? (
+                          <span
+                            className="badge gold"
+                            title={s.source || 'Verified via official game recap'}
+                            style={{ marginLeft: 5, display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10.5 }}
+                          >
+                            <Sparkles size={9} /> Recap
+                          </span>
+                        ) : null}
                       </td>
                       <td>
                         {s.result && (
@@ -1146,7 +1154,7 @@ export function DeepAnalyticsView({
                           ) : (
                             <span className="badge neutral">Halftime Buzzer</span>
                           )}
-                          {b.verifiedViaVideo && (
+                          {b.verifiedViaVideo ? (
                             <span
                               className="badge gold"
                               title={b.source || 'Verified via game video'}
@@ -1154,7 +1162,15 @@ export function DeepAnalyticsView({
                             >
                               <Play size={9} fill="currentColor" /> Video
                             </span>
-                          )}
+                          ) : b.verifiedManual ? (
+                            <span
+                              className="badge gold"
+                              title={b.source || 'Verified via official game recap'}
+                              style={{ marginLeft: 5, display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10.5 }}
+                            >
+                              <Sparkles size={9} /> Recap
+                            </span>
+                          ) : null}
                         </td>
                       </tr>
                     ))}

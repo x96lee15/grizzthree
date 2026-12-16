@@ -161,7 +161,7 @@ export function PlayerDossierDrawer({
 
   const featuredMoments = useMemo(() => {
     if (!targetKey) return [];
-    const items: Array<{ game: GameRecord; title: string; badge: string; shotLabel: string }> = [];
+    const items: Array<{ game: GameRecord; title: string; badge: string; shotLabel: string; hasVideo: boolean }> = [];
     for (const line of playerGameLines) {
       const hl = line.game.highlight;
       if (!hl?.verifiedShots?.length) continue;
@@ -174,6 +174,7 @@ export function PlayerDossierDrawer({
           shotLabel: `${match.periodLabel} ${match.exactClock || match.clock}${
             match.scoreBefore && match.scoreAfter ? ` · ${match.scoreBefore} → ${match.scoreAfter}` : ''
           }`,
+          hasVideo: Boolean(hl.youtubeId || hl.videoUrl),
         });
       }
     }
@@ -438,7 +439,15 @@ export function PlayerDossierDrawer({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    <Play size={12} fill="currentColor" /> Watch Clip
+                    {fm.hasVideo ? (
+                      <>
+                        <Play size={12} fill="currentColor" /> Watch Clip
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={12} /> View Game
+                      </>
+                    )}
                   </span>
                 </button>
               ))}

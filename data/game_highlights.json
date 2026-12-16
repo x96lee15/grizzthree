@@ -27,6 +27,33 @@
           "source": "Verified via game video"
         }
       ]
+    },
+    {
+      "gameDate": "2004-01-05",
+      "badge": "Classic · Buzzer Beater",
+      "title": "Rawle Marshall Buries Game-Winning 3 at the Buzzer at Western Illinois",
+      "summary": "After Western Illinois took a 73–71 lead with 3.2 seconds left at Western Hall in Macomb, Rawle Marshall caught an inbounds pass from Kelly Williams at the top of the arc and drained a contested 3-pointer at the buzzer. Officials conferred after the horn to confirm the shot was beyond the arc, sealing a 74–73 Oakland road win.",
+      "youtubeId": null,
+      "videoUrl": null,
+      "videoTitle": null,
+      "verifiedShots": [
+        {
+          "player": "Rawle Marshall",
+          "period": 2,
+          "periodLabel": "2H",
+          "clock": "0:00",
+          "exactClock": "0:00",
+          "assistedBy": "Kelly Williams",
+          "goAhead": true,
+          "gameTying": false,
+          "isSecondHalfOrOt": true,
+          "isBuzzerBeater": true,
+          "isClutch": true,
+          "scoreBefore": "71–73",
+          "scoreAfter": "74–73",
+          "source": "Verified via official OU & WIU game recaps"
+        }
+      ]
     }
   ]
 }

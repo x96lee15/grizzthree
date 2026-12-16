@@ -707,6 +707,7 @@ def compute_deep_analytics(
                 v_tying = bool(vshot.get("gameTying"))
                 v_source = str(vshot.get("source") or "Verified via game video")
                 v_exact = vshot.get("exactClock")
+                v_has_video = bool(hl.get("youtubeId") or hl.get("videoUrl"))
 
                 if vshot.get("isBuzzerBeater"):
                     buzzer_beaters.append(
@@ -726,7 +727,8 @@ def compute_deep_analytics(
                             "isSecondHalfOrOt": bool(vshot.get("isSecondHalfOrOt", isinstance(v_per, int) and v_per >= 2)),
                             "goAhead": v_go_ahead,
                             "tying": v_tying,
-                            "verifiedViaVideo": True,
+                            "verifiedViaVideo": v_has_video,
+                            "verifiedManual": True,
                             "source": v_source,
                         }
                     )
@@ -741,7 +743,7 @@ def compute_deep_analytics(
                         + (35 if isinstance(v_per, int) and v_per >= 3 else 0)
                         + (20 if r.get("Result") == "W" else 0)
                         + (15 if v_go_ahead else 10 if v_tying else 0)
-                        + 5  # Iconic video-verified game-winner tiebreaker
+                        + 5  # Iconic verified game-winner tiebreaker
                     )
                     notable_clutch_shots.append(
                         {
@@ -761,7 +763,8 @@ def compute_deep_analytics(
                             "scoreBefore": str(vshot.get("scoreBefore") or ""),
                             "scoreAfter": str(vshot.get("scoreAfter") or ""),
                             "tag": tag,
-                            "verifiedViaVideo": True,
+                            "verifiedViaVideo": v_has_video,
+                            "verifiedManual": True,
                             "source": v_source,
                         }
                     )
