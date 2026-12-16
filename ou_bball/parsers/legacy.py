@@ -120,13 +120,17 @@ def _extract_pre_boxscore(soup: BeautifulSoup, opponent_name: Optional[str]) -> 
     current: Optional[dict[str, Any]] = None
 
     for line in pre_text.splitlines():
-        m_team = re.match(r"^\s*(VISITORS|HOME TEAM):\s*(.+?)(?:\s+\d+-\d+)?\s*$", line)
+        # Skip play-by-play column header lines like "HOME TEAM: San Diego   TIME   SCORE   MAR   VISITORS: Oakland"
+        if "TIME" in line and "SCORE" in line and "VISITORS:" in line:
+            continue
+        m_team = re.match(r"^\s*(VISITORS|HOME TEAM):\s*(.+?)(?:\s+\(?\d+-\d+(?:,\s*\d+-\d+)?\)?)?\s*$", line)
         if m_team:
-            if current:
+            if current and current["three_pm"] is not None:
                 sections.append(current)
+            raw_team = re.sub(r"\s+\(?\d+-\d+(?:,\s*\d+-\d+)?\)?\s*$", "", m_team.group(2)).strip()
             current = {
                 "role": "visitor" if m_team.group(1) == "VISITORS" else "home",
-                "team_name": m_team.group(2).strip(),
+                "team_name": raw_team,
                 "roster": [],
                 "three_pm": None,
                 "three_pa": None,
@@ -159,6 +163,7 @@ def _extract_pre_boxscore(soup: BeautifulSoup, opponent_name: Optional[str]) -> 
     if current and current["three_pm"] is not None:
         sections.append(current)
 
+    sections = [s for s in sections if s["three_pm"] is not None][:2]
     return _pick_oakland_boxscore_sections(sections, opponent_name)
 
 

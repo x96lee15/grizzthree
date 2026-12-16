@@ -1,0 +1,374 @@
+"""Import official Oakland StatCrew HTML box scores and play-by-play logs (2003-04 through 2007-08)
+from goldengrizzlies.com/custompages/sports/m-baskbl/stats/.
+"""
+
+from __future__ import annotations
+
+import concurrent.futures
+import glob
+import json
+import logging
+import os
+import re
+import urllib.request
+from typing import Any, Optional
+
+from ou_bball.analyzer import analyze_game_record
+from ou_bball.config import (
+    DEFAULT_BUILD_DIR,
+    DEFAULT_MANUAL_BOXSCORES_JSON,
+    DEFAULT_RECORDBOOK_SEASONS_JSON,
+    USER_AGENT,
+)
+from ou_bball.manual_boxscores import load_manual_boxscore_games
+from ou_bball.normalize import normalize_opponent_name
+from ou_bball.parsers.legacy import parse_legacy_game
+from ou_bball.team_seasons import load_recordbook_seasons
+
+logger = logging.getLogger(__name__)
+
+CUSTOMPAGES_STATS_BASE = "https://goldengrizzlies.com/custompages/sports/m-baskbl/stats"
+
+LEGACY_CUSTOMPAGES_SEASONS: list[tuple[str, str]] = [
+    ("2003-04", "2003-2004"),
+    ("2004-05", "2004-2005"),
+    ("2005-06", "2005-2006"),
+    ("2006-07", "2006-2007"),
+    ("2007-08", "2007-2008"),
+]
+
+
+def _fetch_text(url: str, timeout: int = 12) -> Optional[str]:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", "ignore")
+    except Exception as exc:
+        logger.debug("Failed to fetch %s: %s", url, exc)
+        return None
+
+
+def _parse_date_in_season(html: str, season: str) -> Optional[str]:
+    """Extract MM/DD/YY(YY) from StatCrew HTML and fix common SID year typos using `season`."""
+    try:
+        start_yr = int(season.split("-")[0])
+    except (ValueError, IndexError):
+        return None
+
+    m = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{2,4})\b", html[:2500])
+    if not m:
+        return None
+    month, day = int(m.group(1)), int(m.group(2))
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return None
+    # Basketball season spans Nov-Dec (start_yr) and Jan-Apr (start_yr + 1)
+    year = start_yr if month >= 10 else start_yr + 1
+    return f"{year:04d}-{month:02d}-{day:02d}"
+
+
+def _opponent_tokens(name: str) -> set[str]:
+    s = re.sub(r"[^a-z0-9]+", " ", (name or "").lower()).strip()
+    stop = {"university", "college", "of", "the", "st", "state", "at", "mich", "mi"}
+    return {tok for tok in s.split() if len(tok) >= 2 and tok not in stop}
+
+
+def _load_canonical_schedule_for_season(
+    season: str,
+    build_dir: str,
+    recordbook_path: str,
+    manual_boxscores_path: str,
+) -> list[dict[str, Any]]:
+    """Collect canonical regular-season game metadata for `season` from build/, manual, and Record Book."""
+    by_date: dict[str, dict[str, Any]] = {}
+
+    # 1. Record Book (covers 2003-04 completely)
+    rb = load_recordbook_seasons(path=recordbook_path)
+    for s in rb.get("seasons") or []:
+        if s.get("season") != season:
+            continue
+        for g in s.get("games") or []:
+            gdate = str(g.get("gameDate") or "").strip()
+            if not gdate:
+                continue
+            by_date[gdate] = {
+                "season": season,
+                "game_date": gdate,
+                "location": g.get("location") or "Unknown",
+                "opponent": normalize_opponent_name(g.get("opponent"), season=season),
+                "opponent_rank": g.get("opponentRank"),
+                "oakland_score": g.get("oaklandScore"),
+                "opponent_score": g.get("opponentScore"),
+                "existing_files": [],
+                "existing_pbp": False,
+            }
+
+    # 2. Manual box scores
+    for mg in load_manual_boxscore_games(manual_boxscores_path):
+        if mg.get("season") != season:
+            continue
+        gdate = str(mg.get("game_date") or "").strip()
+        if not gdate:
+            continue
+        cur = by_date.setdefault(
+            gdate,
+            {
+                "season": season,
+                "game_date": gdate,
+                "location": mg.get("location") or "Unknown",
+                "opponent": normalize_opponent_name(mg.get("opponent"), season=season),
+                "opponent_rank": mg.get("opponent_rank"),
+                "oakland_score": mg.get("oakland_score"),
+                "opponent_score": mg.get("opponent_score"),
+                "existing_files": [],
+                "existing_pbp": False,
+            },
+        )
+        if mg.get("opponent_rank") is not None:
+            cur["opponent_rank"] = mg.get("opponent_rank")
+
+    # 3. Existing build/{season} JSONs (ESPN / Sidearm / Legacy)
+    season_dir = os.path.join(build_dir, season)
+    if os.path.isdir(season_dir):
+        for fp in glob.glob(os.path.join(season_dir, "*.json")):
+            try:
+                with open(fp, "r", encoding="utf-8") as f:
+                    g = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                continue
+            gdate = str(g.get("game_date") or "").strip()
+            if not gdate:
+                continue
+            cur = by_date.setdefault(
+                gdate,
+                {
+                    "season": season,
+                    "game_date": gdate,
+                    "location": g.get("location") or "Unknown",
+                    "opponent": normalize_opponent_name(g.get("opponent_raw") or g.get("opponent"), season=season),
+                    "opponent_rank": g.get("opponent_rank"),
+                    "oakland_score": g.get("oakland_score"),
+                    "opponent_score": g.get("opponent_score"),
+                    "existing_files": [],
+                    "existing_pbp": False,
+                },
+            )
+            cur["existing_files"].append(fp)
+            if g.get("pbp_available") and len(g.get("plays") or []) >= 10:
+                cur["existing_pbp"] = True
+            if g.get("opponent_rank") is not None and cur.get("opponent_rank") is None:
+                cur["opponent_rank"] = g.get("opponent_rank")
+
+    return sorted(by_date.values(), key=lambda x: x["game_date"])
+
+
+def _match_canonical_game(
+    schedule: list[dict[str, Any]],
+    parsed_date: Optional[str],
+    oak_score: Optional[int],
+    opp_score: Optional[int],
+    opp_label: Optional[str],
+    used_dates: set[str],
+) -> Optional[dict[str, Any]]:
+    """Match a parsed StatCrew game to its canonical schedule entry."""
+    avail = [g for g in schedule if g["game_date"] not in used_dates]
+
+    # 1. Exact date + exact scores
+    if parsed_date:
+        for g in avail:
+            if g["game_date"] == parsed_date and (
+                oak_score is None or g["oakland_score"] is None or (g["oakland_score"] == oak_score and g["opponent_score"] == opp_score)
+            ):
+                return g
+
+    # 2. Exact scores + opponent token match (handles missing dates like mbb13.htm / mbb27.htm)
+    opp_toks = _opponent_tokens(opp_label or "")
+    score_matches = [
+        g for g in avail
+        if oak_score is not None and opp_score is not None
+        and g["oakland_score"] == oak_score and g["opponent_score"] == opp_score
+    ]
+    if len(score_matches) == 1:
+        return score_matches[0]
+    if score_matches and opp_toks:
+        best = max(score_matches, key=lambda g: len(opp_toks & _opponent_tokens(g["opponent"])))
+        if opp_toks & _opponent_tokens(best["opponent"]):
+            return best
+
+    # 3. Exact date match alone (if scores had minor discrepancy)
+    if parsed_date:
+        for g in avail:
+            if g["game_date"] == parsed_date:
+                return g
+
+    return None
+
+
+def backfill_legacy_custompages(
+    seasons: Optional[list[str]] = None,
+    build_dir: str = DEFAULT_BUILD_DIR,
+    recordbook_path: str = DEFAULT_RECORDBOOK_SEASONS_JSON,
+    manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
+    workers: int = 8,
+) -> dict[str, Any]:
+    """Fetch, parse, and import official StatCrew PBP + box score HTMLs from goldengrizzlies.com/custompages."""
+    target_pairs = [
+        (s, f) for s, f in LEGACY_CUSTOMPAGES_SEASONS
+        if not seasons or s in seasons
+    ]
+
+    summary: dict[str, Any] = {
+        "seasons": {},
+        "total_imported": 0,
+        "total_upgraded_from_espn": 0,
+        "total_new_games": 0,
+        "skipped_no_pbp": [],
+        "unmatched_files": [],
+        "mismatches": [],
+    }
+
+    for season, folder in target_pairs:
+        schedule = _load_canonical_schedule_for_season(
+            season=season,
+            build_dir=build_dir,
+            recordbook_path=recordbook_path,
+            manual_boxscores_path=manual_boxscores_path,
+        )
+        tc_url = f"{CUSTOMPAGES_STATS_BASE}/{folder}/teamcume.htm"
+        tc_html = _fetch_text(tc_url) or ""
+        raw_links = sorted(set(re.findall(r'href="([^"]+\.htm)"', tc_html, re.I)))
+        game_links = [
+            l for l in raw_links
+            if not any(k in l.lower() for k in ("team", "index", "conf", "leader", "gbg"))
+        ]
+
+        # Fetch all linked HTML pages concurrently
+        pages: dict[str, str] = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_fetch_text, f"{CUSTOMPAGES_STATS_BASE}/{folder}/{fn}"): fn for fn in game_links}
+            for fut in concurrent.futures.as_completed(futs):
+                fn = futs[fut]
+                body = fut.result()
+                if body and len(body) > 800:
+                    pages[fn] = body
+
+        season_dir = os.path.join(build_dir, season)
+        os.makedirs(season_dir, exist_ok=True)
+        used_dates: set[str] = set()
+        imported = 0
+        upgraded = 0
+        new_games = 0
+
+        for fn in sorted(pages):
+            html = pages[fn]
+            url = f"{CUSTOMPAGES_STATS_BASE}/{folder}/{fn}"
+            parsed_date = _parse_date_in_season(html, season)
+            # Preliminary parse to read team scores & opponent name
+            parsed = parse_legacy_game(html, location="Unknown", opponent_name=None)
+            if not parsed:
+                summary["unmatched_files"].append(f"{folder}/{fn} (parse returned None)")
+                continue
+
+            canon = _match_canonical_game(
+                schedule=schedule,
+                parsed_date=parsed_date,
+                oak_score=parsed.oakland_score,
+                opp_score=parsed.opponent_score,
+                opp_label=parsed.opponent_team_label,
+                used_dates=used_dates,
+            )
+            if not canon:
+                summary["unmatched_files"].append(
+                    f"{folder}/{fn} (date={parsed_date}, score={parsed.oakland_score}-{parsed.opponent_score}, opp={parsed.opponent_team_label})"
+                )
+                continue
+
+            # Re-parse with exact canonical location & opponent name for crisp team-side assignment
+            parsed = parse_legacy_game(html, location=canon["location"], opponent_name=canon["opponent"])
+            if not parsed:
+                summary["unmatched_files"].append(f"{folder}/{fn} (re-parse failed)")
+                continue
+
+            has_pbp = len(parsed.plays) >= 10
+            if not has_pbp and canon["existing_files"]:
+                summary["skipped_no_pbp"].append(f"{season} {canon['game_date']} {canon['opponent']} ({fn})")
+                used_dates.add(canon["game_date"])
+                continue
+
+            used_dates.add(canon["game_date"])
+            stem = re.sub(r"[^a-zA-Z0-9_-]", "", os.path.splitext(fn)[0]).lower()
+            game_id = f"legacy_{stem}"
+            oak_sc = parsed.oakland_score if parsed.oakland_score is not None else canon["oakland_score"]
+            opp_sc = parsed.opponent_score if parsed.opponent_score is not None else canon["opponent_score"]
+            result = "W" if (oak_sc is not None and opp_sc is not None and oak_sc > opp_sc) else (
+                "L" if (oak_sc is not None and opp_sc is not None and oak_sc < opp_sc) else ""
+            )
+
+            record: dict[str, Any] = {
+                "schema_version": 2,
+                "season": season,
+                "game_date": canon["game_date"],
+                "game_id": game_id,
+                "location": canon["location"],
+                "opponent_raw": canon["opponent"],
+                "opponent": canon["opponent"],
+                "opponent_rank": canon.get("opponent_rank"),
+                "is_exhibition": False,
+                "result": result,
+                "oakland_score": oak_sc,
+                "opponent_score": opp_sc,
+                "boxscore_url": url,
+                "recap_url": None,
+                "parser": parsed.parser,
+                "pbp_available": has_pbp,
+                "oakland_team_label": parsed.oakland_team_label,
+                "opponent_team_label": parsed.opponent_team_label,
+                "oakland_roster": parsed.oakland_roster,
+                "opponent_roster": parsed.opponent_roster,
+                "boxscore_3pt": {
+                    "oakland_3pm": parsed.oakland_3pm,
+                    "oakland_3pa": parsed.oakland_3pa,
+                    "opponent_3pm": parsed.opponent_3pm,
+                    "opponent_3pa": parsed.opponent_3pa,
+                },
+                "plays": parsed.plays,
+            }
+
+            _, mismatch = analyze_game_record(record)
+            if mismatch:
+                summary["mismatches"].append(f"{mismatch} [{fn}]")
+
+            out_path = os.path.join(season_dir, f"{game_id}.json")
+            # Remove superseded box-score-only ESPN files for this same date
+            removed_old = False
+            for old_fp in canon["existing_files"]:
+                if os.path.abspath(old_fp) != os.path.abspath(out_path) and os.path.exists(old_fp):
+                    os.remove(old_fp)
+                    removed_old = True
+
+            with open(out_path, "w", encoding="utf-8") as f:
+                json.dump(record, f, indent=2)
+
+            imported += 1
+            if removed_old:
+                upgraded += 1
+            else:
+                new_games += 1
+
+        summary["seasons"][season] = {
+            "linked_files": len(game_links),
+            "imported": imported,
+            "upgraded_from_espn": upgraded,
+            "new_games": new_games,
+        }
+        summary["total_imported"] += imported
+        summary["total_upgraded_from_espn"] += upgraded
+        summary["total_new_games"] += new_games
+        logger.info(
+            "Season %s: imported %d legacy custompages games (%d upgraded from ESPN, %d new)",
+            season,
+            imported,
+            upgraded,
+            new_games,
+        )
+
+    return summary
