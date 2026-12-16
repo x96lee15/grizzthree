@@ -1,5 +1,12 @@
 Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Opponent_Score,Oakland_3PM,Oakland_3PA,Oakland_3P_Pct,Opponent_3PM,Opponent_3PA,First_3Pt_Player,First_3Pt_Period,First_3Pt_Clock,First_3Pt_Elapsed_Sec,Opponent_First_3Pt_Player,Opponent_First_3Pt_Period,Opponent_First_3Pt_Clock,Max_Consecutive_3PM,Max_Consecutive_3PM_Window,Max_Consecutive_3PMiss,Max_Consecutive_3PMiss_Window,PBP_Available,Boxscore_URL
 1998-99,1998-11-13,manual_1998-11-13,Away,Ohio State,,L,61,89,11,26,0.423,13,28,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/212159513/
+2003-04,2004-01-03,manual_2004-01-03,Home,Valparaiso,,L,76,79,7,24,0.292,3,13,,,,,,,,,,,,False,https://www.newspapers.com/article/the-times/212288387/
+2003-04,2004-01-05,manual_2004-01-05,Away,Western Illinois,,W,74,73,12,28,0.429,8,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212288558/
+2003-04,2004-01-10,manual_2004-01-10,Home,IUPUI,,L,79,83,9,24,0.375,10,19,,,,,,,,,,,,False,https://www.newspapers.com/article/the-times/212288177/
+2003-04,2004-01-15,manual_2004-01-15,Home,Southern Utah,,L,73,74,10,27,0.370,6,9,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212288087/
+2003-04,2004-01-17,manual_2004-01-17,Away,Centenary,,L,68,83,4,12,0.333,10,17,,,,,,,,,,,,False,https://www.newspapers.com/article/the-times/212287996/
+2003-04,2004-01-22,manual_2004-01-22,Home,Oral Roberts,,L,68,70,4,18,0.222,3,13,,,,,,,,,,,,False,https://www.newspapers.com/article/tulsa-world/212287907/
+2003-04,2004-01-24,manual_2004-01-24,Home,UMKC,,W,82,67,13,29,0.448,4,15,,,,,,,,,,,,False,https://www.newspapers.com/article/st-joseph-news-press/212287774/
 2003-04,2004-01-29,manual_2004-01-29,Away,Valparaiso,,L,72,77,5,17,0.294,9,23,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212228490/
 2003-04,2004-01-31,manual_2004-01-31,Home,Chicago State,,W,77,60,3,9,0.333,5,14,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212228109/
 2003-04,2004-02-05,manual_2004-02-05,Away,Southern Utah,,L,68,78,7,18,0.389,7,21,,,,,,,,,,,,False,https://www.newspapers.com/article/the-salt-lake-tribune/212167148/
