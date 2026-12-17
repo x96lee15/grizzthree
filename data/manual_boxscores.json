@@ -1254,6 +1254,34 @@
         { "player": "Steve Reynolds", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 },
         { "player": "Jeff Mullett", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 }
       ]
+    },
+    {
+      "season": "1986-87",
+      "game_date": "1986-11-21",
+      "location": "Neutral",
+      "opponent": "Hanover",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 77,
+      "opponent_score": 59,
+      "oakland_3pm": 1,
+      "oakland_3pa": 6,
+      "opponent_3pm": 2,
+      "opponent_3pa": 5,
+      "source": "The Kentucky Post (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-kentucky-post/212355497/",
+      "notes": "Oakland's first game in the NCAA 3-point era (Northern Kentucky Tournament, Highland Heights, Ky.; Halftime: Oakland 39-34). Johnny Johnson (1-6 3PT) made the first 3-pointer in Oakland Men's Basketball history.",
+      "players": [
+        { "player": "Johnny Johnson", "fgm": 5, "fga": 13, "three_pm": 1, "three_pa": 6 },
+        { "player": "Scott Bittinger", "fgm": 9, "fga": 13, "three_pm": 0, "three_pa": 0 },
+        { "player": "Pete Schihl", "fgm": 7, "fga": 9, "three_pm": 0, "three_pa": 0 },
+        { "player": "Mike McCan", "fgm": 5, "fga": 8, "three_pm": 0, "three_pa": 0 },
+        { "player": "Stacy Davis", "fgm": 3, "fga": 7, "three_pm": 0, "three_pa": 0 },
+        { "player": "Dave Hintz", "fgm": 2, "fga": 4, "three_pm": 0, "three_pa": 0 },
+        { "player": "John Henderson", "fgm": 1, "fga": 4, "three_pm": 0, "three_pa": 0 },
+        { "player": "Wallace Davis", "fgm": 1, "fga": 2, "three_pm": 0, "three_pa": 0 }
+      ]
     }
   ]
 }
