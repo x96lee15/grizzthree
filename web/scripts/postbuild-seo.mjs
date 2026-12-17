@@ -68,6 +68,7 @@ function buildRoutes(meta) {
     ['/timing/', 'Timing & Histogram'],
     ['/analytics/clutch/', 'Clutch, Duos & Droughts'],
     ['/analytics/vault/', '4-Point Plays & Bursts'],
+    ['/analytics/shotchart/', '3PT Shot Chart'],
     ['/analytics/winning-formula/', 'Winning Formula'],
     ['/analytics/opponents/', 'Opponents & Rivals'],
     ['/streaks/', 'In-Game Streaks'],
@@ -179,6 +180,15 @@ function buildRoutes(meta) {
       description: `Every Oakland Golden Grizzlies 4-point play, period-ending buzzer beater (≤ 0:03), and hottest 5-minute team and individual 3-point flurry across ${meta.pbpGames} play-by-play games.`,
       heading: 'Oakland Basketball 4-Point Plays, Buzzer Beaters & 5-Minute Bursts',
       bodyHtml: `<p>Complete play-by-play vault of Oakland Golden Grizzlies 4-point plays (made 3PT + bonus free throw), half- and game-ending buzzer beaters, and hottest 5-minute 3-point shooting bursts.</p><nav>${navLinksHtml}</nav>`,
+    },
+    {
+      routePath: '/analytics/shotchart/',
+      priority: '0.85',
+      changefreq: 'weekly',
+      title: '3-Point Shot Chart, 5-Zone Court Map & Deepest Makes — Oakland Basketball — GrizzThree',
+      description: `Interactive NCAA half-court 3-point shot chart for Oakland Men's Basketball with 5-zone shooting splits (corners, wings, top of the key), player filters, and deepest 3-pointers made (25+ ft).`,
+      heading: 'Oakland Basketball 3-Point Shot Chart & 5-Zone Court Map',
+      bodyHtml: `<p>Interactive half-court 3-point shot chart with court-zone efficiency breakdowns (Left Corner, Left Wing, Top of the Key, Right Wing, Right Corner) and deepest made 3-pointers.</p><nav>${navLinksHtml}</nav>`,
     },
     {
       routePath: '/analytics/winning-formula/',

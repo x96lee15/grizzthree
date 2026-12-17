@@ -23,6 +23,7 @@ from ou_bball.config import (
     DEFAULT_RECORDBOOK_SEASONS_JSON,
     DEFAULT_REPORT_DIR,
     DEFAULT_ROSTER_CACHE,
+    DEFAULT_SHOT_COORDS_JSON,
     DEFAULT_TEAM_SEASONS_JSON,
     DEFAULT_WEB_DATA_JSON,
     STREAK_ANCHOR_COUNT,
@@ -37,6 +38,7 @@ from ou_bball.ncaa_streaks import build_ncaa_streaks_leaderboard
 from ou_bball.normalize import clock_to_seconds_remaining, normalize_player_name
 from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays, extract_oakland_player_2pa
 from ou_bball.roster import build_roster_lookup, canonical_roster_key, load_current_roster
+from ou_bball.shot_coords import compute_shot_chart_analytics, load_shot_coords_cache
 from ou_bball.team_seasons import build_team_seasons_payload, load_recordbook_seasons
 
 
@@ -1294,6 +1296,7 @@ def export_web_dataset(
     player_career_years_path: str = DEFAULT_PLAYER_CAREER_YEARS_JSON,
     manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
     game_highlights_path: str = DEFAULT_GAME_HIGHLIGHTS_JSON,
+    shot_coords_path: str = DEFAULT_SHOT_COORDS_JSON,
 ) -> str:
     """Export a clean JSON bundle consumed by the GrizzThree React web dashboard."""
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -1442,6 +1445,8 @@ def export_web_dataset(
         game_highlights=game_highlights_map,
         scoring_only_keys=scoring_only_keys,
     )
+    shot_coords_cache = load_shot_coords_cache(shot_coords_path)
+    deep_analytics["shotChart"] = compute_shot_chart_analytics(games, shot_coords_cache)
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "asOfDate": max((g["gameDate"] for g in games), default=""),

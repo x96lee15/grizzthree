@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Link2, Play, Sparkles, X } from 'lucide-react';
+import { Check, Crosshair, ExternalLink, Link2, Play, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -10,6 +10,7 @@ import {
   formatScore,
 } from '../analytics';
 import type { CurrentRosterPayload, GameRecord } from '../types';
+import { CourtShotChart } from './CourtShotChart';
 import { GameShotTimeline } from './GameShotTimeline';
 
 interface GameDossierDrawerProps {
@@ -610,6 +611,32 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
                           ))}
                       </tbody>
                     </table>
+                  </div>
+                </section>
+              )}
+
+              {game.shotChartEvents && game.shotChartEvents.length > 0 && (
+                <section className="panel">
+                  <div className="panel-header">
+                    <div>
+                      <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                        <Crosshair size={15} style={{ color: 'var(--accent-gold)' }} />
+                        Oakland Half-Court 3-Point Shot Chart
+                      </h3>
+                      <p className="panel-desc">
+                        {game.shotChartEvents.filter((s) => s.made).length}–{game.shotChartEvents.length} mapped 3PT
+                        attempts (ESPN court coordinates)
+                      </p>
+                    </div>
+                  </div>
+                  <div className="panel-body">
+                    <CourtShotChart
+                      shots={game.shotChartEvents}
+                      compact
+                      showZoneTable
+                      showZoneHeat
+                      onSelectPlayer={onSelectPlayer}
+                    />
                   </div>
                 </section>
               )}

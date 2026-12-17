@@ -10,6 +10,55 @@ export interface ThreePtShotEvent {
   fourPointPlay?: boolean;
 }
 
+export type ShotZoneKey = 'left_corner' | 'left_wing' | 'top' | 'right_wing' | 'right_corner';
+
+export interface ShotChartEvent {
+  period: number;
+  clock: string;
+  player: string;
+  made: boolean;
+  x: number;
+  y: number;
+  distFt: number;
+  zone: ShotZoneKey;
+}
+
+export interface ShotChartZoneStat {
+  zone: ShotZoneKey;
+  label: string;
+  made: number;
+  attempts: number;
+  pct3p: number;
+  sharePct: number;
+}
+
+export interface DeepestMakeItem {
+  player: string;
+  distFt: number;
+  zone: ShotZoneKey;
+  zoneLabel: string;
+  x: number;
+  y: number;
+  period: string;
+  clock: string;
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+}
+
+export interface ShotChartAnalytics {
+  gamesCovered: number;
+  seasonsCovered: string[];
+  totalShots: number;
+  totalMakes: number;
+  overallPct: number;
+  zones: ShotChartZoneStat[];
+  deepestMakes: DeepestMakeItem[];
+}
+
 export interface VerifiedIconicShot {
   player: string;
   period: number | null;
@@ -72,6 +121,7 @@ export interface GameRecord {
   notes?: string | null;
   highlight?: GameHighlight | null;
   threePtEvents: ThreePtShotEvent[];
+  shotChartEvents?: ShotChartEvent[];
   boxscorePlayer3pt?: { player: string; made: number; attempts: number }[];
 }
 
@@ -502,6 +552,7 @@ export interface DeepAnalyticsPayload {
     mostOpp3pmGames: OppTorchedGame[];
   };
   specialtyVault?: SpecialtyVaultPayload;
+  shotChart?: ShotChartAnalytics;
 }
 
 export interface TeamSeasonRecord {

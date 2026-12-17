@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Info, Link2, Play, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Check, Crosshair, Info, Link2, Play, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -10,6 +10,7 @@ import {
   formatScore,
 } from '../analytics';
 import type { CurrentRosterPayload, DeepAnalyticsPayload, GameRecord } from '../types';
+import { CourtShotChart, type PlottedShot } from './CourtShotChart';
 
 interface PlayerGameLine {
   game: GameRecord;
@@ -187,6 +188,27 @@ export function PlayerDossierDrawer({
     }
     return items;
   }, [targetKey, playerGameLines]);
+
+  const playerShotCoords = useMemo<PlottedShot[]>(() => {
+    if (!targetKey) return [];
+    const out: PlottedShot[] = [];
+    for (const g of games) {
+      if (!g.shotChartEvents?.length) continue;
+      for (const s of g.shotChartEvents) {
+        if (canonicalPlayerKey(s.player) === targetKey) {
+          out.push({
+            ...s,
+            gameDate: g.gameDate,
+            opponent: g.opponent,
+            season: g.season,
+            result: g.result,
+            game: g,
+          });
+        }
+      }
+    }
+    return out;
+  }, [targetKey, games]);
 
   if (!playerName) return null;
 
@@ -540,6 +562,32 @@ export function PlayerDossierDrawer({
               )}
             </div>
           </div>
+
+          {playerShotCoords.length > 0 && (
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Crosshair size={15} style={{ color: 'var(--accent-gold)' }} />
+                    3-Point Shot Chart &amp; 5-Zone Profile
+                  </h3>
+                  <p className="panel-desc">
+                    {playerShotCoords.filter((s) => s.made).length}–{playerShotCoords.length} mapped 3PT attempts
+                    (2024–25 to 2026–27 ESPN coordinates) · Click any dot to open the game
+                  </p>
+                </div>
+              </div>
+              <div className="panel-body">
+                <CourtShotChart
+                  shots={playerShotCoords}
+                  compact
+                  showZoneTable
+                  showZoneHeat
+                  onSelectGame={onSelectGame}
+                />
+              </div>
+            </section>
+          )}
 
           {seasonBreakdown.length > 0 && (
             <section className="panel">

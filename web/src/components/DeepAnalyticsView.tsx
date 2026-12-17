@@ -1,6 +1,8 @@
-import { Activity, ArrowDown, ArrowUp, Clock, Flame, Play, Search, Shield, Sparkles, Target, Zap } from 'lucide-react';
+import { Activity, ArrowDown, ArrowUp, Clock, Crosshair, Flame, Play, Search, Shield, Sparkles, Target, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { formatPeriodShort, formatScore } from '../analytics';
 import type { DeepAnalyticsPayload, GameRecord, OpponentSplit, WinRateBucket } from '../types';
+import { CourtShotChart, ZONE_LABELS, computeZoneStats, type PlottedShot } from './CourtShotChart';
 
 interface DeepAnalyticsViewProps {
   analytics: DeepAnalyticsPayload | undefined;
@@ -11,7 +13,7 @@ interface DeepAnalyticsViewProps {
   onSelectPlayer: (player: string) => void;
 }
 
-type SubView = 'formula' | 'clutch' | 'vault' | 'opponents';
+type SubView = 'formula' | 'clutch' | 'vault' | 'shotchart' | 'opponents';
 type OppSortKey = 'games' | 'winPct' | 'oak3pmPerGame' | 'oak3pPct' | 'opp3pPct' | 'marginPerGame';
 
 function WinRateTable({
@@ -102,6 +104,101 @@ export function DeepAnalyticsView({
   const [oppSort, setOppSort] = useState<OppSortKey>('games');
   const [oppDir, setOppDir] = useState<'asc' | 'desc'>('desc');
   const [onlyLateBuzzers, setOnlyLateBuzzers] = useState(false);
+  const [shotSeason, setShotSeason] = useState<string>('ALL');
+  const [shotPlayer, setShotPlayer] = useState<string>('ALL');
+  const [shotOutcome, setShotOutcome] = useState<'all' | 'made' | 'missed'>('all');
+  const [showZoneHeat, setShowZoneHeat] = useState(true);
+
+  const shotChartGames = useMemo(
+    () => games.filter((g) => g.shotChartEvents && g.shotChartEvents.length > 0),
+    [games],
+  );
+
+  const shotChartSeasons = useMemo(
+    () => [...new Set(shotChartGames.map((g) => g.season))].sort((a, b) => b.localeCompare(a)),
+    [shotChartGames],
+  );
+
+  const seasonPlottedShots = useMemo<PlottedShot[]>(() => {
+    const out: PlottedShot[] = [];
+    for (const g of shotChartGames) {
+      if (shotSeason !== 'ALL' && g.season !== shotSeason) continue;
+      for (const s of g.shotChartEvents ?? []) {
+        out.push({
+          ...s,
+          gameDate: g.gameDate,
+          opponent: g.opponent,
+          season: g.season,
+          result: g.result,
+          game: g,
+        });
+      }
+    }
+    return out;
+  }, [shotChartGames, shotSeason]);
+
+  const shotChartPlayers = useMemo(() => {
+    const counts = new Map<string, { made: number; attempts: number }>();
+    for (const s of seasonPlottedShots) {
+      const cur = counts.get(s.player) ?? { made: 0, attempts: 0 };
+      cur.attempts += 1;
+      if (s.made) cur.made += 1;
+      counts.set(s.player, cur);
+    }
+    return [...counts.entries()]
+      .map(([player, st]) => ({ player, ...st }))
+      .sort((a, b) => b.attempts - a.attempts || b.made - a.made || a.player.localeCompare(b.player));
+  }, [seasonPlottedShots]);
+
+  const activePlayerFilter = useMemo(
+    () => (shotPlayer === 'ALL' || shotChartPlayers.some((p) => p.player === shotPlayer) ? shotPlayer : 'ALL'),
+    [shotPlayer, shotChartPlayers],
+  );
+
+  const filteredPlottedShots = useMemo(() => {
+    return seasonPlottedShots.filter((s) => {
+      if (activePlayerFilter !== 'ALL' && s.player !== activePlayerFilter) return false;
+      if (shotOutcome === 'made' && !s.made) return false;
+      if (shotOutcome === 'missed' && s.made) return false;
+      return true;
+    });
+  }, [seasonPlottedShots, activePlayerFilter, shotOutcome]);
+
+  // Zone metrics always use both makes & misses for the selected season+player
+  const basePlayerShots = useMemo(
+    () =>
+      activePlayerFilter === 'ALL'
+        ? seasonPlottedShots
+        : seasonPlottedShots.filter((s) => s.player === activePlayerFilter),
+    [seasonPlottedShots, activePlayerFilter],
+  );
+
+  const activeZoneStats = useMemo(() => computeZoneStats(basePlayerShots), [basePlayerShots]);
+
+  const hottestZone = useMemo(() => {
+    const qualified = activeZoneStats.filter((z) => z.attempts >= 5);
+    const pool = qualified.length > 0 ? qualified : activeZoneStats.filter((z) => z.attempts > 0);
+    if (!pool.length) return null;
+    return [...pool].sort((a, b) => b.pct3p - a.pct3p || b.attempts - a.attempts)[0];
+  }, [activeZoneStats]);
+
+  const filteredDeepestMakes = useMemo(() => {
+    return basePlayerShots
+      .filter((s) => s.made && s.distFt >= 25)
+      .sort(
+        (a, b) =>
+          b.distFt - a.distFt || (b.gameDate ?? '').localeCompare(a.gameDate ?? ''),
+      )
+      .slice(0, 25);
+  }, [basePlayerShots]);
+
+  const filteredShotGameCount = useMemo(() => {
+    const dates = new Set<string>();
+    for (const s of basePlayerShots) {
+      if (s.gameDate) dates.add(s.gameDate);
+    }
+    return dates.size;
+  }, [basePlayerShots]);
 
   const gameLookup = useMemo(() => {
     const map = new Map<string, GameRecord>();
@@ -194,6 +291,13 @@ export function DeepAnalyticsView({
               onClick={() => setSubView('vault')}
             >
               4PT Plays &amp; Bursts
+            </button>
+            <button
+              type="button"
+              className={`segmented-btn ${subView === 'shotchart' ? 'active' : ''}`}
+              onClick={() => setSubView('shotchart')}
+            >
+              Shot Chart
             </button>
             <button
               type="button"
@@ -1302,6 +1406,278 @@ export function DeepAnalyticsView({
               </table>
             </div>
           </section>
+        </>
+      )}
+
+      {subView === 'shotchart' && (
+        <>
+          {shotChartGames.length === 0 ? (
+            <section className="panel">
+              <div className="panel-body" style={{ textAlign: 'center', padding: 40, color: 'var(--ink-secondary)' }}>
+                No half-court shot coordinate data loaded yet. Run{' '}
+                <code className="mono">python main.py shot-coords &amp;&amp; python main.py report</code>.
+              </div>
+            </section>
+          ) : (
+            <>
+              <section className="summary-strip" style={{ marginBottom: 0 }}>
+                <div className="summary-cell">
+                  <div className="summary-label">Tracked Games</div>
+                  <div className="summary-value">
+                    <span className="mono">{filteredShotGameCount}</span>
+                    <span className="badge gold">ESPN Coords</span>
+                  </div>
+                  <div className="summary-sub">
+                    100% of 2025–26 &amp; 2026–27 + select 2024–25 venues
+                  </div>
+                </div>
+
+                <div className="summary-cell">
+                  <div className="summary-label">Tracked 3PT Shooting</div>
+                  <div className="summary-value">
+                    <span className="mono" style={{ color: 'var(--accent-gold)' }}>
+                      {basePlayerShots.length > 0
+                        ? `${((basePlayerShots.filter((s) => s.made).length / basePlayerShots.length) * 100).toFixed(1)}%`
+                        : '–'}
+                    </span>
+                  </div>
+                  <div className="summary-sub">
+                    <span className="mono">
+                      {basePlayerShots.filter((s) => s.made).length}–{basePlayerShots.length}
+                    </span>{' '}
+                    mapped attempts
+                  </div>
+                </div>
+
+                <div className="summary-cell">
+                  <div className="summary-label">Hottest Zone</div>
+                  <div className="summary-value">
+                    <span className="mono" style={{ color: 'var(--accent-green)' }}>
+                      {hottestZone ? `${hottestZone.pct3p.toFixed(1)}%` : '–'}
+                    </span>
+                  </div>
+                  <div className="summary-sub">
+                    {hottestZone
+                      ? `${hottestZone.label} (${hottestZone.made}–${hottestZone.attempts})`
+                      : 'No attempts in filter'}
+                  </div>
+                </div>
+
+                <div className="summary-cell">
+                  <div className="summary-label">Deepest 3PM</div>
+                  <div className="summary-value">
+                    <span className="mono">
+                      {filteredDeepestMakes[0] ? `${filteredDeepestMakes[0].distFt} ft` : '–'}
+                    </span>
+                    {filteredDeepestMakes[0] && <span className="badge win">Logo Range</span>}
+                  </div>
+                  <div className="summary-sub">
+                    {filteredDeepestMakes[0]
+                      ? `${filteredDeepestMakes[0].player} vs ${filteredDeepestMakes[0].opponent} (${filteredDeepestMakes[0].gameDate})`
+                      : 'No 25+ ft makes in filter'}
+                  </div>
+                </div>
+              </section>
+
+              <section className="panel">
+                <div className="panel-header" style={{ flexWrap: 'wrap', gap: 12 }}>
+                  <div>
+                    <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <Crosshair size={15} style={{ color: 'var(--accent-gold)' }} />
+                      Interactive Half-Court 3-Point Shot Chart
+                    </h3>
+                    <p className="panel-desc">
+                      NCAA regulation half-court (22&apos;1¾&quot; arc) · Click any dot to open its game dossier or click a court zone to isolate
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <select
+                      aria-label="Filter shot chart by season"
+                      value={shotSeason}
+                      onChange={(e) => setShotSeason(e.target.value)}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        border: '1px solid var(--border-strong)',
+                        background: 'var(--bg-surface)',
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <option value="ALL">All Tracked ({shotChartSeasons.length} seasons)</option>
+                      {shotChartSeasons.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Filter shot chart by player"
+                      value={activePlayerFilter}
+                      onChange={(e) => setShotPlayer(e.target.value)}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        border: '1px solid var(--border-strong)',
+                        background: 'var(--bg-surface)',
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        maxWidth: 220,
+                      }}
+                    >
+                      <option value="ALL">All Players ({shotChartPlayers.length})</option>
+                      {shotChartPlayers.map((p) => (
+                        <option key={p.player} value={p.player}>
+                          {p.player} ({p.made}–{p.attempts})
+                        </option>
+                      ))}
+                    </select>
+
+                    <div className="segmented" role="group" aria-label="Shot outcome filter">
+                      <button
+                        type="button"
+                        className={`segmented-btn ${shotOutcome === 'all' ? 'active' : ''}`}
+                        onClick={() => setShotOutcome('all')}
+                      >
+                        All
+                      </button>
+                      <button
+                        type="button"
+                        className={`segmented-btn ${shotOutcome === 'made' ? 'active' : ''}`}
+                        onClick={() => setShotOutcome('made')}
+                      >
+                        Made
+                      </button>
+                      <button
+                        type="button"
+                        className={`segmented-btn ${shotOutcome === 'missed' ? 'active' : ''}`}
+                        onClick={() => setShotOutcome('missed')}
+                      >
+                        Missed
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={`btn ${showZoneHeat ? 'primary' : ''}`}
+                      onClick={() => setShowZoneHeat((v) => !v)}
+                      style={{ fontSize: 12, padding: '6px 10px' }}
+                    >
+                      Zone Heat: {showZoneHeat ? 'On' : 'Off'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="panel-body">
+                  <CourtShotChart
+                    shots={filteredPlottedShots}
+                    zoneBaselineShots={basePlayerShots}
+                    showZoneTable
+                    showZoneHeat={showZoneHeat}
+                    onSelectGame={onSelectGame}
+                    onSelectPlayer={onSelectPlayer}
+                  />
+                </div>
+              </section>
+
+              <section className="panel">
+                <div className="panel-header">
+                  <div>
+                    <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <Target size={15} style={{ color: 'var(--accent-gold)' }} />
+                      Deepest 3-Pointers Made (25+ ft)
+                    </h3>
+                    <p className="panel-desc">
+                      Longest tracked triples in the coordinate archive ({filteredDeepestMakes.length} shown) · Click any row to open the game dossier
+                    </p>
+                  </div>
+                </div>
+                {filteredDeepestMakes.length === 0 ? (
+                  <div className="panel-body" style={{ color: 'var(--ink-secondary)', fontSize: 13 }}>
+                    No 25+ foot made 3-pointers recorded for the current filter.
+                  </div>
+                ) : (
+                  <div className="table-scroll">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th className="num">#</th>
+                          <th className="num">Distance</th>
+                          <th>Player</th>
+                          <th>Zone</th>
+                          <th>Clock</th>
+                          <th>Date</th>
+                          <th>Opponent</th>
+                          <th>Result</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredDeepestMakes.map((s, idx) => (
+                          <tr
+                            key={`${s.gameDate}-${s.period}-${s.clock}-${idx}`}
+                            className="clickable"
+                            onClick={() => s.game && onSelectGame(s.game)}
+                          >
+                            <td className="num mono" style={{ color: 'var(--ink-muted)' }}>
+                              {idx + 1}
+                            </td>
+                            <td className="num">
+                              <span className="badge gold" style={{ fontWeight: 800 }}>
+                                {s.distFt} ft
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onSelectPlayer(s.player);
+                                }}
+                                style={{
+                                  border: 'none',
+                                  background: 'transparent',
+                                  padding: 0,
+                                  color: 'var(--ink-primary)',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  textDecoration: 'underline',
+                                }}
+                              >
+                                {s.player}
+                              </button>
+                            </td>
+                            <td style={{ color: 'var(--ink-secondary)' }}>{ZONE_LABELS[s.zone]}</td>
+                            <td className="mono" style={{ color: 'var(--ink-secondary)' }}>
+                              {formatPeriodShort(s.period)} {s.clock}
+                            </td>
+                            <td className="mono">{s.gameDate}</td>
+                            <td style={{ fontWeight: 700 }}>{s.opponent}</td>
+                            <td>
+                              {s.result && (
+                                <span
+                                  className={`badge ${s.result === 'W' ? 'win' : 'loss'}`}
+                                  style={{ marginRight: 6 }}
+                                >
+                                  {s.result}
+                                </span>
+                              )}
+                              {s.game && (
+                                <span className="mono">
+                                  {formatScore(s.game.oaklandScore, s.game.opponentScore)}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
         </>
       )}
     </div>

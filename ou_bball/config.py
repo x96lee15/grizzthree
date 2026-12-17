@@ -18,6 +18,7 @@ DEFAULT_RECORDBOOK_SEASONS_JSON = "data/historical_recordbook_seasons.json"
 DEFAULT_PLAYER_CAREER_YEARS_JSON = "data/player_career_years.json"
 DEFAULT_MANUAL_BOXSCORES_JSON = "data/manual_boxscores.json"
 DEFAULT_GAME_HIGHLIGHTS_JSON = "data/game_highlights.json"
+DEFAULT_SHOT_COORDS_JSON = "data/shot_coordinates.json"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "

@@ -24,7 +24,7 @@ import { TimingHistogramView } from './components/TimingHistogramView';
 import type { DatasetPayload, GameRecord } from './types';
 
 type TabKey = 'games' | 'timing' | 'analytics' | 'streaks' | 'ncaa' | 'players' | 'seasons';
-type AnalyticsSubTab = 'clutch' | 'vault' | 'formula' | 'opponents';
+type AnalyticsSubTab = 'clutch' | 'vault' | 'shotchart' | 'formula' | 'opponents';
 type PlayersSubTab = 'first3' | 'career' | 'explosions';
 type NcaaSubTab = 'top10' | 'all';
 
@@ -43,6 +43,7 @@ function routeToPath(r: RouteState): string {
       return '/timing';
     case 'analytics':
       if (r.analyticsSub === 'vault') return '/analytics/vault';
+      if (r.analyticsSub === 'shotchart') return '/analytics/shotchart';
       if (r.analyticsSub === 'formula') return '/analytics/winning-formula';
       if (r.analyticsSub === 'opponents') return '/analytics/opponents';
       return '/analytics/clutch';
@@ -67,6 +68,7 @@ function routeToTitle(r: RouteState): string {
       return 'Timing & Histogram — GrizzThree';
     case 'analytics':
       if (r.analyticsSub === 'vault') return '4-Point Plays, Buzzer Beaters & 5-Min Bursts — Analytics — GrizzThree';
+      if (r.analyticsSub === 'shotchart') return '3-Point Shot Chart & 5-Zone Map — Analytics — GrizzThree';
       if (r.analyticsSub === 'formula') return 'Winning Formula & Splits — Analytics — GrizzThree';
       if (r.analyticsSub === 'opponents') return 'Opponents & Rivals — Analytics — GrizzThree';
       return 'Clutch, Duos & Droughts — Analytics — GrizzThree';
@@ -105,6 +107,9 @@ function parseRouteFromPath(pathname: string): RouteState {
   }
   if (cleaned === '/analytics/vault' || cleaned === '/analytics/4pt-plays') {
     return { ...base, tab: 'analytics', analyticsSub: 'vault' };
+  }
+  if (cleaned === '/analytics/shotchart' || cleaned === '/analytics/shot-chart') {
+    return { ...base, tab: 'analytics', analyticsSub: 'shotchart' };
   }
   if (cleaned === '/analytics/winning-formula' || cleaned === '/analytics/formula') {
     return { ...base, tab: 'analytics', analyticsSub: 'formula' };

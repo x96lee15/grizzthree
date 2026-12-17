@@ -22,6 +22,7 @@ from ou_bball.config import (
     DEFAULT_OUTPUT_CSV,
     DEFAULT_REPORT_DIR,
     DEFAULT_ROSTER_CACHE,
+    DEFAULT_SHOT_COORDS_JSON,
     build_season_list,
 )
 from ou_bball.espn_backfill import ESPN_BACKFILL_SEASONS, backfill_espn_seasons
@@ -29,6 +30,7 @@ from ou_bball.ncaa_streaks import sync_ncaa_streaks
 from ou_bball.report import generate_reports
 from ou_bball.roster import sync_current_roster
 from ou_bball.scraper import scrape_all_seasons
+from ou_bball.shot_coords import sync_shot_coordinates
 
 
 def _print_ncaa_new_games(ncaa_res: dict) -> None:
@@ -243,6 +245,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_espn.add_argument("--force", action="store_true", help="Re-fetch cached ESPN games.")
     p_espn.add_argument("--workers", type=int, default=6, help="Concurrent HTTP workers (default: 6).")
 
+    p_shots = subparsers.add_parser(
+        "shot-coords",
+        help="Sync ESPN half-court 3-point shot coordinates into data/shot_coordinates.json.",
+    )
+    p_shots.add_argument(
+        "--years",
+        nargs="+",
+        type=int,
+        default=None,
+        help="ESPN season end years to sync (default: 2025 2026 2027).",
+    )
+    p_shots.add_argument("--force", action="store_true", help="Re-fetch already cached dates.")
+
     return parser
 
 
@@ -279,6 +294,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Current OU roster synced ({roster_res['season']}): {len(roster_res['players'])} players.")
         except Exception as exc:
             logging.getLogger(__name__).warning("Skipping current roster sync due to error: %s", exc)
+        try:
+            sc_res = sync_shot_coordinates(end_years=[2027], cache_path=DEFAULT_SHOT_COORDS_JSON)
+            print(
+                f"Shot coordinates synced: +{sc_res['added']} new game(s) "
+                f"({sc_res['total_games']} games, {sc_res['total_shots']} tracked 3PAs)."
+            )
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Skipping shot coordinates sync due to error: %s", exc)
 
     if args.command in ("analyze", "run"):
         report = analyze_build_dir(
@@ -405,6 +428,19 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"\nESPN backfill complete across {len(summaries)} season(s): "
             f"{tot_f} fetched ({tot_p} PBP, {tot_b} boxscore-only), {tot_c} cached, {tot_fail} failed."
+        )
+
+    if args.command == "shot-coords":
+        sc_res = sync_shot_coordinates(
+            end_years=args.years,
+            cache_path=DEFAULT_SHOT_COORDS_JSON,
+            force=args.force,
+        )
+        print(
+            f"\nShot coordinates synced -> {sc_res['cache_path']}\n"
+            f"  New games added: {sc_res['added']}\n"
+            f"  Total games:     {sc_res['total_games']}\n"
+            f"  Total 3PAs:      {sc_res['total_shots']}"
         )
 
     return 0

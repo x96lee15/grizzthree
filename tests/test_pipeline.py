@@ -1367,6 +1367,89 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(by_p["Erik Kangas"]["fga"], 12)
         self.assertEqual(by_p["Johnathon Jones"]["threePa"], 4)
 
+    def test_shot_coordinates_classification_extraction_and_analytics(self) -> None:
+        from ou_bball.shot_coords import (
+            classify_court_zone,
+            compute_shot_chart_analytics,
+            compute_shot_distance_ft,
+            extract_oakland_3pt_coords_from_summary,
+        )
+
+        # 5-zone classification checks
+        self.assertEqual(classify_court_zone(2.0, 1.0), "left_corner")
+        self.assertEqual(classify_court_zone(48.0, 2.0), "right_corner")
+        self.assertEqual(classify_court_zone(7.0, 18.0), "left_wing")
+        self.assertEqual(classify_court_zone(43.0, 18.0), "right_wing")
+        self.assertEqual(classify_court_zone(25.0, 24.0), "top")
+        self.assertEqual(classify_court_zone(21.0, 29.0), "top")
+
+        # Distance helper prefers sensible printed footage and rejects typos
+        self.assertEqual(compute_shot_distance_ft(25.0, 28.0, "Nassim Mashhour made 28-foot Three Point Jumper."), 28)
+        self.assertEqual(compute_shot_distance_ft(25.0, 24.0, "Player made 99-foot Three Point Jumper."), 24)
+
+        # Rejects degenerate placeholder (25, 0) games
+        degenerate_summary = {
+            "plays": [
+                {"team": {"id": "2473"}, "text": "Brody Robinson made Three Point Jumper.", "scoringPlay": True, "coordinate": {"x": 25, "y": 0}, "period": {"number": 1}, "clock": {"displayValue": "18:00"}},
+                {"team": {"id": "2473"}, "text": "Brody Robinson missed Three Point Jumper.", "scoringPlay": False, "coordinate": {"x": 25, "y": 0}, "period": {"number": 1}, "clock": {"displayValue": "17:00"}},
+            ]
+        }
+        self.assertIsNone(extract_oakland_3pt_coords_from_summary(degenerate_summary, season="2024-25"))
+
+        # Extracts valid Oakland 3PT coordinates + normalizes Brett White II -> Brett White
+        valid_summary = {
+            "boxscore": {
+                "players": [
+                    {
+                        "team": {"id": "2473"},
+                        "statistics": [
+                            {
+                                "athletes": [
+                                    {"athlete": {"id": "101", "displayName": "Nassim Mashhour"}},
+                                    {"athlete": {"id": "102", "displayName": "Brett White II"}},
+                                ]
+                            }
+                        ],
+                    }
+                ]
+            },
+            "plays": [
+                {"team": {"id": "2473"}, "text": "Nassim Mashhour made 32-foot Three Point Jumper.", "scoringPlay": True, "coordinate": {"x": 43, "y": 27}, "period": {"number": 1}, "clock": {"displayValue": "5:04"}, "participants": [{"athlete": {"id": "101"}}]},
+                {"team": {"id": "2473"}, "text": "Brett White II missed Three Point Jumper.", "scoringPlay": False, "coordinate": {"x": 2, "y": 1}, "period": {"number": 1}, "clock": {"displayValue": "4:00"}, "participants": [{"athlete": {"id": "102"}}]},
+                {"team": {"id": "2473"}, "text": "Nassim Mashhour made Three Point Jumper.", "scoringPlay": True, "coordinate": {"x": 25, "y": 24}, "period": {"number": 2}, "clock": {"displayValue": "10:12"}, "participants": [{"athlete": {"id": "101"}}]},
+                {"team": {"id": "9999"}, "text": "Opponent made Three Point Jumper.", "scoringPlay": True, "coordinate": {"x": 48, "y": 2}, "period": {"number": 2}, "clock": {"displayValue": "9:50"}},
+            ],
+        }
+        shots = extract_oakland_3pt_coords_from_summary(valid_summary, season="2026-27")
+        self.assertIsNotNone(shots)
+        self.assertEqual(len(shots), 3)
+        self.assertEqual(shots[0]["player"], "Nassim Mashhour")
+        self.assertEqual(shots[0]["distFt"], 32)
+        self.assertEqual(shots[0]["zone"], "right_wing")
+        self.assertEqual(shots[1]["player"], "Brett White")
+        self.assertEqual(shots[1]["zone"], "left_corner")
+
+        # Analytics aggregation attaches shotChartEvents and builds 5-zone + deepestMakes
+        games = [
+            {
+                "season": "2026-27",
+                "gameDate": "2026-11-02",
+                "gameId": "13433",
+                "opponent": "Michigan",
+                "result": "L",
+                "oaklandScore": 68,
+                "opponentScore": 84,
+            }
+        ]
+        analytics = compute_shot_chart_analytics(games, {"games": {"2026-11-02": {"shots": shots}}})
+        self.assertEqual(len(games[0]["shotChartEvents"]), 3)
+        self.assertEqual(analytics["gamesCovered"], 1)
+        self.assertEqual(analytics["totalShots"], 3)
+        self.assertEqual(analytics["totalMakes"], 2)
+        self.assertEqual(len(analytics["zones"]), 5)
+        self.assertEqual(analytics["deepestMakes"][0]["distFt"], 32)
+        self.assertEqual(analytics["deepestMakes"][0]["score"], "84–68")
+
 
 if __name__ == "__main__":
     unittest.main()
