@@ -132,6 +132,8 @@ def _extract_pre_boxscore(soup: BeautifulSoup, opponent_name: Optional[str]) -> 
                 "role": "visitor" if m_team.group(1) == "VISITORS" else "home",
                 "team_name": raw_team,
                 "roster": [],
+                "player_3pt": [],
+                "player_2pa": {},
                 "three_pm": None,
                 "three_pa": None,
                 "score": None,
@@ -153,12 +155,23 @@ def _extract_pre_boxscore(soup: BeautifulSoup, opponent_name: Optional[str]) -> 
             current = None
             continue
 
-        # Player row: "30 Kangas, Erik........ g  6-15   4-11 ..."
-        m_pl = re.match(r"^\s*\d{1,2}\s+([A-Za-z][^.\d]+?)\.{2,}", line)
+        # Player row: "30 Kangas, Erik........ g  6-15   4-11   0-0 ..."
+        m_pl = re.match(r"^\s*\d{1,2}\s+([A-Za-z][^.\d]+?)\.{2,}(.*)$", line)
         if m_pl:
             norm = normalize_player_name(m_pl.group(1).strip())
             if norm and norm != "Team":
                 current["roster"].append(norm)
+                rest = m_pl.group(2)
+                m_fg = re.match(r"^\s*(?:[a-zA-Z]\s+)?(\d+)-(\d+)\s+(\d+)-(\d+)", rest)
+                if m_fg:
+                    fga = int(m_fg.group(2))
+                    tpm = int(m_fg.group(3))
+                    tpa = int(m_fg.group(4))
+                    if tpa > 0:
+                        current["player_3pt"].append({"player": norm, "made": tpm, "attempts": tpa})
+                    two_pa = max(0, fga - tpa)
+                    if two_pa > 0:
+                        current["player_2pa"][norm] = current["player_2pa"].get(norm, 0) + two_pa
 
     if current and current["three_pm"] is not None:
         sections.append(current)
@@ -253,6 +266,8 @@ def _pick_oakland_boxscore_sections(
         "opponent_3pa": opp["three_pa"] if opp else None,
         "oakland_score": oak["score"],
         "opponent_score": opp["score"] if opp else None,
+        "oakland_player_3pt": oak.get("player_3pt", []),
+        "oakland_player_2pa": oak.get("player_2pa", {}),
     }
     return result
 
@@ -580,4 +595,6 @@ def parse_legacy_game(
         opponent_3pa=box.get("opponent_3pa"),
         oakland_score=box.get("oakland_score"),
         opponent_score=box.get("opponent_score"),
+        oakland_player_3pt=box.get("oakland_player_3pt", []),
+        oakland_player_2pa=box.get("oakland_player_2pa", {}),
     )

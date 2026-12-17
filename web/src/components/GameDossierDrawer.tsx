@@ -542,14 +542,90 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
             </>
           ) : (
             <>
+              {game.pbpScoringOnly && (
+                <div
+                  style={{
+                    padding: '10px 13px',
+                    borderRadius: 10,
+                    border: '1px solid hsl(38 70% 78%)',
+                    background: 'var(--accent-amber-soft)',
+                    color: 'var(--ink-secondary)',
+                    fontSize: 12.5,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <strong style={{ color: 'var(--accent-amber)' }}>Scoring-Only Play-by-Play:</strong>{' '}
+                  The original StatCrew export for this game logged made shots and clock times, but omitted missed
+                  attempts and assists. Consecutive make/miss runs are excluded; full per-player 3PT attempts from the
+                  official box score are shown below.
+                </div>
+              )}
+
+              {game.pbpScoringOnly && game.boxscorePlayer3pt && game.boxscorePlayer3pt.length > 0 && (
+                <section className="panel">
+                  <div className="panel-header">
+                    <div>
+                      <h3 className="panel-title">Oakland Player 3-Point Box Score</h3>
+                      <p className="panel-desc">Full official individual 3PM–3PA totals (including missed attempts)</p>
+                    </div>
+                  </div>
+                  <div className="table-scroll">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Player</th>
+                          <th className="num">3PM–3PA</th>
+                          <th className="num">3P%</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[...game.boxscorePlayer3pt]
+                          .sort((a, b) => b.made - a.made || b.attempts - a.attempts || a.player.localeCompare(b.player))
+                          .map((bp) => (
+                            <tr key={bp.player}>
+                              <td>
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectPlayer(bp.player)}
+                                  style={{
+                                    border: 'none',
+                                    background: 'transparent',
+                                    padding: 0,
+                                    color: 'var(--ink-primary)',
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                    textDecoration: 'underline',
+                                  }}
+                                >
+                                  {bp.player}
+                                </button>
+                              </td>
+                              <td className="num mono" style={{ fontWeight: 700 }}>
+                                {bp.made}–{bp.attempts}
+                              </td>
+                              <td className="num mono">
+                                {bp.attempts > 0 ? `${((bp.made / bp.attempts) * 100).toFixed(1)}%` : '–'}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
               <GameShotTimeline game={game} onSelectPlayer={onSelectPlayer} />
               <section className="panel">
               <div className="panel-header">
                 <div>
-                  <h3 className="panel-title">Chronological 3-Point Shot Log</h3>
+                  <h3 className="panel-title">
+                    {game.pbpScoringOnly ? 'Chronological Made 3-Point Log (Scoring-Only PBP)' : 'Chronological 3-Point Shot Log'}
+                  </h3>
                 <p className="panel-desc">
-                  <span className="mono">{game.threePtEvents.length}</span> total 3-point attempts parsed from
-                  play-by-play
+                  <span className="mono">{game.threePtEvents.length}</span>{' '}
+                  {game.pbpScoringOnly
+                    ? 'made 3-pointers logged with timestamps (misses omitted in original StatCrew export)'
+                    : 'total 3-point attempts parsed from play-by-play'}
                 </p>
               </div>
               <div className="segmented">

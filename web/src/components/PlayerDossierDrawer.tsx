@@ -84,7 +84,7 @@ export function PlayerDossierDrawer({
       let clutch = 0;
       const isFirst3 = canonicalPlayerKey(g.first3ptPlayer) === targetKey;
 
-      if (g.threePtEvents.length > 0) {
+      if (g.threePtEvents.length > 0 && !g.pbpScoringOnly) {
         for (const ev of g.threePtEvents) {
           if (ev.side === 'oakland' && canonicalPlayerKey(ev.player) === targetKey) {
             attempts += 1;
@@ -100,6 +100,13 @@ export function PlayerDossierDrawer({
           if (canonicalPlayerKey(bp.player) === targetKey) {
             made += bp.made;
             attempts += bp.attempts;
+          }
+        }
+        if (g.pbpScoringOnly && g.threePtEvents.length > 0) {
+          for (const ev of g.threePtEvents) {
+            if (ev.side === 'oakland' && canonicalPlayerKey(ev.player) === targetKey && ev.made && ev.clutch) {
+              clutch += 1;
+            }
           }
         }
       }

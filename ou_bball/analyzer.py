@@ -279,6 +279,24 @@ def analyze_game_record(game: dict[str, Any]) -> tuple[dict[str, Any], Optional[
         }
     )
 
+    # Detect StatCrew "scoring plays only" PBP (logs made shots & clocks, omits missed FGs).
+    # In those games, 1st-3PT clocks are valid, but consecutive make/miss runs would be bogus (+N / -0).
+    is_scoring_only_pbp = bool(game.get("pbp_scoring_only")) or (
+        pbp_available
+        and box_oak_3pa is not None
+        and box_oak_3pm is not None
+        and box_oak_3pa > box_oak_3pm
+        and pbp_stats["oak_3pa"] is not None
+        and pbp_stats["oak_3pm"] is not None
+        and pbp_stats["oak_3pa"] == pbp_stats["oak_3pm"]
+        and pbp_stats["oak_3pa"] < box_oak_3pa
+    )
+    if is_scoring_only_pbp:
+        pbp_stats["max_make_run"] = None
+        pbp_stats["max_make_window"] = ""
+        pbp_stats["max_miss_run"] = None
+        pbp_stats["max_miss_window"] = ""
+
     mismatch_note: Optional[str] = None
     if pbp_available and box_oak_3pm is not None and pbp_stats["oak_3pm"] != box_oak_3pm:
         mismatch_note = (

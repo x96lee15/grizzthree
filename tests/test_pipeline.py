@@ -1309,6 +1309,64 @@ class CurrentRosterTests(unittest.TestCase):
         dukes = next(p for p in deep["playerCareer3pt"] if p["player"] == "Pierre Dukes")
         self.assertEqual(dukes["clutch3pm"], 1)
 
+    def test_scoring_only_pbp_suppresses_fake_streaks_and_uses_boxscore_attempts(self) -> None:
+        from ou_bball.analyzer import analyze_game_record
+        from ou_bball.pbp_analytics import compute_deep_analytics
+
+        key = ("2006-07", "2006-11-10", "legacy_ou0701")
+        game = {
+            "season": "2006-07",
+            "game_date": "2006-11-10",
+            "game_id": "legacy_ou0701",
+            "location": "Home",
+            "opponent": "Defiance",
+            "result": "W",
+            "oakland_score": 81,
+            "opponent_score": 45,
+            "pbp_available": True,
+            "pbp_scoring_only": True,
+            "oakland_roster": ["Erik Kangas", "Johnathon Jones"],
+            "boxscore_3pt": {"oakland_3pm": 4, "oakland_3pa": 12, "opponent_3pm": 2, "opponent_3pa": 10},
+            "boxscore_player_3pt": [
+                {"player": "Erik Kangas", "made": 3, "attempts": 8},
+                {"player": "Johnathon Jones", "made": 1, "attempts": 4},
+            ],
+            "player_2pa_totals": {"Erik Kangas": 4, "Johnathon Jones": 6},
+            "plays": [
+                {"period": 1, "clock": "14:25", "team": "OAK", "team_side": "oakland", "player": "Erik Kangas", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 11, "DEF": 4}},
+                {"period": 1, "clock": "05:47", "team": "OAK", "team_side": "oakland", "player": "Johnathon Jones", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 29, "DEF": 10}},
+                {"period": 1, "clock": "05:02", "team": "OAK", "team_side": "oakland", "player": "Erik Kangas", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 32, "DEF": 10}},
+                {"period": 2, "clock": "11:10", "team": "OAK", "team_side": "oakland", "player": "Erik Kangas", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 55, "DEF": 25}},
+            ],
+        }
+        row, mismatch = analyze_game_record(game)
+        self.assertIsNone(mismatch)
+        # First 3PT clock is preserved, but bogus +4/-0 consecutive runs are cleared
+        self.assertEqual(row["First_3Pt_Player"], "Erik Kangas")
+        self.assertEqual(row["First_3Pt_Clock"], "14:25")
+        self.assertEqual(row["Max_Consecutive_3PM"], "")
+        self.assertEqual(row["Max_Consecutive_3PMiss"], "")
+
+        events = [
+            {"period": p["period"], "clock": p["clock"], "side": "oakland", "player": p["player"], "made": True}
+            for p in game["plays"]
+        ]
+        deep = compute_deep_analytics(
+            [row],
+            {key: events},
+            boxscore_players_map={key: game["boxscore_player_3pt"]},
+            player_2pa_map={key: game["player_2pa_totals"]},
+            scoring_only_keys={key},
+        )
+        # Shot context excludes scoring-only games so 3P% isn't inflated to 100%
+        self.assertEqual(deep["shotContext"]["total3pa"], 0)
+        # Career player stats use true box-score attempts (3-8 and 1-4), not 3-3 and 1-1!
+        by_p = {p["player"]: p for p in deep["playerCareer3pt"]}
+        self.assertEqual(by_p["Erik Kangas"]["threePm"], 3)
+        self.assertEqual(by_p["Erik Kangas"]["threePa"], 8)
+        self.assertEqual(by_p["Erik Kangas"]["fga"], 12)
+        self.assertEqual(by_p["Johnathon Jones"]["threePa"], 4)
+
 
 if __name__ == "__main__":
     unittest.main()

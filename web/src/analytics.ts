@@ -298,7 +298,7 @@ export function computeSeasonSummaries(games: GameRecord[]): SeasonSummary[] {
 }
 
 export function computeInGameStreaks(games: GameRecord[]) {
-  const withPbp = games.filter((g) => g.pbpAvailable);
+  const withPbp = games.filter((g) => g.pbpAvailable && !g.pbpScoringOnly);
 
   const teamMakes = [...withPbp]
     .filter((g) => (g.maxConsecutive3pm ?? 0) > 0)

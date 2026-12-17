@@ -65,6 +65,7 @@ export interface GameRecord {
   maxConsecutive3pMiss: number | null;
   maxConsecutive3pMissWindow: string | null;
   pbpAvailable: boolean;
+  pbpScoringOnly?: boolean;
   boxscoreUrl: string | null;
   boxscoreImage?: string | null;
   sourceLabel?: string | null;

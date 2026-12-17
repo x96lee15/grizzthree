@@ -30,6 +30,8 @@ class ParsedGameContent:
     opponent_3pa: Optional[int] = None
     oakland_score: Optional[int] = None
     opponent_score: Optional[int] = None
+    oakland_player_3pt: list[dict[str, Any]] = field(default_factory=list)
+    oakland_player_2pa: dict[str, int] = field(default_factory=dict)
 
 
 def _parse_score_cell(cell_text: str) -> Optional[int]:

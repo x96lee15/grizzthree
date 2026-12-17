@@ -303,6 +303,21 @@ def backfill_legacy_custompages(
                 "L" if (oak_sc is not None and opp_sc is not None and oak_sc < opp_sc) else ""
             )
 
+            oak_3pt_plays = [
+                p for p in parsed.plays
+                if p.get("team_side") == "oakland" and p.get("shot_type") == "3pt"
+            ]
+            pbp_oak_3pa = len(oak_3pt_plays)
+            pbp_oak_misses = sum(1 for p in oak_3pt_plays if p.get("shot_result") == "missed")
+            pbp_scoring_only = bool(
+                has_pbp
+                and parsed.oakland_3pa is not None
+                and parsed.oakland_3pm is not None
+                and parsed.oakland_3pa > parsed.oakland_3pm
+                and pbp_oak_misses == 0
+                and pbp_oak_3pa < parsed.oakland_3pa
+            )
+
             record: dict[str, Any] = {
                 "schema_version": 2,
                 "season": season,
@@ -320,6 +335,7 @@ def backfill_legacy_custompages(
                 "recap_url": None,
                 "parser": parsed.parser,
                 "pbp_available": has_pbp,
+                "pbp_scoring_only": pbp_scoring_only,
                 "oakland_team_label": parsed.oakland_team_label,
                 "opponent_team_label": parsed.opponent_team_label,
                 "oakland_roster": parsed.oakland_roster,
@@ -330,6 +346,8 @@ def backfill_legacy_custompages(
                     "opponent_3pm": parsed.opponent_3pm,
                     "opponent_3pa": parsed.opponent_3pa,
                 },
+                "boxscore_player_3pt": parsed.oakland_player_3pt,
+                **({"player_2pa_totals": parsed.oakland_player_2pa} if (pbp_scoring_only or not has_pbp) and parsed.oakland_player_2pa else {}),
                 "plays": parsed.plays,
             }
 

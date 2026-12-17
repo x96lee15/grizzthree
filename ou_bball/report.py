@@ -1261,6 +1261,28 @@ def _load_manual_meta_by_game(
     return out
 
 
+def _load_scoring_only_keys(build_dir: str) -> set[tuple[str, str, str]]:
+    """Return game keys whose legacy StatCrew PBP contains scoring plays only (no missed FGs)."""
+    keys: set[tuple[str, str, str]] = set()
+    if not build_dir or not os.path.isdir(build_dir):
+        return keys
+    for filepath in glob.glob(os.path.join(build_dir, "**", "*.json"), recursive=True):
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                game = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(game, dict) and game.get("pbp_scoring_only"):
+            keys.add(
+                (
+                    str(game.get("season", "")),
+                    str(game.get("game_date", "")),
+                    str(game.get("game_id", "")),
+                )
+            )
+    return keys
+
+
 def export_web_dataset(
     csv_path: str = DEFAULT_OUTPUT_CSV,
     build_dir: str = DEFAULT_BUILD_DIR,
@@ -1278,6 +1300,7 @@ def export_web_dataset(
         rows = list(csv.DictReader(f))
 
     events_map = _load_3pt_events_by_game(build_dir)
+    scoring_only_keys = _load_scoring_only_keys(build_dir)
     boxscore_players_map = _load_boxscore_players_by_game(build_dir, manual_boxscores_path=manual_boxscores_path)
     player_2pa_map = _load_player_2pa_by_game(build_dir, manual_boxscores_path=manual_boxscores_path)
     manual_meta_map = _load_manual_meta_by_game(manual_boxscores_path=manual_boxscores_path)
@@ -1358,11 +1381,16 @@ def export_web_dataset(
                 "maxConsecutive3pMiss": _to_int(r.get("Max_Consecutive_3PMiss", "")),
                 "maxConsecutive3pMissWindow": r.get("Max_Consecutive_3PMiss_Window") or None,
                 "pbpAvailable": r["PBP_Available"] == "True",
+                **({"pbpScoringOnly": True} if key in scoring_only_keys else {}),
                 "boxscoreUrl": r["Boxscore_URL"] or None,
                 **({k: v for k, v in (manual_meta_map.get(key) or {}).items() if v is not None}),
                 **({"highlight": game_highlights_map[r["Game_Date"]]} if r["Game_Date"] in game_highlights_map else {}),
                 "threePtEvents": _compact_web_events(events_map.get(key, [])),
-                "boxscorePlayer3pt": [] if events_map.get(key) else boxscore_players_map.get(key, []),
+                "boxscorePlayer3pt": (
+                    boxscore_players_map.get(key, [])
+                    if (not events_map.get(key) or key in scoring_only_keys)
+                    else []
+                ),
             }
         )
 
@@ -1408,6 +1436,7 @@ def export_web_dataset(
         current_roster_players=current_roster.get("players") or [],
         current_roster_season=current_roster.get("season"),
         game_highlights=game_highlights_map,
+        scoring_only_keys=scoring_only_keys,
     )
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),

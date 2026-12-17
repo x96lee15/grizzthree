@@ -389,6 +389,7 @@ def compute_deep_analytics(
     current_roster_players: Optional[list[dict[str, Any]]] = None,
     current_roster_season: Optional[str] = None,
     game_highlights: Optional[dict[str, dict[str, Any]]] = None,
+    scoring_only_keys: Optional[set[tuple[str, str, str]]] = None,
 ) -> dict[str, Any]:
     """Compute comprehensive team, clutch, shot-creation, drought, player, and opponent 3PT analytics."""
     # --- 1. Winning Formula (game-level from CSV rows) ---
@@ -773,6 +774,18 @@ def compute_deep_analytics(
         oak_m_tot = _to_int(r.get("Oakland_3PM"))
         oak_a_tot = _to_int(r.get("Oakland_3PA"))
 
+        oak_shots_in_pbp = [ev for ev in shots if ev.get("side") == "oakland"]
+        oak_misses_in_pbp = sum(1 for ev in oak_shots_in_pbp if not ev.get("made"))
+        is_scoring_only = (key in (scoring_only_keys or set())) or (
+            oak_a_tot is not None
+            and oak_m_tot is not None
+            and oak_m_tot >= 2
+            and oak_a_tot > oak_m_tot
+            and oak_misses_in_pbp == 0
+            and len(oak_shots_in_pbp) == oak_m_tot
+            and not any(ev.get("assisted_by") for ev in oak_shots_in_pbp)
+        )
+
         # Track Oakland's made 3PT elapsed timestamps for clock-time drought & 5-minute burst calculations
         made_timestamps: list[tuple[int, str]] = []
         made_with_player: list[tuple[int, str, str]] = []
@@ -797,9 +810,11 @@ def compute_deep_analytics(
             oak_b = ev.get("oak_score_before")
             opp_b = ev.get("opp_score_before")
 
-            total_3pa += 1
+            if not is_scoring_only:
+                total_3pa += 1
             if made:
-                total_3pm += 1
+                if not is_scoring_only:
+                    total_3pm += 1
                 if elapsed is not None:
                     ts_lbl = f"{_fmt_period_short(period)} {clock}"
                     made_timestamps.append((elapsed, ts_lbl))
@@ -823,42 +838,44 @@ def compute_deep_analytics(
                         }
                     )
 
-                if assisted_by and assisted_by != "Team":
-                    assisted_3pm += 1
-                    assister_counts[assisted_by] += 1
-                    if player != "Team":
-                        duo_counts[(assisted_by, player)] += 1
+                if not is_scoring_only:
+                    if assisted_by and assisted_by != "Team":
+                        assisted_3pm += 1
+                        assister_counts[assisted_by] += 1
+                        if player != "Team":
+                            duo_counts[(assisted_by, player)] += 1
+                    else:
+                        unassisted_3pm += 1
+
+            if not is_scoring_only:
+                if second_chance:
+                    sc_3pa += 1
+                    if made:
+                        sc_3pm += 1
                 else:
-                    unassisted_3pm += 1
+                    reg_3pa += 1
+                    if made:
+                        reg_3pm += 1
 
-            if second_chance:
-                sc_3pa += 1
-                if made:
-                    sc_3pm += 1
-            else:
-                reg_3pa += 1
-                if made:
-                    reg_3pm += 1
+                # Half & 4-min segment splits
+                if period == 1:
+                    half_agg["1st Half"]["a"] += 1
+                    if made:
+                        half_agg["1st Half"]["m"] += 1
+                elif period == 2:
+                    half_agg["2nd Half"]["a"] += 1
+                    if made:
+                        half_agg["2nd Half"]["m"] += 1
+                elif isinstance(period, int) and period >= 3:
+                    half_agg["Overtime"]["a"] += 1
+                    if made:
+                        half_agg["Overtime"]["m"] += 1
 
-            # Half & 4-min segment splits
-            if period == 1:
-                half_agg["1st Half"]["a"] += 1
-                if made:
-                    half_agg["1st Half"]["m"] += 1
-            elif period == 2:
-                half_agg["2nd Half"]["a"] += 1
-                if made:
-                    half_agg["2nd Half"]["m"] += 1
-            elif isinstance(period, int) and period >= 3:
-                half_agg["Overtime"]["a"] += 1
-                if made:
-                    half_agg["Overtime"]["m"] += 1
-
-            s_idx = _segment_index(period, clock_rem)
-            if s_idx is not None:
-                seg_agg[s_idx]["a"] += 1
-                if made:
-                    seg_agg[s_idx]["m"] += 1
+                s_idx = _segment_index(period, clock_rem)
+                if s_idx is not None:
+                    seg_agg[s_idx]["a"] += 1
+                    if made:
+                        seg_agg[s_idx]["m"] += 1
 
             # Clutch / Go-Ahead / Game-Tying / Final-10s
             is_clutch_5 = _is_clutch_situation(period, clock_rem, oak_b, opp_b, window_sec=300)
@@ -898,7 +915,7 @@ def compute_deep_analytics(
                     }
                 )
 
-            if is_clutch_5:
+            if is_clutch_5 and not is_scoring_only:
                 clutch_5_a += 1
                 if made:
                     clutch_5_m += 1
@@ -917,7 +934,7 @@ def compute_deep_analytics(
                         if is_clutch_2:
                             cp["final2m"] += 1
 
-            if is_clutch_2:
+            if is_clutch_2 and not is_scoring_only:
                 clutch_2_a += 1
                 if made:
                     clutch_2_m += 1
@@ -954,74 +971,145 @@ def compute_deep_analytics(
                 pg["a"] += 1
                 if made:
                     pg["m"] += 1
-                    if assisted_by:
+                    if assisted_by and not is_scoring_only:
                         pg["ast"] += 1
                     if is_clutch_5:
                         pg["clutchM"] += 1
 
         # Finalize per-game player records
         game_2pa = (player_2pa_map or {}).get(key) or {}
-        pbp_seen_in_game: set[str] = set()
-        for pname, pg in per_game_player.items():
-            pc = player_career.setdefault(
-                pname,
-                {
-                    "player": pname,
-                    "games": 0,
-                    "m": 0,
-                    "a": 0,
-                    "pbpTpa": 0,
-                    "twoPa": 0,
-                    "pbpGames": 0,
-                    "boxOnlyGames": 0,
-                    "boxOnlySeasons": set(),
-                    "assistedM": 0,
-                    "clutchM": 0,
-                    "games5Plus": 0,
-                    "games7Plus": 0,
-                    "bestM": 0,
-                    "bestA": 0,
-                    "bestDate": "",
-                    "bestOpp": "",
-                    "seasons": set(),
-                },
-            )
-            pc["games"] += 1
-            pc["m"] += pg["m"]
-            pc["a"] += pg["a"]
-            if player_2pa_map is not None:
-                pc["pbpTpa"] += pg["a"]
-            if pname not in pbp_seen_in_game:
-                pbp_seen_in_game.add(pname)
-                pc["pbpGames"] += 1
-            pc["assistedM"] += pg["ast"]
-            pc["clutchM"] += pg["clutchM"]
-            pc["seasons"].add(r["Season"])
-            if pg["m"] >= 5:
-                pc["games5Plus"] += 1
-            if pg["m"] >= 7:
-                pc["games7Plus"] += 1
-            if pg["m"] > pc["bestM"] or (pg["m"] == pc["bestM"] and pg["a"] < pc["bestA"]):
-                pc["bestM"] = pg["m"]
-                pc["bestA"] = pg["a"]
-                pc["bestDate"] = r["Game_Date"]
-                pc["bestOpp"] = r["Opponent"]
-
-            if pg["m"] >= 7:
-                single_game_explosions.append(
+        if is_scoring_only and (boxscore_players_map or {}).get(key):
+            # Use official box-score per-player 3PM/3PA (since scoring-only PBP omits misses),
+            # while keeping clutchM computed from made-shot timestamps.
+            box_players = (boxscore_players_map or {}).get(key) or []
+            has_box_fga = bool(game_2pa)
+            box_seen_in_game: set[str] = set()
+            for bp in box_players:
+                pname = normalize_player_name(bp.get("player")) or ""
+                pm = bp.get("made")
+                pa = bp.get("attempts")
+                if not pname or pname == "Team" or pm is None or pa is None:
+                    continue
+                pc = player_career.setdefault(
+                    pname,
                     {
                         "player": pname,
-                        "made": pg["m"],
-                        "attempts": pg["a"],
-                        "pct3p": _pct3(pg["m"], pg["a"]),
-                        "gameDate": r["Game_Date"],
-                        "gameId": r["Game_ID"],
-                        "season": r["Season"],
-                        "opponent": r["Opponent"],
-                        "result": r.get("Result"),
-                        "score": score_str,
-                    }
+                        "games": 0,
+                        "m": 0,
+                        "a": 0,
+                        "pbpTpa": 0,
+                        "twoPa": 0,
+                        "pbpGames": 0,
+                        "boxOnlyGames": 0,
+                        "boxOnlySeasons": set(),
+                        "assistedM": 0,
+                        "clutchM": 0,
+                        "games5Plus": 0,
+                        "games7Plus": 0,
+                        "bestM": 0,
+                        "bestA": 0,
+                        "bestDate": "",
+                        "bestOpp": "",
+                        "seasons": set(),
+                    },
                 )
+                pc["games"] += 1
+                pc["m"] += int(pm)
+                pc["a"] += int(pa)
+                if has_box_fga:
+                    pc["pbpTpa"] += int(pa)
+                pc["clutchM"] += per_game_player.get(pname, {}).get("clutchM", 0)
+                pc["seasons"].add(r["Season"])
+                if pname not in box_seen_in_game:
+                    box_seen_in_game.add(pname)
+                    pc["boxOnlyGames"] += 1
+                    pc["boxOnlySeasons"].add(r["Season"])
+                if pm >= 5:
+                    pc["games5Plus"] += 1
+                if pm >= 7:
+                    pc["games7Plus"] += 1
+                    single_game_explosions.append(
+                        {
+                            "player": pname,
+                            "made": int(pm),
+                            "attempts": int(pa),
+                            "pct3p": _pct3(int(pm), int(pa)),
+                            "gameDate": r["Game_Date"],
+                            "gameId": r["Game_ID"],
+                            "season": r["Season"],
+                            "opponent": r["Opponent"],
+                            "result": r.get("Result"),
+                            "score": score_str,
+                        }
+                    )
+                if pm > pc["bestM"] or (pm == pc["bestM"] and pa < pc["bestA"]):
+                    pc["bestM"] = int(pm)
+                    pc["bestA"] = int(pa)
+                    pc["bestDate"] = r["Game_Date"]
+                    pc["bestOpp"] = r["Opponent"]
+            pbp_seen_in_game = box_seen_in_game
+        else:
+            pbp_seen_in_game: set[str] = set()
+            for pname, pg in per_game_player.items():
+                pc = player_career.setdefault(
+                    pname,
+                    {
+                        "player": pname,
+                        "games": 0,
+                        "m": 0,
+                        "a": 0,
+                        "pbpTpa": 0,
+                        "twoPa": 0,
+                        "pbpGames": 0,
+                        "boxOnlyGames": 0,
+                        "boxOnlySeasons": set(),
+                        "assistedM": 0,
+                        "clutchM": 0,
+                        "games5Plus": 0,
+                        "games7Plus": 0,
+                        "bestM": 0,
+                        "bestA": 0,
+                        "bestDate": "",
+                        "bestOpp": "",
+                        "seasons": set(),
+                    },
+                )
+                pc["games"] += 1
+                pc["m"] += pg["m"]
+                pc["a"] += pg["a"]
+                if player_2pa_map is not None:
+                    pc["pbpTpa"] += pg["a"]
+                if pname not in pbp_seen_in_game:
+                    pbp_seen_in_game.add(pname)
+                    pc["pbpGames"] += 1
+                pc["assistedM"] += pg["ast"]
+                pc["clutchM"] += pg["clutchM"]
+                pc["seasons"].add(r["Season"])
+                if pg["m"] >= 5:
+                    pc["games5Plus"] += 1
+                if pg["m"] >= 7:
+                    pc["games7Plus"] += 1
+                if pg["m"] > pc["bestM"] or (pg["m"] == pc["bestM"] and pg["a"] < pc["bestA"]):
+                    pc["bestM"] = pg["m"]
+                    pc["bestA"] = pg["a"]
+                    pc["bestDate"] = r["Game_Date"]
+                    pc["bestOpp"] = r["Opponent"]
+
+                if pg["m"] >= 7:
+                    single_game_explosions.append(
+                        {
+                            "player": pname,
+                            "made": pg["m"],
+                            "attempts": pg["a"],
+                            "pct3p": _pct3(pg["m"], pg["a"]),
+                            "gameDate": r["Game_Date"],
+                            "gameId": r["Game_ID"],
+                            "season": r["Season"],
+                            "opponent": r["Opponent"],
+                            "result": r.get("Result"),
+                            "score": score_str,
+                        }
+                    )
 
         # Accumulate 2pt attempts for all Oakland players in this PBP game (including games where they took 0 threes)
         for pname_2, cnt_2 in game_2pa.items():
