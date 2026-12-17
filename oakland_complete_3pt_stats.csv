@@ -1,5 +1,9 @@
 Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Opponent_Score,Oakland_3PM,Oakland_3PA,Oakland_3P_Pct,Opponent_3PM,Opponent_3PA,First_3Pt_Player,First_3Pt_Period,First_3Pt_Clock,First_3Pt_Elapsed_Sec,Opponent_First_3Pt_Player,Opponent_First_3Pt_Period,Opponent_First_3Pt_Clock,Max_Consecutive_3PM,Max_Consecutive_3PM_Window,Max_Consecutive_3PMiss,Max_Consecutive_3PMiss_Window,PBP_Available,Boxscore_URL
 1986-87,1986-11-21,manual_1986-11-21,Neutral,Hanover,,W,77,59,1,6,0.167,2,5,Johnny Johnson,,,,,,,,,,,False,https://www.newspapers.com/article/the-kentucky-post/212355497/
+1986-87,1986-11-22,manual_1986-11-22,Away,Northern Kentucky,,W,64,62,3,8,0.375,0,,,,,,,,,,,,,False,https://www.newspapers.com/article/the-kentucky-post/212356047/
+1986-87,1986-12-15,manual_1986-12-15,Away,Central Michigan,,L,51,68,0,4,0.000,2,4,,,,,,,,,,,,False,https://www.newspapers.com/article/midland-daily-news/212356893/
+1987-88,1987-11-30,manual_1987-11-30,Away,Eastern Michigan,,L,107,117,8,,,3,,,,,,,,,,,,,False,https://www.newspapers.com/article/the-akron-beacon-journal/212357245/
+1987-88,1987-12-03,manual_1987-12-03,Away,Central Michigan,,L,116,127,6,12,0.500,7,9,,,,,,,,,,,,False,https://www.newspapers.com/article/midland-daily-news/212357336/
 1998-99,1998-11-13,manual_1998-11-13,Away,Ohio State,,L,61,89,11,26,0.423,13,28,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/212159513/
 2001-02,2002-01-03,manual_2002-01-03,Home,Chicago State,,W,88,77,8,20,0.400,9,18,,,,,,,,,,,,False,https://www.newspapers.com/article/chicago-tribune/212355333/
 2001-02,2002-01-05,manual_2002-01-05,Home,Southern Utah,,W,58,57,8,23,0.348,7,19,,,,,,,,,,,,False,https://www.newspapers.com/article/the-salt-lake-tribune/212355244/
