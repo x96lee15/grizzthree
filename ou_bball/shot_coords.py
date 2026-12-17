@@ -197,7 +197,7 @@ def extract_oakland_3pt_coords_from_summary(
 def load_shot_coords_cache(path: str = DEFAULT_SHOT_COORDS_JSON) -> dict[str, Any]:
     """Load persisted shot coordinate cache from `data/shot_coordinates.json`."""
     if not path or not os.path.exists(path):
-        return {"sourceNote": "", "syncedAt": None, "games": {}}
+        return {"sourceNote": "", "games": {}}
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -205,7 +205,7 @@ def load_shot_coords_cache(path: str = DEFAULT_SHOT_COORDS_JSON) -> dict[str, An
             return data
     except (OSError, json.JSONDecodeError):
         pass
-    return {"sourceNote": "", "syncedAt": None, "games": {}}
+    return {"sourceNote": "", "games": {}}
 
 
 def sync_shot_coordinates(
@@ -224,6 +224,7 @@ def sync_shot_coordinates(
     games_map: dict[str, dict[str, Any]] = dict(cache.get("games") or {})
     # Keep track of checked-but-unavailable dates so we don't re-hit historical games with no coords
     checked_empty: set[str] = set(cache.get("checkedNoCoords") or [])
+    initial_checked_empty = set(checked_empty)
 
     to_fetch: list[tuple[str, str, str, str]] = []  # (season, game_date, event_id, opponent)
     for yr in target_years:
@@ -283,19 +284,20 @@ def sync_shot_coordinates(
     sorted_games = dict(sorted(games_map.items(), reverse=True))
     out_payload = {
         "sourceNote": "Half-court 3-point shot coordinates (x, y, distance, zone) synced from ESPN NCAA MBB play-by-play API (100% coverage from 2025-26 onward + select 2024-25 games).",
-        "syncedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "gameCount": len(sorted_games),
         "shotCount": sum(len(v.get("shots") or []) for v in sorted_games.values()),
         "checkedNoCoords": sorted(checked_empty),
         "games": sorted_games,
     }
 
-    parent = os.path.dirname(cache_path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(cache_path, "w", encoding="utf-8") as f:
-        json.dump(out_payload, f, indent=2)
-        f.write("\n")
+    changed = added > 0 or checked_empty != initial_checked_empty or not os.path.exists(cache_path)
+    if changed:
+        parent = os.path.dirname(cache_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(cache_path, "w", encoding="utf-8") as f:
+            json.dump(out_payload, f, indent=2)
+            f.write("\n")
 
     return {
         "added": added,

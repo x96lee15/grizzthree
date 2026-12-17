@@ -1,6 +1,5 @@
 {
   "sourceNote": "Half-court 3-point shot coordinates (x, y, distance, zone) synced from ESPN NCAA MBB play-by-play API (100% coverage from 2025-26 onward + select 2024-25 games).",
-  "syncedAt": "2026-12-17T02:02:06+00:00",
   "gameCount": 54,
   "shotCount": 1170,
   "checkedNoCoords": [
