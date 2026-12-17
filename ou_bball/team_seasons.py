@@ -144,6 +144,7 @@ def build_team_seasons_payload(
         }
 
     all_season_keys = sorted(set(official_by_season.keys()) | set(gamelog_agg.keys()), reverse=True)
+    latest_official_season = max(official_by_season.keys(), default="1998-99")
     merged: list[dict[str, Any]] = []
 
     for season in all_season_keys:
@@ -198,12 +199,14 @@ def build_team_seasons_payload(
                 "source": off.get("source", "official"),
             }
             merged.append(item)
-        elif gl:
-            # Active / live season (e.g., 2026-27) computed directly from game log
+        elif gl and season >= "1999-00":
+            # Active / live D-I season (e.g., 2026-27) computed directly from game log.
+            # Pre-D-I seasons (1998-99 and earlier) live in historicalRecordBook with their true era/conference.
+            is_live = season > latest_official_season
             item = {
                 "season": season,
                 "division": "D-I",
-                "conference": "Horizon",
+                "conference": "Horizon" if season >= "2013-14" else "Summit",
                 "postseason": "",
                 "games": gl["gameLogGames"],
                 "wins": gl["wins"],
@@ -233,7 +236,7 @@ def build_team_seasons_payload(
                 "medianFirst3Sec": gl["medianFirst3Sec"],
                 "topFirst3Player": gl["topFirst3Player"],
                 "topFirst3Count": gl["topFirst3Count"],
-                "isLiveSeason": True,
+                "isLiveSeason": is_live,
                 "source": "live-gamelog",
             }
             merged.append(item)

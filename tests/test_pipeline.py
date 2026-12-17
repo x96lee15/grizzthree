@@ -759,9 +759,22 @@ class CurrentRosterTests(unittest.TestCase):
                 "First_3Pt_Elapsed_Sec": "42",
                 "First_3Pt_Player": "Jack Gohlke",
             },
+            {
+                "Season": "1986-87",
+                "Game_Date": "1986-11-21",
+                "Result": "W",
+                "Oakland_3PM": "1",
+                "Oakland_3PA": "6",
+                "Opponent_3PM": "2",
+                "Opponent_3PA": "5",
+                "PBP_Available": "False",
+                "First_3Pt_Elapsed_Sec": "",
+                "First_3Pt_Player": "Johnny Johnson",
+            },
         ]
         payload = build_team_seasons_payload(sample_rows, official_path=official_path)
         self.assertEqual(payload["seasonCount"], 28)
+        self.assertNotIn("1986-87", [s["season"] for s in payload["seasons"]])
         self.assertEqual(payload["seasons"][0]["season"], "2026-27")
         self.assertTrue(payload["seasons"][0]["isLiveSeason"])
         self.assertEqual(payload["seasons"][0]["total3pm"], 10)
