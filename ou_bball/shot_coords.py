@@ -294,7 +294,8 @@ def sync_shot_coordinates(
     if parent:
         os.makedirs(parent, exist_ok=True)
     with open(cache_path, "w", encoding="utf-8") as f:
-        json.dump(out_payload, f, separators=(",", ":"))
+        json.dump(out_payload, f, indent=2)
+        f.write("\n")
 
     return {
         "added": added,
