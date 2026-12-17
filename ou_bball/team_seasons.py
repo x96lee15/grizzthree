@@ -35,6 +35,7 @@ def load_recordbook_seasons(path: str = DEFAULT_RECORDBOOK_SEASONS_JSON) -> dict
 def build_team_seasons_payload(
     rows: list[dict[str, str]],
     official_path: str = DEFAULT_TEAM_SEASONS_JSON,
+    player_2pa_map: Optional[dict[tuple[str, str, str], dict[str, int]]] = None,
 ) -> dict[str, Any]:
     """Merge official historical D-I team season stats with live game-log aggregates.
 
@@ -81,6 +82,22 @@ def build_team_seasons_payload(
         total_3pa = sum(oak_3pa_valid)
         gp_3 = len(oak_3pm_valid)
 
+        # Compute live team FGA & 3PAr when per-game 2PA counts cover all games in this season
+        live_fga: Optional[int] = None
+        live_3par: Optional[float] = None
+        if player_2pa_map is not None and gp_3 > 0:
+            season_2pa_games = 0
+            season_2pa_total = 0
+            for r in slist:
+                key = (season, (r.get("Game_Date") or "").strip(), (r.get("Game_ID") or "").strip())
+                g2 = player_2pa_map.get(key)
+                if g2:
+                    season_2pa_games += 1
+                    season_2pa_total += sum(int(v) for v in g2.values() if isinstance(v, (int, float)) and v > 0)
+            if season_2pa_games == gp_3 and (total_3pa + season_2pa_total) > 0:
+                live_fga = total_3pa + season_2pa_total
+                live_3par = round(total_3pa / live_fga, 4)
+
         opp_3pm = sum(m for m, _ in opp_valid) if opp_valid else None
         opp_3pa = sum(a for _, a in opp_valid) if opp_valid else None
 
@@ -111,6 +128,8 @@ def build_team_seasons_payload(
             "losses": losses,
             "total3pm": total_3pm,
             "total3pa": total_3pa,
+            "fga": live_fga,
+            "threePtAttemptRate": live_3par,
             "pct3p": round(total_3pm / total_3pa, 4) if total_3pa > 0 else 0.0,
             "avg3pm": round(total_3pm / gp_3, 2) if gp_3 > 0 else 0.0,
             "avg3pa": round(total_3pa / gp_3, 2) if gp_3 > 0 else 0.0,
@@ -197,8 +216,8 @@ def build_team_seasons_payload(
                 "avg3pm": gl["avg3pm"],
                 "avg3pa": gl["avg3pa"],
                 "fgm": None,
-                "fga": None,
-                "threePtAttemptRate": None,
+                "fga": gl.get("fga"),
+                "threePtAttemptRate": gl.get("threePtAttemptRate"),
                 "ppg": None,
                 "opp3pm": gl["opp3pm"],
                 "opp3pa": gl["opp3pa"],
@@ -235,6 +254,8 @@ def build_team_seasons_payload(
             "losses": total_losses,
             "total3pm": total_3pm,
             "total3pa": total_3pa,
+            "fga": live_fga,
+            "threePtAttemptRate": live_3par,
             "pct3p": round(total_3pm / total_3pa, 4) if total_3pa > 0 else 0.0,
             "avg3pm": round(total_3pm / total_games, 2) if total_games > 0 else 0.0,
             "avg3pa": round(total_3pa / total_games, 2) if total_games > 0 else 0.0,

@@ -1404,7 +1404,11 @@ def export_web_dataset(
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
     streak["nextGame"] = ncaa_streaks.get("oaklandNextGame")
     current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
-    team_seasons = build_team_seasons_payload(rows, official_path=team_seasons_path)
+    team_seasons = build_team_seasons_payload(
+        rows,
+        official_path=team_seasons_path,
+        player_2pa_map=player_2pa_map,
+    )
     official_season_game_counts: dict[str, int] = {
         str(s["season"]): int(s["games"])
         for s in (team_seasons.get("seasons") or [])
