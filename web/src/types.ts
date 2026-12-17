@@ -398,6 +398,7 @@ export interface SingleGameExplosion {
 
 export interface OpponentSplit {
   opponent: string;
+  formerNames?: string[];
   games: number;
   wins: number;
   losses: number;

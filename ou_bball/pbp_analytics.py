@@ -511,11 +511,25 @@ def compute_deep_analytics(
                 ls["opp3pa"] += opp_a
                 ls["oppGames"] += 1
 
-        # Opponent aggregation
+        # Opponent aggregation (merge renamed schools under their modern canonical name while tracking former names)
+        canon_opp = normalize_opponent_name(opp) or opp
         oa = opp_agg.setdefault(
-            opp,
-            {"opponent": opp, "games": 0, "w": 0, "l": 0, "oak3pm": 0, "oak3pa": 0, "opp3pm": 0, "opp3pa": 0, "oppGames": 0},
+            canon_opp,
+            {
+                "opponent": canon_opp,
+                "aliases": set(),
+                "games": 0,
+                "w": 0,
+                "l": 0,
+                "oak3pm": 0,
+                "oak3pa": 0,
+                "opp3pm": 0,
+                "opp3pa": 0,
+                "oppGames": 0,
+            },
         )
+        if opp and opp != canon_opp:
+            oa["aliases"].add(opp)
         oa["games"] += 1
         if is_w:
             oa["w"] += 1
@@ -1444,6 +1458,7 @@ def compute_deep_analytics(
         [
             {
                 "opponent": v["opponent"],
+                **({"formerNames": sorted(v["aliases"])} if v["aliases"] else {}),
                 "games": v["games"],
                 "wins": v["w"],
                 "losses": v["l"],

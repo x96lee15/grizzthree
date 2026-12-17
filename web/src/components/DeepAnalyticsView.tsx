@@ -216,7 +216,13 @@ export function DeepAnalyticsView({
   const filteredOpponents = useMemo(() => {
     const list = analytics?.opponentBreakdown.opponents ?? [];
     const q = oppSearch.trim().toLowerCase();
-    const matched = q ? list.filter((o) => o.opponent.toLowerCase().includes(q)) : list;
+    const matched = q
+      ? list.filter(
+          (o) =>
+            o.opponent.toLowerCase().includes(q) ||
+            (o.formerNames ?? []).some((fn) => fn.toLowerCase().includes(q)),
+        )
+      : list;
     const dir = oppDir === 'asc' ? 1 : -1;
     return [...matched].sort((a: OpponentSplit, b: OpponentSplit) => {
       const av = (a[oppSort] as number | null) ?? -999;
@@ -1322,7 +1328,14 @@ export function DeepAnalyticsView({
                 <tbody>
                   {filteredOpponents.map((o) => (
                     <tr key={o.opponent}>
-                      <td style={{ fontWeight: 700 }}>{o.opponent}</td>
+                      <td>
+                        <div style={{ fontWeight: 700 }}>{o.opponent}</div>
+                        {o.formerNames && o.formerNames.length > 0 && (
+                          <div style={{ fontSize: 11, color: 'var(--ink-muted)', marginTop: 1 }}>
+                            formerly {o.formerNames.join(', ')}
+                          </div>
+                        )}
+                      </td>
                       <td className="num mono">{o.games}</td>
                       <td className="num mono">
                         {o.wins}–{o.losses}{' '}
