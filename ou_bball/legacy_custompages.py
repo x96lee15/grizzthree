@@ -21,7 +21,7 @@ from ou_bball.config import (
     USER_AGENT,
 )
 from ou_bball.manual_boxscores import load_manual_boxscore_games
-from ou_bball.normalize import normalize_opponent_name
+from ou_bball.normalize import normalize_opponent_name, normalize_player_name
 from ou_bball.parsers.legacy import parse_legacy_game
 from ou_bball.team_seasons import load_recordbook_seasons
 
@@ -388,5 +388,242 @@ def backfill_legacy_custompages(
             upgraded,
             new_games,
         )
+
+    return summary
+
+
+_GBG_TEAM_ROW_RE = re.compile(
+    r"^(?P<opp>.+?)\s+"
+    r"(?P<mdy>\d{2}/\d{2}/\d{2})\s+"
+    r"(?P<s1>\d+)-(?P<s2>\d+)\s+"
+    r"(?P<wl>[WL](?:ot|OT)?)\s+"
+    r"(?P<fgm>\d+)-(?P<fga>\d+)\s+\d*\.\d+\s+"
+    r"(?P<tpm>\d+)-(?P<tpa>\d+)\s+\d*\.\d+\s+"
+    r"(?P<ftm>\d+)-(?P<fta>\d+)\b"
+)
+
+_GBG_PLAYER_ROW_RE = re.compile(
+    r"^(?P<opp>.+?)\s+"
+    r"(?P<mdy>\d{2}/\d{2}/\d{2})\s+"
+    r"(?:\*\s+)?"
+    r"(?P<min>\d+)\s+"
+    r"(?P<fgm>\d+)-(?P<fga>\d+)\s+\d*\.\d+\s+"
+    r"(?P<tpm>\d+)-(?P<tpa>\d+)\s+\d*\.\d+\s+"
+    r"(?P<ftm>\d+)-(?P<fta>\d+)\b"
+)
+
+
+def _mdy_to_iso(mdy: str, season: str) -> str:
+    m, d, _ = [int(x) for x in mdy.split("/")]
+    start_yr = int(season.split("-")[0])
+    yr = start_yr if m >= 10 else start_yr + 1
+    return f"{yr:04d}-{m:02d}-{d:02d}"
+
+
+def _parse_statcrew_gbg_table(section_text: str, season: str) -> dict[str, dict[str, Any]]:
+    rows: dict[str, dict[str, Any]] = {}
+    for line in section_text.splitlines():
+        m = _GBG_TEAM_ROW_RE.match(line.rstrip())
+        if not m:
+            continue
+        gdate = _mdy_to_iso(m.group("mdy"), season)
+        rows[gdate] = {
+            "opp_raw": m.group("opp").strip(),
+            "s1": int(m.group("s1")),
+            "s2": int(m.group("s2")),
+            "wl": m.group("wl").upper(),
+            "fgm": int(m.group("fgm")),
+            "fga": int(m.group("fga")),
+            "tpm": int(m.group("tpm")),
+            "tpa": int(m.group("tpa")),
+        }
+    return rows
+
+
+def backfill_statcrew_gbg_games(
+    season_folders: list[tuple[str, str]],
+    build_dir: str = DEFAULT_BUILD_DIR,
+    recordbook_path: str = DEFAULT_RECORDBOOK_SEASONS_JSON,
+    manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
+    workers: int = 8,
+) -> dict[str, Any]:
+    """Import missing box-score-only games from official StatCrew teamgbg.htm + plyr_*.htm logs.
+
+    Skips any date that already has a cached game in `build/{season}/` or `data/manual_boxscores.json`.
+    """
+    summary: dict[str, Any] = {
+        "seasons": {},
+        "total_imported": 0,
+        "player_sum_mismatches": [],
+        "skipped_existing": [],
+    }
+
+    for season, folder in season_folders:
+        gbg_url = f"{CUSTOMPAGES_STATS_BASE}/{folder}/teamgbg.htm"
+        gbg_html = _fetch_text(gbg_url) or ""
+        if len(gbg_html) < 1000:
+            continue
+
+        # Split Team vs Opponent sections
+        tem_anchor = gbg_html.find('name="TGBG.TEM"')
+        opp_anchor = gbg_html.find('name="TGBG.OPP"')
+        pra_anchor = gbg_html.find('name="TGBG.PRA"')
+        if tem_anchor == -1 or opp_anchor == -1:
+            continue
+        tem_end = opp_anchor
+        opp_end = pra_anchor if pra_anchor != -1 else len(gbg_html)
+
+        oak_rows = _parse_statcrew_gbg_table(gbg_html[tem_anchor:tem_end], season)
+        opp_rows = _parse_statcrew_gbg_table(gbg_html[opp_anchor:opp_end], season)
+
+        # Fetch all player game-by-game pages (plyr_*.htm excluding plyr_tm.htm)
+        plyr_files = sorted(
+            {
+                fn for fn in re.findall(r'href="(plyr_[a-z0-9_]+\.htm)"', gbg_html, re.I)
+                if fn.lower() != "plyr_tm.htm"
+            }
+        )
+        plyr_pages: dict[str, str] = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_fetch_text, f"{CUSTOMPAGES_STATS_BASE}/{folder}/{fn}"): fn for fn in plyr_files}
+            for fut in concurrent.futures.as_completed(futs):
+                fn = futs[fut]
+                body = fut.result()
+                if body and len(body) > 400:
+                    plyr_pages[fn] = body
+
+        # Parse per-game player lines
+        players_by_date: dict[str, list[dict[str, Any]]] = {}
+        for fn, body in sorted(plyr_pages.items()):
+            title_m = re.search(r"<title>\s*(?:\d+\s+)?([^<]+?)\s*</title>", body, re.I)
+            if not title_m:
+                continue
+            pname = normalize_player_name(title_m.group(1).strip()) or title_m.group(1).strip()
+            for line in body.splitlines():
+                pm = _GBG_PLAYER_ROW_RE.match(line.rstrip())
+                if not pm:
+                    continue
+                gdate = _mdy_to_iso(pm.group("mdy"), season)
+                players_by_date.setdefault(gdate, []).append(
+                    {
+                        "player": pname,
+                        "fgm": int(pm.group("fgm")),
+                        "fga": int(pm.group("fga")),
+                        "made": int(pm.group("tpm")),
+                        "attempts": int(pm.group("tpa")),
+                    }
+                )
+
+        # Collect canonical schedule + already existing dates (build + manual)
+        schedule = _load_canonical_schedule_for_season(
+            season=season,
+            build_dir=build_dir,
+            recordbook_path=recordbook_path,
+            manual_boxscores_path=manual_boxscores_path,
+        )
+        canon_by_date = {g["game_date"]: g for g in schedule}
+        manual_dates = {
+            str(mg.get("game_date") or "").strip()
+            for mg in load_manual_boxscore_games(manual_boxscores_path)
+            if mg.get("season") == season
+        }
+
+        season_dir = os.path.join(build_dir, season)
+        os.makedirs(season_dir, exist_ok=True)
+        imported = 0
+
+        for gdate, oak in sorted(oak_rows.items()):
+            canon = canon_by_date.get(gdate)
+            if (canon and canon.get("existing_files")) or gdate in manual_dates:
+                summary["skipped_existing"].append(f"{season} {gdate}")
+                continue
+
+            opp = opp_rows.get(gdate) or {}
+            plines = players_by_date.get(gdate, [])
+            sum_tpm = sum(p["made"] for p in plines)
+            sum_tpa = sum(p["attempts"] for p in plines)
+            sum_fga = sum(p["fga"] for p in plines)
+            if sum_tpm != oak["tpm"] or sum_tpa != oak["tpa"] or sum_fga != oak["fga"]:
+                summary["player_sum_mismatches"].append(
+                    f"{season} {gdate}: players=({sum_tpm}-{sum_tpa} 3PT, {sum_fga} FGA) vs team=({oak['tpm']}-{oak['tpa']} 3PT, {oak['fga']} FGA)"
+                )
+
+            # Determine location & opponent
+            raw_opp = oak["opp_raw"]
+            if canon:
+                location = canon["location"]
+                opponent = canon["opponent"]
+                opponent_rank = canon.get("opponent_rank")
+                oak_sc = canon["oakland_score"] if canon.get("oakland_score") is not None else oak["s1"]
+                opp_sc = canon["opponent_score"] if canon.get("opponent_score") is not None else oak["s2"]
+            else:
+                if raw_opp.lower().startswith("at "):
+                    location = "Away"
+                    opponent = normalize_opponent_name(raw_opp[3:].strip(), season=season)
+                elif raw_opp.lower().startswith("vs "):
+                    location = "Neutral"
+                    opponent = normalize_opponent_name(raw_opp[3:].strip(), season=season)
+                else:
+                    location = "Home"
+                    opponent = normalize_opponent_name(raw_opp, season=season)
+                opponent_rank = None
+                oak_sc, opp_sc = oak["s1"], oak["s2"]
+
+            result = "W" if oak_sc > opp_sc else ("L" if oak_sc < opp_sc else "")
+            boxscore_player_3pt = [
+                {"player": p["player"], "made": p["made"], "attempts": p["attempts"]}
+                for p in sorted(plines, key=lambda x: (-x["made"], -x["attempts"], x["player"]))
+                if p["attempts"] > 0
+            ]
+            player_2pa_totals = {
+                p["player"]: p["fga"] - p["attempts"]
+                for p in plines
+                if (p["fga"] - p["attempts"]) > 0
+            }
+
+            game_id = f"statcrew_gbg_{gdate.replace('-', '')}"
+            record: dict[str, Any] = {
+                "schema_version": 2,
+                "season": season,
+                "game_date": gdate,
+                "game_id": game_id,
+                "location": location,
+                "opponent_raw": opponent,
+                "opponent": opponent,
+                "opponent_rank": opponent_rank,
+                "is_exhibition": False,
+                "result": result,
+                "oakland_score": oak_sc,
+                "opponent_score": opp_sc,
+                "boxscore_url": gbg_url,
+                "recap_url": None,
+                "parser": "statcrew_gbg",
+                "pbp_available": False,
+                "oakland_team_label": "Oakland",
+                "opponent_team_label": opponent,
+                "oakland_roster": sorted({p["player"] for p in plines}),
+                "opponent_roster": [],
+                "boxscore_3pt": {
+                    "oakland_3pm": oak["tpm"],
+                    "oakland_3pa": oak["tpa"],
+                    "opponent_3pm": opp.get("tpm"),
+                    "opponent_3pa": opp.get("tpa"),
+                },
+                "boxscore_player_3pt": boxscore_player_3pt,
+                **({"player_2pa_totals": player_2pa_totals} if player_2pa_totals else {}),
+                "plays": [],
+            }
+
+            out_path = os.path.join(season_dir, f"{game_id}.json")
+            with open(out_path, "w", encoding="utf-8") as f:
+                json.dump(record, f, indent=2)
+            imported += 1
+
+        summary["seasons"][season] = {
+            "gbg_games": len(oak_rows),
+            "player_files": len(plyr_pages),
+            "imported": imported,
+        }
+        summary["total_imported"] += imported
 
     return summary

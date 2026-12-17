@@ -1,5 +1,33 @@
 Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Opponent_Score,Oakland_3PM,Oakland_3PA,Oakland_3P_Pct,Opponent_3PM,Opponent_3PA,First_3Pt_Player,First_3Pt_Period,First_3Pt_Clock,First_3Pt_Elapsed_Sec,Opponent_First_3Pt_Player,Opponent_First_3Pt_Period,Opponent_First_3Pt_Clock,Max_Consecutive_3PM,Max_Consecutive_3PM_Window,Max_Consecutive_3PMiss,Max_Consecutive_3PMiss_Window,PBP_Available,Boxscore_URL
 1998-99,1998-11-13,manual_1998-11-13,Away,Ohio State,,L,61,89,11,26,0.423,13,28,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/212159513/
+2002-03,2002-11-23,statcrew_gbg_20021123,Home,Spring Arbor,,W,107,72,5,13,0.385,7,21,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-11-26,statcrew_gbg_20021126,Home,IPFW,,W,95,68,11,22,0.500,8,20,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-11-30,statcrew_gbg_20021130,Home,Akron,,L,84,88,12,32,0.375,6,12,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-12-02,statcrew_gbg_20021202,Away,Texas A&M,,L,65,71,5,20,0.250,4,13,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-12-04,statcrew_gbg_20021204,Home,Adrian,,W,88,69,2,14,0.143,9,31,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-12-19,statcrew_gbg_20021219,Away,Bowling Green,,L,68,75,4,16,0.250,7,17,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-12-22,statcrew_gbg_20021222,Home,Air Force,,W,61,44,5,11,0.455,8,27,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-12-27,statcrew_gbg_20021227,Neutral,Texas Southern,,W,91,88,9,21,0.429,10,29,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-12-28,statcrew_gbg_20021228,Away,Texas A&M-CC,,L,72,80,4,20,0.200,5,18,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2002-12-30,statcrew_gbg_20021230,Home,Jacksonville State,,L,76,82,3,14,0.214,8,16,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-04,statcrew_gbg_20030104,Away,Illinois,,L,53,88,5,17,0.294,8,25,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-06,statcrew_gbg_20030106,Home,Youngstown State,,W,75,70,4,15,0.267,3,9,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-11,statcrew_gbg_20030111,Away,IUPUI,,L,82,96,7,26,0.269,7,15,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-16,statcrew_gbg_20030116,Away,UMKC,,W,86,65,11,24,0.458,11,39,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-18,statcrew_gbg_20030118,Away,Oral Roberts,,L,75,88,5,18,0.278,6,13,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-23,statcrew_gbg_20030123,Home,Western Illinois,,W,75,62,4,16,0.250,8,26,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-25,statcrew_gbg_20030125,Home,Valparaiso,,L,70,72,6,18,0.333,8,20,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-27,statcrew_gbg_20030127,Home,Texas A&M-CC,,W,87,74,2,13,0.154,7,19,Mike Helms,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-01-30,statcrew_gbg_20030130,Away,Chicago State,,W,90,71,9,23,0.391,4,9,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-02-01,statcrew_gbg_20030201,Away,Southern Utah,,W,85,83,9,21,0.429,10,25,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-02-08,statcrew_gbg_20030208,Home,IUPUI,,W,79,78,6,16,0.375,11,20,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-02-13,statcrew_gbg_20030213,Home,Oral Roberts,,W,78,57,7,20,0.350,7,22,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-02-15,statcrew_gbg_20030215,Home,UMKC,,W,100,79,9,20,0.450,11,32,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-02-20,statcrew_gbg_20030220,Away,Valparaiso,,L,65,81,5,18,0.278,5,16,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-02-22,statcrew_gbg_20030222,Away,Western Illinois,,W,89,79,6,16,0.375,9,23,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-02-27,statcrew_gbg_20030227,Home,Chicago State,,W,64,61,4,18,0.222,4,7,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-03-01,statcrew_gbg_20030301,Home,Southern Utah,,W,92,77,9,22,0.409,4,16,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2002-2003/teamgbg.htm
+2002-03,2003-03-09,manual_2003-03-09,Neutral,Southern Utah,,L,55,66,10,33,0.303,7,10,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212352793/
 2003-04,2003-11-15,legacy_ou01,Neutral,San Diego,,W,93,68,12,34,0.353,4,19,Rawle Marshall,1,17:02,178,Brad Lechtenberg,1,15:00,4,2H 10:27 -> 2H 06:12,6,1H 05:33 -> 1H 00:59,True,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2003-2004/ou01.htm
 2003-04,2003-11-16,legacy_ou02,Neutral,UIC,,W,79,66,5,17,0.294,3,9,Kelly Williams,1,15:18,282,Marcetteaus McGee,1,07:01,2,2H 16:20 -> 2H 14:39,4,1H 06:37 -> 2H 18:49,True,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2003-2004/ou02.htm
 2003-04,2003-11-17,legacy_ou03,Neutral,Xavier,,L,66,76,2,15,0.133,4,17,Courtney Williams,2,07:11,1969,Justin Cage,1,11:36,2,2H 07:11 -> 2H 02:59,10,1H 18:54 -> 2H 11:18,True,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2003-2004/ou03.htm
@@ -14,6 +42,7 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 2003-04,2003-12-29,legacy_ou12,Away,Memphis,,L,63,69,11,26,0.423,3,15,Kelly Williams,1,06:15,825,Anthony Rice,2,11:01,4,1H 04:48 -> 1H 00:06,5,1H 18:56 -> 1H 08:01,True,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2003-2004/ou12.htm
 2003-04,2004-01-03,manual_2004-01-03,Home,Valparaiso,,L,76,79,7,24,0.292,3,13,,,,,,,,,,,,False,https://www.newspapers.com/article/the-times/212288387/
 2003-04,2004-01-05,manual_2004-01-05,Away,Western Illinois,,W,74,73,12,28,0.429,8,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212288558/
+2003-04,2004-01-08,statcrew_gbg_20040108,Away,Chicago State,,L,69,70,8,16,0.500,5,11,,,,,,,,,,,,False,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2003-2004/teamgbg.htm
 2003-04,2004-01-10,legacy_ou16,Home,IUPUI,,L,79,83,9,24,0.375,10,19,Courtney Williams,1,15:15,285,Akeem Clark,1,16:02,2,1H 15:15 -> 1H 14:00,3,1H 19:38 -> 1H 16:57,True,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2003-2004/ou16.htm
 2003-04,2004-01-15,manual_2004-01-15,Home,Southern Utah,,L,73,74,10,27,0.370,6,9,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212288087/
 2003-04,2004-01-17,legacy_ou18,Away,Centenary,,L,68,83,4,12,0.333,10,17,Rawle Marshall,1,14:25,335,Derek Sallis,1,17:25,2,1H 14:25 -> 1H 06:24,4,2H 18:57 -> 2H 13:20,True,https://goldengrizzlies.com/custompages/sports/m-baskbl/stats/2003-2004/ou18.htm

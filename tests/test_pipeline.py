@@ -1250,7 +1250,9 @@ class CurrentRosterTests(unittest.TestCase):
         )
         self.assertEqual(payload["counts"]["modern_gap"], 0)
         dates = {g["gameDate"] for g in payload["games"]}
-        self.assertIn("2004-01-08", dates)
+        self.assertIn("2002-03-03", dates)
+        self.assertNotIn("2004-01-08", dates)
+        self.assertNotIn("2003-03-09", dates)
         self.assertNotIn("2003-11-15", dates)
         self.assertNotIn("2004-11-27", dates)
         self.assertNotIn("2006-12-19", dates)

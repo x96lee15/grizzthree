@@ -722,6 +722,35 @@
       ]
     },
     {
+      "season": "2002-03",
+      "game_date": "2003-03-09",
+      "location": "Neutral",
+      "opponent": "Southern Utah",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 55,
+      "opponent_score": 66,
+      "oakland_3pm": 10,
+      "oakland_3pa": 33,
+      "opponent_3pm": 7,
+      "opponent_3pa": 10,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212352793/",
+      "notes": "Mid-Continent Conference Tournament quarterfinal in Kansas City, Mo. (Halftime: Southern Utah 34-17; Attendance: 1,794).",
+      "players": [
+        { "player": "Rawle Marshall", "fgm": 6, "fga": 17, "three_pm": 4, "three_pa": 10 },
+        { "player": "John Floyd", "fgm": 4, "fga": 11, "three_pm": 3, "three_pa": 8 },
+        { "player": "Mike Helms", "fgm": 3, "fga": 12, "three_pm": 2, "three_pa": 8 },
+        { "player": "Kelly Williams", "fgm": 1, "fga": 4, "three_pm": 1, "three_pa": 4 },
+        { "player": "Pierre Dukes", "fgm": 0, "fga": 3, "three_pm": 0, "three_pa": 3 },
+        { "player": "Cortney Scott", "fgm": 4, "fga": 7, "three_pm": 0, "three_pa": 0 },
+        { "player": "Jordan Sabourin", "fgm": 1, "fga": 1, "three_pm": 0, "three_pa": 0 },
+        { "player": "Adrian Martin", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 },
+        { "player": "Shawn Hopes", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 }
+      ]
+    },
+    {
       "season": "1998-99",
       "game_date": "1998-11-13",
       "location": "Away",
