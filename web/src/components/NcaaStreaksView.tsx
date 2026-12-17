@@ -1,4 +1,4 @@
-import { AlertTriangle, Calendar, CheckCircle2, Flame, ShieldAlert, Trophy } from 'lucide-react';
+import { AlertTriangle, Calendar, CheckCircle2, Flame, ShieldAlert, Swords, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { formatElapsed, formatPeriodShort } from '../analytics';
 import type { NcaaStreaksPayload, NcaaTrackedTeam } from '../types';
@@ -49,6 +49,48 @@ function getLocalTodayIso(): string {
   return `${y}-${m}-${d}`;
 }
 
+const TRACKED_SCHOOL_ALIASES: Record<string, string[]> = {
+  'east tennessee state': ['etsu', 'east tennessee st', 'east tennessee state'],
+  'long island': ['liu', 'long island', 'long island university', 'liu sharks', 'liu brooklyn'],
+  "mount st. mary's": ["mount st marys", "mount st mary's", "mt st marys", "mt st mary's"],
+};
+
+function normSchoolName(raw: string | null | undefined): string {
+  return String(raw ?? '')
+    .toLowerCase()
+    .replace(/^#\d+\s+/, '')
+    .replace(/^\[rv\]\s+/i, '')
+    .replace(/['’.]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function buildTrackedOpponentLookup(teams: NcaaTrackedTeam[]): Map<string, NcaaTrackedTeam> {
+  const map = new Map<string, NcaaTrackedTeam>();
+  for (const t of teams) {
+    const base = normSchoolName(t.school);
+    if (base) map.set(base, t);
+    const aliases = TRACKED_SCHOOL_ALIASES[t.school.toLowerCase()] ?? [];
+    for (const a of aliases) {
+      map.set(normSchoolName(a), t);
+    }
+  }
+  return map;
+}
+
+function findTrackedOpponent(
+  opponentRaw: string | null | undefined,
+  selfSchool: string,
+  lookup: Map<string, NcaaTrackedTeam>,
+): NcaaTrackedTeam | null {
+  const key = normSchoolName(opponentRaw);
+  if (!key) return null;
+  const hit = lookup.get(key);
+  if (!hit) return null;
+  if (normSchoolName(hit.school) === normSchoolName(selfSchool)) return null;
+  return hit;
+}
+
 export function NcaaStreaksView({
   data,
   showBubble: controlledShowBubble,
@@ -85,6 +127,8 @@ export function NcaaStreaksView({
   const bubbleCount = Math.max(0, data.activeTeams.length - data.top10.length);
   const todayIso = getLocalTodayIso();
   const playingTodayCount = displayedTeams.filter((t) => t.nextGame?.date === todayIso).length;
+  const allTrackedTeams: NcaaTrackedTeam[] = [...data.activeTeams, ...data.snappedTeams];
+  const trackedOpponentLookup = buildTrackedOpponentLookup(allTrackedTeams);
 
   const allCloseCalls = data.closeCalls ?? data.recentGames.filter((g) => g.closeCall);
   const maxStreak = leader?.count || 1;
@@ -258,6 +302,10 @@ export function NcaaStreaksView({
                   lg.threePm >= 1 &&
                   (lg.threePm <= 2 || isSecondHalfFirst3);
                 const delta = t.deltaVsOakland ?? 0;
+                const latestClashOpp = lg ? findTrackedOpponent(lg.opponent, t.school, trackedOpponentLookup) : null;
+                const nextClashOpp = t.nextGame
+                  ? findTrackedOpponent(t.nextGame.opponent, t.school, trackedOpponentLookup)
+                  : null;
 
                 return (
                   <tr
@@ -315,26 +363,48 @@ export function NcaaStreaksView({
                     </td>
                     <td style={{ fontSize: 12.5 }}>
                       {lg && lg.threePm !== null ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span className="mono" style={{ color: 'var(--ink-muted)' }}>
-                            {lg.date.slice(5)}
-                          </span>
-                          <span>
-                            {formatLocationPrefix(lg.location)} {lg.opponent}
-                          </span>
-                          <span className={`badge ${isClose ? 'warn' : 'win'}`}>
-                            {lg.threePm}–{lg.threePa ?? '?'}
-                          </span>
-                          {isClose && (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span className="mono" style={{ color: 'var(--ink-muted)' }}>
+                              {lg.date.slice(5)}
+                            </span>
+                            <span>
+                              {formatLocationPrefix(lg.location)} {lg.opponent}
+                            </span>
+                            <span className={`badge ${isClose ? 'warn' : 'win'}`}>
+                              {lg.threePm}–{lg.threePa ?? '?'}
+                            </span>
+                            {isClose && (
+                              <span
+                                title={
+                                  isSecondHalfFirst3 && (lg?.threePm ?? 0) > 2
+                                    ? `Close call: first 3-pointer came in ${formatPeriodShort(lg?.first3ptPeriod ?? null)} (${lg?.first3ptClock ?? ''})`
+                                    : 'Close call: made only 1 or 2 three-pointers'
+                                }
+                                style={{ color: 'var(--accent-amber)', display: 'inline-flex' }}
+                              >
+                                <AlertTriangle size={13} />
+                              </span>
+                            )}
+                          </div>
+                          {latestClashOpp && (
                             <span
-                              title={
-                                isSecondHalfFirst3 && (lg?.threePm ?? 0) > 2
-                                  ? `Close call: first 3-pointer came in ${formatPeriodShort(lg?.first3ptPeriod ?? null)} (${lg?.first3ptClock ?? ''})`
-                                  : 'Close call: made only 1 or 2 three-pointers'
-                              }
-                              style={{ color: 'var(--accent-amber)', display: 'inline-flex' }}
+                              title={`Streak vs. Streak clash: #${t.rank ?? '?'} ${t.school} (${t.count.toLocaleString()}) vs. #${latestClashOpp.rank ?? '?'} ${latestClashOpp.school} (${latestClashOpp.count.toLocaleString()})`}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 3,
+                                padding: '2px 6px',
+                                borderRadius: 999,
+                                fontSize: 10.5,
+                                fontWeight: 800,
+                                background: 'hsl(265 72% 95%)',
+                                color: 'hsl(265 62% 38%)',
+                                border: '1px solid hsl(265 55% 82%)',
+                                whiteSpace: 'nowrap',
+                              }}
                             >
-                              <AlertTriangle size={13} />
+                              <Swords size={10} /> Streak vs. Streak (#{t.rank ?? '?'} vs. #{latestClashOpp.rank ?? '?'})
                             </span>
                           )}
                         </div>
@@ -347,36 +417,67 @@ export function NcaaStreaksView({
                     <td
                       style={{
                         fontSize: 12.5,
-                        color: t.nextGame?.date === todayIso ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                        color:
+                          t.nextGame?.date === todayIso || nextClashOpp ? 'var(--ink-primary)' : 'var(--ink-secondary)',
                         background:
-                          t.nextGame?.date === todayIso && !t.isOakland ? 'hsl(145 55% 96%)' : undefined,
+                          t.nextGame?.date === todayIso && !t.isOakland
+                            ? 'hsl(145 55% 96%)'
+                            : nextClashOpp && !t.isOakland
+                              ? 'hsl(265 65% 97.5%)'
+                              : undefined,
                       }}
                     >
                       {t.nextGame ? (
-                        t.nextGame.date === todayIso ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <span
-                              className="badge win"
-                              style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.04em' }}
-                            >
-                              TODAY
-                            </span>
-                            <strong style={{ color: 'var(--ink-primary)' }}>
-                              {formatLocationPrefix(t.nextGame.location)} {t.nextGame.opponent}
-                            </strong>
-                            {t.nextGame.tipoffEt && (
-                              <span className="mono" style={{ fontSize: 11.5, color: 'var(--accent-green)', fontWeight: 700 }}>
-                                {t.nextGame.tipoffEt}
-                              </span>
+                            {t.nextGame.date === todayIso ? (
+                              <>
+                                <span
+                                  className="badge win"
+                                  style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.04em' }}
+                                >
+                                  TODAY
+                                </span>
+                                <strong style={{ color: 'var(--ink-primary)' }}>
+                                  {formatLocationPrefix(t.nextGame.location)} {t.nextGame.opponent}
+                                </strong>
+                                {t.nextGame.tipoffEt && (
+                                  <span className="mono" style={{ fontSize: 11.5, color: 'var(--accent-green)', fontWeight: 700 }}>
+                                    {t.nextGame.tipoffEt}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                <Calendar size={12} style={{ color: 'var(--ink-muted)' }} />
+                                <span className="mono">{t.nextGame.date.slice(5)}</span>{' '}
+                                <span style={{ fontWeight: nextClashOpp ? 700 : 400 }}>
+                                  {formatLocationPrefix(t.nextGame.location)} {t.nextGame.opponent}
+                                </span>
+                              </>
                             )}
                           </span>
-                        ) : (
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                            <Calendar size={12} style={{ color: 'var(--ink-muted)' }} />
-                            <span className="mono">{t.nextGame.date.slice(5)}</span>{' '}
-                            {formatLocationPrefix(t.nextGame.location)} {t.nextGame.opponent}
-                          </span>
-                        )
+                          {nextClashOpp && (
+                            <span
+                              title={`Upcoming Streak vs. Streak: #${t.rank ?? '?'} ${t.school} (${t.count.toLocaleString()}) vs. #${nextClashOpp.rank ?? '?'} ${nextClashOpp.school} (${nextClashOpp.count.toLocaleString()})`}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 3,
+                                padding: '2px 7px',
+                                borderRadius: 999,
+                                fontSize: 10.5,
+                                fontWeight: 800,
+                                background: 'hsl(265 72% 95%)',
+                                color: 'hsl(265 62% 38%)',
+                                border: '1px solid hsl(265 55% 82%)',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              <Swords size={10} /> Streak vs. Streak (#{t.rank ?? '?'} vs. #{nextClashOpp.rank ?? '?'})
+                            </span>
+                          )}
+                        </div>
                       ) : (
                         '—'
                       )}
@@ -451,10 +552,19 @@ export function NcaaStreaksView({
                 </tr>
               </thead>
               <tbody>
-                {(onlyCloseCalls ? allCloseCalls : data.recentGames).map((item, idx) => (
+                {(onlyCloseCalls ? allCloseCalls : data.recentGames).map((item, idx) => {
+                  const clashOpp = findTrackedOpponent(item.opponent, item.school, trackedOpponentLookup);
+                  const selfTeam = trackedOpponentLookup.get(normSchoolName(item.school));
+                  return (
                   <tr
                     key={`${item.school}-${item.date}-${idx}`}
-                    style={item.isOakland ? { background: 'var(--accent-gold-soft)' } : undefined}
+                    style={
+                      item.isOakland
+                        ? { background: 'var(--accent-gold-soft)' }
+                        : clashOpp
+                          ? { background: 'hsl(265 65% 98%)', boxShadow: 'inset 3px 0 0 hsl(265 60% 52%)' }
+                          : undefined
+                    }
                   >
                     <td className="mono">{item.date}</td>
                     <td style={{ fontWeight: 700 }}>
@@ -469,7 +579,29 @@ export function NcaaStreaksView({
                       <span className="loc-tag" style={{ marginRight: 6 }}>
                         {item.location}
                       </span>
-                      {item.opponent}
+                      <span style={{ fontWeight: clashOpp ? 700 : 400 }}>{item.opponent}</span>
+                      {clashOpp && (
+                        <span
+                          title={`Streak vs. Streak: #${selfTeam?.rank ?? '?'} ${item.school} vs. #${clashOpp.rank ?? '?'} ${clashOpp.school} (${clashOpp.count.toLocaleString()}-game streak)`}
+                          style={{
+                            marginLeft: 7,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 3,
+                            padding: '2px 7px',
+                            borderRadius: 999,
+                            fontSize: 10.5,
+                            fontWeight: 800,
+                            background: 'hsl(265 72% 95%)',
+                            color: 'hsl(265 62% 38%)',
+                            border: '1px solid hsl(265 55% 82%)',
+                            whiteSpace: 'nowrap',
+                            verticalAlign: 'middle',
+                          }}
+                        >
+                          <Swords size={10} /> Streak vs. Streak (#{selfTeam?.rank ?? '?'} vs. #{clashOpp.rank ?? '?'})
+                        </span>
+                      )}
                     </td>
                     <td>
                       {item.result && (
@@ -528,7 +660,8 @@ export function NcaaStreaksView({
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
