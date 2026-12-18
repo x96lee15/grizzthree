@@ -1,7 +1,7 @@
 import { AlertTriangle, Calendar, CheckCircle2, Flame, ShieldAlert, Swords, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { formatElapsed, formatPeriodShort } from '../analytics';
-import type { NcaaStreaksPayload, NcaaTrackedTeam } from '../types';
+import type { NcaaRecentFeedItem, NcaaStreaksPayload, NcaaTrackedTeam } from '../types';
 
 interface NcaaStreaksViewProps {
   data: NcaaStreaksPayload | undefined;
@@ -91,6 +91,74 @@ function findTrackedOpponent(
   return hit;
 }
 
+function orderStreakWatchFeed(
+  items: NcaaRecentFeedItem[],
+  lookup: Map<string, NcaaTrackedTeam>,
+): NcaaRecentFeedItem[] {
+  const byDate = new Map<string, NcaaRecentFeedItem[]>();
+  for (const item of items) {
+    const list = byDate.get(item.date);
+    if (list) list.push(item);
+    else byDate.set(item.date, [item]);
+  }
+
+  const streakCount = (school: string): number => lookup.get(normSchoolName(school))?.count ?? 0;
+  const sortedDates = [...byDate.keys()].sort((a, b) => b.localeCompare(a));
+  const ordered: NcaaRecentFeedItem[] = [];
+
+  for (const date of sortedDates) {
+    const dayItems = byDate.get(date)!;
+    const used = new Set<number>();
+    const units: Array<{ rows: NcaaRecentFeedItem[]; maxCount: number }> = [];
+
+    for (let i = 0; i < dayItems.length; i++) {
+      if (used.has(i)) continue;
+      const a = dayItems[i];
+      used.add(i);
+      const aKey = normSchoolName(a.school);
+      const clashOpp = findTrackedOpponent(a.opponent, a.school, lookup);
+
+      let partnerIdx = -1;
+      if (clashOpp) {
+        const oppKey = normSchoolName(clashOpp.school);
+        for (let j = i + 1; j < dayItems.length; j++) {
+          if (used.has(j)) continue;
+          const b = dayItems[j];
+          if (normSchoolName(b.school) !== oppKey) continue;
+          const bClash = findTrackedOpponent(b.opponent, b.school, lookup);
+          if (bClash && normSchoolName(bClash.school) === aKey) {
+            partnerIdx = j;
+            break;
+          }
+        }
+      }
+
+      if (partnerIdx !== -1) {
+        used.add(partnerIdx);
+        const b = dayItems[partnerIdx];
+        const aCnt = streakCount(a.school);
+        const bCnt = streakCount(b.school);
+        const pair =
+          bCnt > aCnt || (bCnt === aCnt && b.school.localeCompare(a.school) < 0) ? [b, a] : [a, b];
+        units.push({ rows: pair, maxCount: Math.max(aCnt, bCnt) });
+      } else {
+        units.push({ rows: [a], maxCount: streakCount(a.school) });
+      }
+    }
+
+    // Keep same-day rows cleanly ordered by longest streak first (with paired matchups glued together)
+    units.sort(
+      (u1, u2) =>
+        u2.maxCount - u1.maxCount || u1.rows[0].school.localeCompare(u2.rows[0].school),
+    );
+    for (const u of units) {
+      ordered.push(...u.rows);
+    }
+  }
+
+  return ordered;
+}
+
 export function NcaaStreaksView({
   data,
   showBubble: controlledShowBubble,
@@ -131,6 +199,10 @@ export function NcaaStreaksView({
   const trackedOpponentLookup = buildTrackedOpponentLookup(allTrackedTeams);
 
   const allCloseCalls = data.closeCalls ?? data.recentGames.filter((g) => g.closeCall);
+  const displayedWatchFeed = orderStreakWatchFeed(
+    onlyCloseCalls ? allCloseCalls : data.recentGames,
+    trackedOpponentLookup,
+  );
   const maxStreak = leader?.count || 1;
   const minDisplayed = displayedTeams[displayedTeams.length - 1]?.count ?? 0;
 
@@ -552,7 +624,7 @@ export function NcaaStreaksView({
                 </tr>
               </thead>
               <tbody>
-                {(onlyCloseCalls ? allCloseCalls : data.recentGames).map((item, idx) => {
+                {displayedWatchFeed.map((item, idx) => {
                   const clashOpp = findTrackedOpponent(item.opponent, item.school, trackedOpponentLookup);
                   const selfTeam = trackedOpponentLookup.get(normSchoolName(item.school));
                   return (
