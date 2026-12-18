@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -228,10 +229,21 @@ def _current_espn_season_years(anchor_date: str) -> list[int]:
     return list(range(start_season, max(start_season, end_season) + 1))
 
 
-def _fetch_json(url: str, timeout: int = 20) -> dict[str, Any]:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+def _fetch_json(url: str, timeout: int = 20, retries: int = 3) -> dict[str, Any]:
+    last_exc: Optional[Exception] = None
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+            if attempt + 1 < retries:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            raise
+    assert last_exc is not None
+    raise last_exc
 
 
 def _parse_made_att(val: Optional[str]) -> tuple[Optional[int], Optional[int]]:

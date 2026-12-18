@@ -15,6 +15,7 @@ import logging
 import math
 import os
 import re
+import time
 import urllib.request
 from typing import Any, Optional
 
@@ -92,14 +93,19 @@ def _utc_iso_to_et_date(utc_iso: str) -> str:
         return s[:10]
 
 
-def _fetch_json(url: str, timeout: int = 12) -> Optional[dict[str, Any]]:
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8", "ignore"))
-    except Exception as exc:
-        logger.debug("Failed to fetch %s: %s", url, exc)
-        return None
+def _fetch_json(url: str, timeout: int = 12, retries: int = 3) -> Optional[dict[str, Any]]:
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8", "ignore"))
+        except Exception as exc:
+            if attempt + 1 < retries:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            logger.debug("Failed to fetch %s: %s", url, exc)
+            return None
+    return None
 
 
 def extract_oakland_3pt_coords_from_summary(
