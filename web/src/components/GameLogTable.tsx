@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Calendar, ChevronRight, Play, Search, Shuffle, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, ChevronRight, Newspaper, Play, Search, Shuffle, Sparkles } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import {
   buildRosterLookup,
@@ -10,6 +10,7 @@ import {
 } from '../analytics';
 import { getLogoEraForSeason } from '../logos';
 import type { CurrentRosterPayload, GameRecord, HistoricalRecordBookPayload } from '../types';
+import { hasAnyMedia, hasBoxscoreScan } from './MediaView';
 import { SeasonLogoMark } from './SeasonLogoMark';
 
 type SortKey =
@@ -24,7 +25,7 @@ type SortKey =
   | 'first3ptElapsedSec'
   | 'first3ptPlayer';
 
-type SpecialFilter = 'all' | 'closeCall' | 'one3' | 'hot15' | 'secondHalf' | 'ranked';
+type SpecialFilter = 'all' | 'closeCall' | 'one3' | 'hot15' | 'secondHalf' | 'ranked' | 'media';
 
 interface GameLogTableProps {
   games: GameRecord[];
@@ -164,6 +165,7 @@ export function GameLogTable({
       if (special === 'hot15' && (g.oakland3pm ?? 0) < 15) return false;
       if (special === 'secondHalf' && (!g.pbpAvailable || g.first3ptPeriod === '1')) return false;
       if (special === 'ranked' && g.opponentRank === null) return false;
+      if (special === 'media' && !hasAnyMedia(g)) return false;
       if (!q) return true;
       return (
         g.opponent.toLowerCase().includes(q) ||
@@ -638,6 +640,7 @@ export function GameLogTable({
                   ['hot15', '15+ Threes', undefined],
                   ['secondHalf', '2nd-Half 1st 3', undefined],
                   ['ranked', 'Ranked Opponents', undefined],
+                  ['media', 'Media & Scans', 'Games with linked newspaper box score scans or YouTube highlights'],
                 ] as const
               ).map(([k, lbl, tip]) => (
                 <button
@@ -725,6 +728,22 @@ export function GameLogTable({
                             <Sparkles size={9} />
                           )}{' '}
                           Classic
+                        </span>
+                      )}
+                      {hasBoxscoreScan(g) && (
+                        <span
+                          className="badge neutral"
+                          title={g.sourceLabel ? `Archival box score scan (${g.sourceLabel})` : 'Archival newspaper box score scan'}
+                          style={{
+                            marginLeft: 6,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 3,
+                            fontSize: 10.5,
+                            verticalAlign: 'middle',
+                          }}
+                        >
+                          <Newspaper size={9} /> Scan
                         </span>
                       )}
                     </td>

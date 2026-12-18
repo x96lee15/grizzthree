@@ -77,6 +77,7 @@ function buildRoutes(meta) {
     ['/players/career/', 'Career 3PT Leaders'],
     ['/players/explosions/', '7+ 3PM Explosions'],
     ['/seasons/', 'Seasons & Trends'],
+    ['/media/', 'Media & Archival Scans'],
   ]
     .map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`)
     .join(' · ');
@@ -225,6 +226,15 @@ function buildRoutes(meta) {
       description: `Longest in-game consecutive made 3-pointer runs and missed 3-pointer droughts by Oakland teams and individual players.`,
       heading: 'In-Game Consecutive 3-Point Make & Miss Streaks',
       bodyHtml: `<p>Team and individual single-game consecutive 3-point make streaks and miss droughts extracted from Oakland play-by-play logs.</p><nav>${navLinksHtml}</nav>`,
+    },
+    {
+      routePath: '/media/',
+      priority: '0.8',
+      changefreq: 'weekly',
+      title: 'Media, YouTube Highlights & Archival Newspaper Box Score Scans — GrizzThree',
+      description: `Browse every Oakland Men's Basketball game with linked YouTube highlight clips or archival newspaper box score scans from 1986–87 through the modern era.`,
+      heading: 'Oakland Basketball Media & Archival Box Score Library',
+      bodyHtml: `<p>Curated YouTube highlights and digitized archival newspaper box score clippings spanning Oakland Men's Basketball 3-point history back to 1986–87.</p><nav>${navLinksHtml}</nav>`,
     },
   ];
 }

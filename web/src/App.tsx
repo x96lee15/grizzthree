@@ -2,6 +2,7 @@ import {
   Activity,
   BarChart3,
   CheckCircle2,
+  Film,
   Flame,
   RefreshCw,
   Table2,
@@ -15,6 +16,7 @@ import { loadDataset, syncCurrentSeason } from './api';
 import { DeepAnalyticsView } from './components/DeepAnalyticsView';
 import { GameDossierDrawer } from './components/GameDossierDrawer';
 import { GameLogTable } from './components/GameLogTable';
+import { MediaView } from './components/MediaView';
 import { NcaaStreaksView } from './components/NcaaStreaksView';
 import { PlayerDossierDrawer } from './components/PlayerDossierDrawer';
 import { PlayersView } from './components/PlayersView';
@@ -23,7 +25,7 @@ import { StreaksView } from './components/StreaksView';
 import { TimingHistogramView } from './components/TimingHistogramView';
 import type { DatasetPayload, GameRecord } from './types';
 
-type TabKey = 'games' | 'timing' | 'analytics' | 'streaks' | 'ncaa' | 'players' | 'seasons';
+type TabKey = 'games' | 'timing' | 'analytics' | 'streaks' | 'ncaa' | 'players' | 'seasons' | 'media';
 type AnalyticsSubTab = 'clutch' | 'vault' | 'shotchart' | 'formula' | 'opponents';
 type PlayersSubTab = 'first3' | 'career' | 'explosions';
 type NcaaSubTab = 'top10' | 'all';
@@ -57,6 +59,8 @@ function routeToPath(r: RouteState): string {
       return '/players/first-3';
     case 'seasons':
       return '/seasons';
+    case 'media':
+      return '/media';
   }
 }
 
@@ -82,6 +86,8 @@ function routeToTitle(r: RouteState): string {
       return 'First 3-Pointer Leaders — Players — GrizzThree';
     case 'seasons':
       return 'Seasons & Trends — GrizzThree';
+    case 'media':
+      return 'Media & Archival Box Score Clippings — GrizzThree';
   }
 }
 
@@ -101,6 +107,7 @@ function parseRouteFromPath(pathname: string): RouteState {
   if (cleaned === '/timing') return { ...base, tab: 'timing' };
   if (cleaned === '/streaks') return { ...base, tab: 'streaks' };
   if (cleaned === '/seasons') return { ...base, tab: 'seasons' };
+  if (cleaned === '/media') return { ...base, tab: 'media' };
 
   if (cleaned === '/analytics' || cleaned === '/analytics/clutch') {
     return { ...base, tab: 'analytics', analyticsSub: 'clutch' };
@@ -459,6 +466,14 @@ export default function App() {
               onClick={(e) => handleNavClick(e, 'seasons')}
             >
               <TrendingUp size={14} /> Seasons &amp; Trends
+            </a>
+            <a
+              href="/media/"
+              className={`nav-tab ${tab === 'media' ? 'active' : ''}`}
+              aria-current={tab === 'media' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, 'media')}
+            >
+              <Film size={14} /> Media
             </a>
           </nav>
 
@@ -856,6 +871,13 @@ export default function App() {
                 teamSeasons={payload.teamSeasons}
                 historicalRecordBook={payload.historicalRecordBook}
                 onSelectSeason={handleJumpToSeason}
+                onSelectGame={openGameDossier}
+              />
+            )}
+
+            {tab === 'media' && (
+              <MediaView
+                games={payload.games}
                 onSelectGame={openGameDossier}
               />
             )}
