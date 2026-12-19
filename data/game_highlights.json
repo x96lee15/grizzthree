@@ -54,6 +54,34 @@
           "source": "Verified via official OU & WIU game recaps"
         }
       ]
+    },
+    {
+      "gameDate": "1995-01-28",
+      "badge": "Full Game · 1994–95",
+      "title": "Hillsdale at Oakland University — Full TCI Sports Broadcast",
+      "summary": "Full 85-minute TCI Sports local cable broadcast of Division II Oakland's 92–76 GLIAC home win over Hillsdale at Lepley Sports Center (Oakland entered 12–4 overall, 5–3 GLIAC; YouTube title mislabels the year as 1993). Tom Marowelli hit Oakland's first 3-pointer of the game with ~13:18 remaining in the 1st half.",
+      "youtubeId": "55egAnHRjzI",
+      "videoUrl": "https://www.youtube.com/watch?v=55egAnHRjzI",
+      "videoTitle": "TCI Sports College Basketball: Hillsdale at Oakland University (Jan. 28, 1995)",
+      "verifiedShots": [
+        {
+          "player": "Tom Marowelli",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "13:18",
+          "exactClock": "~13:18",
+          "assistedBy": null,
+          "goAhead": false,
+          "gameTying": false,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": null,
+          "scoreAfter": null,
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
     }
   ]
 }

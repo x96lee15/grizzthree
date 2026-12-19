@@ -10,7 +10,7 @@ import {
 } from '../analytics';
 import { getLogoEraForSeason } from '../logos';
 import type { CurrentRosterPayload, GameRecord, HistoricalRecordBookPayload } from '../types';
-import { hasAnyMedia, hasBoxscoreScan } from './MediaView';
+import { hasAnyMedia, hasBoxscoreScan, recordBookGameToSyntheticRecord } from './MediaView';
 import { SeasonLogoMark } from './SeasonLogoMark';
 
 type SortKey =
@@ -529,15 +529,18 @@ export function GameLogTable({
               <tbody>
                 {filteredRecordBookGames.map((g, idx) => {
                   const matchedBox = g.gameDate ? gamesByDate.get(g.gameDate) : undefined;
+                  const openRecord =
+                    matchedBox ??
+                    (g.highlight ? recordBookGameToSyntheticRecord(activeRecordBookSeason.season, g) : undefined);
                   return (
                   <tr
                     key={`${activeRecordBookSeason.season}-${idx}-${g.gameDate}-${g.opponent}`}
-                    className={matchedBox ? 'clickable' : undefined}
-                    onClick={matchedBox ? () => onSelectGame(matchedBox) : undefined}
+                    className={openRecord ? 'clickable' : undefined}
+                    onClick={openRecord ? () => onSelectGame(openRecord) : undefined}
                     style={
                       g.gameDate === '1988-01-30'
                         ? { background: 'var(--accent-gold-soft)' }
-                        : matchedBox
+                        : openRecord
                           ? { background: 'hsl(43 70% 97.5%)' }
                           : undefined
                     }
@@ -579,11 +582,27 @@ export function GameLogTable({
                       <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                     </td>
                     <td style={{ fontSize: 12.5, color: g.gameDate === '1988-01-30' ? 'var(--accent-gold)' : 'var(--ink-secondary)', fontWeight: g.gameDate === '1988-01-30' ? 700 : 400 }}>
-                      {matchedBox ? (
+                      {matchedBox || g.highlight ? (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <span className="badge gold">
-                            {matchedBox.oakland3pm}–{matchedBox.oakland3pa} 3PT · Box Score
-                          </span>
+                          {matchedBox && (
+                            <span className="badge gold">
+                              {matchedBox.oakland3pm}
+                              {matchedBox.oakland3pa !== null ? `–${matchedBox.oakland3pa}` : ''} 3PT · Box Score
+                            </span>
+                          )}
+                          {g.highlight && (
+                            <span
+                              className="badge gold"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                            >
+                              {g.highlight.youtubeId || g.highlight.videoUrl ? (
+                                <Play size={9} fill="currentColor" />
+                              ) : (
+                                <Sparkles size={9} />
+                              )}{' '}
+                              {g.highlight.youtubeId || g.highlight.videoUrl ? 'Video' : 'Classic'}
+                            </span>
+                          )}
                           {g.note && <span>{g.note}</span>}
                         </span>
                       ) : (

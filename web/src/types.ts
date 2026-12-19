@@ -68,6 +68,7 @@ export interface VerifiedIconicShot {
   assistedBy?: string | null;
   goAhead?: boolean;
   gameTying?: boolean;
+  isFirst3pt?: boolean;
   isSecondHalfOrOt?: boolean;
   isBuzzerBeater?: boolean;
   isClutch?: boolean;
@@ -634,6 +635,7 @@ export interface RecordBookGame {
   opponentScore: number;
   isConf?: boolean;
   note?: string;
+  highlight?: GameHighlight | null;
 }
 
 export interface RecordBookSeason {

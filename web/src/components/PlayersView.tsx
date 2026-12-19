@@ -12,9 +12,11 @@ import type {
   CurrentRosterPayload,
   DeepAnalyticsPayload,
   GameRecord,
+  HistoricalRecordBookPayload,
   PlayerDataCompleteness,
   PlayerSummary,
 } from '../types';
+import { mergeHighlightedRecordBookGames } from './MediaView';
 
 type SortKey = 'first3Count' | 'player' | 'winPct' | 'avgElapsedSec' | 'fastestSec';
 type CareerSortKey =
@@ -33,6 +35,7 @@ interface PlayersViewProps {
   games: GameRecord[];
   currentRoster?: CurrentRosterPayload;
   deepAnalytics?: DeepAnalyticsPayload;
+  historicalRecordBook?: HistoricalRecordBookPayload;
   mode?: PlayerTabMode;
   onModeChange?: (mode: PlayerTabMode) => void;
   onSelectPlayer: (player: string) => void;
@@ -43,12 +46,17 @@ export function PlayersView({
   games,
   currentRoster,
   deepAnalytics,
+  historicalRecordBook,
   mode: controlledMode,
   onModeChange,
   onSelectPlayer,
   onSelectGame,
 }: PlayersViewProps) {
-  const players = useMemo(() => computePlayerSummaries(games), [games]);
+  const allGames = useMemo(
+    () => mergeHighlightedRecordBookGames(games, historicalRecordBook),
+    [games, historicalRecordBook],
+  );
+  const players = useMemo(() => computePlayerSummaries(allGames), [allGames]);
   const rosterLookup = useMemo(() => buildRosterLookup(currentRoster), [currentRoster]);
   const rosterSeason = currentRoster?.season ?? '2026-27';
 

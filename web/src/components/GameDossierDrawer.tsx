@@ -325,7 +325,13 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
                           color: 'hsl(145 65% 68%)',
                         }}
                       >
-                        {vs.goAhead ? 'Go-Ahead 3PT' : vs.gameTying ? 'Game-Tying 3PT' : 'Verified 3PT'}
+                        {vs.isFirst3pt
+                          ? '1st 3PT of Game'
+                          : vs.goAhead
+                            ? 'Go-Ahead 3PT'
+                            : vs.gameTying
+                              ? 'Game-Tying 3PT'
+                              : 'Verified 3PT'}
                       </span>
                       <button
                         type="button"
@@ -407,10 +413,11 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
                     >
                       {game.first3ptPlayer}
                     </button>{' '}
-                    {game.pbpAvailable && game.first3ptElapsedSec !== null ? (
+                    {game.first3ptElapsedSec !== null && game.first3ptClock ? (
                       <>
                         ({formatPeriodLabel(game.first3ptPeriod)}, <span className="mono">{game.first3ptClock}</span> ·{' '}
-                        <span className="mono">{formatElapsed(game.first3ptElapsedSec)}</span> elapsed)
+                        <span className="mono">{formatElapsed(game.first3ptElapsedSec)}</span> elapsed
+                        {!game.pbpAvailable ? ' · video verified' : ''})
                       </>
                     ) : (
                       '(sole Oakland 3PT scorer in box score · clock time unavailable)'

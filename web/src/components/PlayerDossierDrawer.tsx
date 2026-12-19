@@ -9,8 +9,9 @@ import {
   formatRosterMeta,
   formatScore,
 } from '../analytics';
-import type { CurrentRosterPayload, DeepAnalyticsPayload, GameRecord } from '../types';
+import type { CurrentRosterPayload, DeepAnalyticsPayload, GameRecord, HistoricalRecordBookPayload } from '../types';
 import { CourtShotChart, type PlottedShot } from './CourtShotChart';
+import { mergeHighlightedRecordBookGames } from './MediaView';
 
 interface PlayerGameLine {
   game: GameRecord;
@@ -38,6 +39,7 @@ interface PlayerDossierDrawerProps {
   games: GameRecord[];
   currentRoster?: CurrentRosterPayload;
   deepAnalytics?: DeepAnalyticsPayload;
+  historicalRecordBook?: HistoricalRecordBookPayload;
   onClose: () => void;
   onSelectGame: (game: GameRecord) => void;
 }
@@ -47,11 +49,17 @@ export function PlayerDossierDrawer({
   games,
   currentRoster,
   deepAnalytics,
+  historicalRecordBook,
   onClose,
   onSelectGame,
 }: PlayerDossierDrawerProps) {
   const [logMode, setLogMode] = useState<'all' | 'first3'>('all');
   const [copied, setCopied] = useState(false);
+
+  const allGames = useMemo(
+    () => mergeHighlightedRecordBookGames(games, historicalRecordBook),
+    [games, historicalRecordBook],
+  );
 
   useEffect(() => {
     setLogMode('all');
@@ -67,8 +75,8 @@ export function PlayerDossierDrawer({
 
   const first3Summary = useMemo(() => {
     if (!targetKey) return null;
-    return computePlayerSummaries(games).find((p) => canonicalPlayerKey(p.player) === targetKey) ?? null;
-  }, [targetKey, games]);
+    return computePlayerSummaries(allGames).find((p) => canonicalPlayerKey(p.player) === targetKey) ?? null;
+  }, [targetKey, allGames]);
 
   const careerStats = useMemo(() => {
     if (!targetKey || !deepAnalytics) return null;
@@ -78,7 +86,7 @@ export function PlayerDossierDrawer({
   const playerGameLines = useMemo<PlayerGameLine[]>(() => {
     if (!targetKey) return [];
     const lines: PlayerGameLine[] = [];
-    for (const g of games) {
+    for (const g of allGames) {
       let made = 0;
       let attempts = 0;
       let assisted = 0;
@@ -125,7 +133,7 @@ export function PlayerDossierDrawer({
       }
     }
     return lines.sort((a, b) => b.game.gameDate.localeCompare(a.game.gameDate));
-  }, [targetKey, games]);
+  }, [targetKey, allGames]);
 
   const seasonBreakdown = useMemo<PlayerSeasonLine[]>(() => {
     const map = new Map<string, PlayerSeasonLine>();
@@ -687,7 +695,7 @@ export function PlayerDossierDrawer({
                         <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                       </td>
                       <td className="num mono" style={{ fontWeight: 700, color: made >= 5 ? 'var(--accent-gold)' : 'var(--ink-primary)' }}>
-                        {made}–{attempts}
+                        {attempts > 0 ? `${made}–${attempts}` : isFirst3 ? '1+ (Video)' : '0–0'}
                       </td>
                       <td className="num mono" style={{ color: 'var(--ink-secondary)' }}>
                         {attempts > 0 ? `${pct.toFixed(1)}%` : '—'}

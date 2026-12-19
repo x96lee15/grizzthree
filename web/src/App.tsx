@@ -16,7 +16,7 @@ import { loadDataset, syncCurrentSeason } from './api';
 import { DeepAnalyticsView } from './components/DeepAnalyticsView';
 import { GameDossierDrawer } from './components/GameDossierDrawer';
 import { GameLogTable } from './components/GameLogTable';
-import { MediaView } from './components/MediaView';
+import { MediaView, recordBookGameToSyntheticRecord } from './components/MediaView';
 import { NcaaStreaksView } from './components/NcaaStreaksView';
 import { PlayerDossierDrawer } from './components/PlayerDossierDrawer';
 import { PlayersView } from './components/PlayersView';
@@ -145,16 +145,21 @@ function parseRouteFromPath(pathname: string): RouteState {
   return base;
 }
 
-function resolveGameFromParam(games: GameRecord[], rawParam: string | null): GameRecord | null {
+function resolveGameFromParam(payload: DatasetPayload, rawParam: string | null): GameRecord | null {
   if (!rawParam) return null;
   const param = rawParam.trim();
   if (!param) return null;
-  return (
-    games.find((g) => `${g.gameDate}_${g.gameId}` === param) ??
-    games.find((g) => g.gameDate === param) ??
-    games.find((g) => g.gameId === param) ??
-    null
-  );
+  const fromGames =
+    payload.games.find((g) => `${g.gameDate}_${g.gameId}` === param) ??
+    payload.games.find((g) => g.gameDate === param) ??
+    payload.games.find((g) => g.gameId === param) ??
+    null;
+  if (fromGames) return fromGames;
+  for (const s of payload.historicalRecordBook?.seasons ?? []) {
+    const rb = s.games.find((g) => g.gameDate === param || `rb_${g.gameDate}` === param);
+    if (rb && rb.highlight) return recordBookGameToSyntheticRecord(s.season, rb);
+  }
+  return null;
 }
 
 function resolvePlayerFromParam(payload: DatasetPayload, rawParam: string | null): string | null {
@@ -311,7 +316,7 @@ export default function App() {
       const gameParam = sp.get('game');
       const playerParam = sp.get('player');
       if (gameParam) {
-        const foundGame = resolveGameFromParam(payload.games, gameParam);
+        const foundGame = resolveGameFromParam(payload, gameParam);
         setSelectedPlayer(null);
         setSelectedGame(foundGame);
       } else if (playerParam) {
@@ -858,6 +863,7 @@ export default function App() {
                 games={payload.games}
                 currentRoster={payload.currentRoster}
                 deepAnalytics={payload.deepAnalytics}
+                historicalRecordBook={payload.historicalRecordBook}
                 mode={route.playersSub}
                 onModeChange={(playersSub) => navigateRoute({ tab: 'players', playersSub })}
                 onSelectPlayer={openPlayerDossier}
@@ -878,6 +884,7 @@ export default function App() {
             {tab === 'media' && (
               <MediaView
                 games={payload.games}
+                historicalRecordBook={payload.historicalRecordBook}
                 onSelectGame={openGameDossier}
               />
             )}
@@ -906,6 +913,7 @@ export default function App() {
         games={payload?.games ?? []}
         currentRoster={payload?.currentRoster}
         deepAnalytics={payload?.deepAnalytics}
+        historicalRecordBook={payload?.historicalRecordBook}
         onClose={closeDossiers}
         onSelectGame={openGameDossier}
       />

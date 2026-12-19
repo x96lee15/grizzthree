@@ -1,7 +1,67 @@
 import { ExternalLink, Film, Newspaper, Play, Search, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { formatScore } from '../analytics';
-import type { GameRecord } from '../types';
+import type { GameRecord, HistoricalRecordBookPayload, RecordBookGame } from '../types';
+
+export function recordBookGameToSyntheticRecord(season: string, g: RecordBookGame): GameRecord {
+  const first3Shot = g.highlight?.verifiedShots?.find((s) => s.isFirst3pt) ?? null;
+  let first3ElapsedSec: number | null = null;
+  if (first3Shot?.period === 1 && first3Shot.clock) {
+    const m = first3Shot.clock.match(/(\d+):(\d{2})/);
+    if (m) {
+      first3ElapsedSec = Math.max(0, 1200 - (Number(m[1]) * 60 + Number(m[2])));
+    }
+  }
+  return {
+    season,
+    gameDate: g.gameDate,
+    gameId: `rb_${g.gameDate}`,
+    location: g.location,
+    opponent: g.opponent,
+    opponentRank: g.opponentRank ?? null,
+    result: g.result,
+    oaklandScore: g.oaklandScore,
+    opponentScore: g.opponentScore,
+    oakland3pm: null,
+    oakland3pa: null,
+    oakland3pPct: null,
+    opponent3pm: null,
+    opponent3pa: null,
+    first3ptPlayer: first3Shot?.player ?? null,
+    first3ptPeriod: first3Shot?.period != null ? String(first3Shot.period) : null,
+    first3ptClock: first3Shot ? first3Shot.exactClock || first3Shot.clock : null,
+    first3ptElapsedSec: first3ElapsedSec,
+    opponentFirst3ptPlayer: null,
+    opponentFirst3ptPeriod: null,
+    opponentFirst3ptClock: null,
+    maxConsecutive3pm: null,
+    maxConsecutive3pmWindow: null,
+    maxConsecutive3pMiss: null,
+    maxConsecutive3pMissWindow: null,
+    pbpAvailable: false,
+    boxscoreUrl: null,
+    notes: g.note ?? null,
+    highlight: g.highlight ?? null,
+    threePtEvents: [],
+  };
+}
+
+export function mergeHighlightedRecordBookGames(
+  games: GameRecord[],
+  historicalRecordBook?: HistoricalRecordBookPayload,
+): GameRecord[] {
+  if (!historicalRecordBook?.seasons?.length) return games;
+  const seenDates = new Set(games.map((g) => g.gameDate));
+  const extras: GameRecord[] = [];
+  for (const s of historicalRecordBook.seasons) {
+    for (const rbg of s.games) {
+      if (!rbg.highlight || !rbg.gameDate || seenDates.has(rbg.gameDate)) continue;
+      extras.push(recordBookGameToSyntheticRecord(s.season, rbg));
+      seenDates.add(rbg.gameDate);
+    }
+  }
+  return extras.length > 0 ? [...games, ...extras] : games;
+}
 
 export function hasVideoMedia(g: GameRecord): boolean {
   return Boolean(g.highlight?.youtubeId || g.highlight?.videoUrl);
@@ -19,18 +79,30 @@ type MediaFilter = 'all' | 'video' | 'scans';
 
 interface MediaViewProps {
   games: GameRecord[];
+  historicalRecordBook?: HistoricalRecordBookPayload;
   onSelectGame: (game: GameRecord) => void;
 }
 
-export function MediaView({ games, onSelectGame }: MediaViewProps) {
+export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaViewProps) {
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
   const [seasonFilter, setSeasonFilter] = useState<string>('All');
   const [search, setSearch] = useState('');
 
-  const mediaGames = useMemo(
-    () => games.filter(hasAnyMedia).sort((a, b) => b.gameDate.localeCompare(a.gameDate)),
-    [games],
-  );
+  const mediaGames = useMemo(() => {
+    const out: GameRecord[] = games.filter(hasAnyMedia);
+    const seenDates = new Set(out.map((g) => g.gameDate));
+    for (const s of historicalRecordBook?.seasons ?? []) {
+      for (const rbg of s.games) {
+        if (!rbg.highlight || !rbg.gameDate || seenDates.has(rbg.gameDate)) continue;
+        const synth = recordBookGameToSyntheticRecord(s.season, rbg);
+        if (hasAnyMedia(synth)) {
+          out.push(synth);
+          seenDates.add(rbg.gameDate);
+        }
+      }
+    }
+    return out.sort((a, b) => b.gameDate.localeCompare(a.gameDate));
+  }, [games, historicalRecordBook]);
 
   const videoGames = useMemo(() => mediaGames.filter(hasVideoMedia), [mediaGames]);
   const scanGames = useMemo(() => mediaGames.filter(hasBoxscoreScan), [mediaGames]);
@@ -263,8 +335,8 @@ export function MediaView({ games, onSelectGame }: MediaViewProps) {
                       }}
                     >
                       <span className="mono" style={{ color: 'hsl(220 12% 84%)' }}>
-                        {g.result} {formatScore(g.oaklandScore, g.opponentScore)} vs. {g.opponent} ·{' '}
-                        {g.oakland3pm ?? '—'}–{g.oakland3pa ?? '—'} 3PT
+                        {g.result} {formatScore(g.oaklandScore, g.opponentScore)} vs. {g.opponent}
+                        {g.oakland3pm !== null ? ` · ${g.oakland3pm}–${g.oakland3pa ?? '?'} 3PT` : ''}
                       </span>
                       {hl.videoUrl && (
                         <a
@@ -419,8 +491,9 @@ export function MediaView({ games, onSelectGame }: MediaViewProps) {
                       <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                     </td>
                     <td className="num mono" style={{ fontWeight: 700 }}>
-                      {g.oakland3pm ?? '—'}
-                      {g.oakland3pa !== null ? `–${g.oakland3pa}` : ' made'}
+                      {g.oakland3pm !== null
+                        ? `${g.oakland3pm}${g.oakland3pa !== null ? `–${g.oakland3pa}` : ' made'}`
+                        : '—'}
                     </td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>

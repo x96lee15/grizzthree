@@ -1433,6 +1433,10 @@ def export_web_dataset(
             g_cnt = rb_s.get("gamesPlayed") or len(rb_s.get("games") or [])
             if isinstance(g_cnt, int) and g_cnt > 0:
                 official_season_game_counts[s_lbl] = g_cnt
+        for rb_g in rb_s.get("games") or []:
+            rb_date = str(rb_g.get("gameDate") or "").strip()
+            if rb_date and rb_date in game_highlights_map:
+                rb_g["highlight"] = game_highlights_map[rb_date]
     deep_analytics = compute_deep_analytics(
         rows,
         events_map,
