@@ -10,7 +10,12 @@ import {
 } from '../analytics';
 import { getLogoEraForSeason } from '../logos';
 import type { CurrentRosterPayload, GameRecord, HistoricalRecordBookPayload } from '../types';
-import { hasAnyMedia, hasBoxscoreScan, recordBookGameToSyntheticRecord } from './MediaView';
+import {
+  hasAnyMedia,
+  hasBoxscoreScan,
+  mergeHighlightedRecordBookGames,
+  recordBookGameToSyntheticRecord,
+} from './MediaView';
 import { SeasonLogoMark } from './SeasonLogoMark';
 
 type SortKey =
@@ -149,7 +154,9 @@ export function GameLogTable({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = games.filter((g) => {
+    const sourceGames =
+      special === 'media' ? mergeHighlightedRecordBookGames(games, historicalRecordBook) : games;
+    const list = sourceGames.filter((g) => {
       if (seasonFilter !== 'All' && g.season !== seasonFilter) return false;
       if (location !== 'All' && g.location !== location) return false;
       if (result !== 'All' && g.result !== result) return false;
@@ -171,7 +178,9 @@ export function GameLogTable({
         g.opponent.toLowerCase().includes(q) ||
         (g.first3ptPlayer?.toLowerCase().includes(q) ?? false) ||
         g.gameDate.includes(q) ||
-        g.season.includes(q)
+        g.season.includes(q) ||
+        (g.sourceLabel?.toLowerCase().includes(q) ?? false) ||
+        (g.highlight?.title.toLowerCase().includes(q) ?? false)
       );
     });
 
@@ -202,7 +211,7 @@ export function GameLogTable({
       };
       return (numVal(a) - numVal(b)) * dir;
     });
-  }, [games, seasonFilter, location, result, special, search, sortKey, sortDir]);
+  }, [games, historicalRecordBook, seasonFilter, location, result, special, search, sortKey, sortDir]);
 
   const visible = filtered.slice(0, pageSize);
 
@@ -826,15 +835,24 @@ export function GameLogTable({
                           >
                             {g.first3ptPlayer}
                           </button>
-                          {!g.pbpAvailable && (
-                            <span
-                              className="badge neutral"
-                              style={{ fontSize: 10 }}
-                              title="Inferred from box score (sole Oakland 3PT scorer — clock time unavailable)"
-                            >
-                              Box
-                            </span>
-                          )}
+                          {!g.pbpAvailable &&
+                            (g.first3ptElapsedSec !== null && (g.highlight?.youtubeId || g.highlight?.videoUrl) ? (
+                              <span
+                                className="badge gold"
+                                style={{ fontSize: 10 }}
+                                title="First 3-pointer verified from archival broadcast video"
+                              >
+                                Video
+                              </span>
+                            ) : (
+                              <span
+                                className="badge neutral"
+                                style={{ fontSize: 10 }}
+                                title="Inferred from box score (sole Oakland 3PT scorer — clock time unavailable)"
+                              >
+                                Box
+                              </span>
+                            ))}
                           {rosterLookup.has(canonicalPlayerKey(g.first3ptPlayer)) && (
                             <span
                               className="badge gold"
@@ -846,12 +864,20 @@ export function GameLogTable({
                           )}
                         </span>
                       ) : (
-                        <span style={{ color: 'var(--ink-muted)' }}>Box score only</span>
+                        <span style={{ color: 'var(--ink-muted)' }}>
+                          {g.oakland3pm !== null ? 'Box score only' : 'Record book'}
+                        </span>
                       )}
                     </td>
                     <td className="num mono">
-                      {g.pbpAvailable && g.first3ptElapsedSec !== null ? (
-                        <span title={`${formatElapsed(g.first3ptElapsedSec)} elapsed`}>
+                      {g.first3ptElapsedSec !== null && g.first3ptClock ? (
+                        <span
+                          title={
+                            g.pbpAvailable
+                              ? `${formatElapsed(g.first3ptElapsedSec)} elapsed`
+                              : `${formatElapsed(g.first3ptElapsedSec)} elapsed (verified from archival broadcast video)`
+                          }
+                        >
                           <span
                             className={`badge ${g.first3ptPeriod === '1' ? 'neutral' : 'warn'}`}
                             style={{ marginRight: 6 }}

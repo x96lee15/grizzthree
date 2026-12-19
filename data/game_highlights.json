@@ -56,6 +56,62 @@
       ]
     },
     {
+      "gameDate": "1996-03-02",
+      "badge": "Full Game · 1995–96",
+      "title": "Lake Superior State at Oakland University — GLIAC Tournament Broadcast",
+      "summary": "Full TCI Sports local cable broadcast of the high-scoring 1996 GLIAC Tournament game at Lepley Sports Center, where Lake Superior State edged Oakland 106–102 on March 2, 1996. Dan Buza hit Oakland's first 3-pointer of the game with ~19:17 remaining in the 1st half.",
+      "youtubeId": "IAApL-QUD6E",
+      "videoUrl": "https://www.youtube.com/watch?v=IAApL-QUD6E",
+      "videoTitle": "TCI Sports College Basketball Lake Superior at Oakland - March 2, 1996",
+      "verifiedShots": [
+        {
+          "player": "Dan Buza",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "19:17",
+          "exactClock": "~19:17",
+          "assistedBy": null,
+          "goAhead": false,
+          "gameTying": false,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": null,
+          "scoreAfter": null,
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
+    },
+    {
+      "gameDate": "1995-02-18",
+      "badge": "Full Game · 1994–95",
+      "title": "Lake Superior State at Oakland University — Full TCI Sports Broadcast",
+      "summary": "Full TCI Sports local cable broadcast of Division II Oakland's 105–100 GLIAC home shootout win over Lake Superior State at Lepley Sports Center on February 18, 1995. Craig Frohock hit Oakland's first 3-pointer of the game with ~16:51 remaining in the 1st half.",
+      "youtubeId": "xfkUFctLRRM",
+      "videoUrl": "https://www.youtube.com/watch?v=xfkUFctLRRM",
+      "videoTitle": "TCI Sports College Basketball Lake Superior at Oakland - February 18, 1995",
+      "verifiedShots": [
+        {
+          "player": "Craig Frohock",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "16:51",
+          "exactClock": "~16:51",
+          "assistedBy": null,
+          "goAhead": false,
+          "gameTying": false,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": null,
+          "scoreAfter": null,
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
+    },
+    {
       "gameDate": "1995-01-28",
       "badge": "Full Game · 1994–95",
       "title": "Hillsdale at Oakland University — Full TCI Sports Broadcast",
@@ -70,6 +126,62 @@
           "periodLabel": "1H",
           "clock": "13:18",
           "exactClock": "~13:18",
+          "assistedBy": null,
+          "goAhead": false,
+          "gameTying": false,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": null,
+          "scoreAfter": null,
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
+    },
+    {
+      "gameDate": "1995-01-12",
+      "badge": "Full Game · 1994–95",
+      "title": "Wayne State at Oakland University — Full TCI Sports Broadcast",
+      "summary": "Full TCI Sports local cable broadcast of Wayne State's 92–83 GLIAC road win at Oakland's Lepley Sports Center on January 12, 1995 (YouTube title mislabels the year as 1996). Matt Stuck hit Oakland's first 3-pointer of the game with ~16:55 remaining in the 1st half.",
+      "youtubeId": "uIQukJTNtPQ",
+      "videoUrl": "https://www.youtube.com/watch?v=uIQukJTNtPQ",
+      "videoTitle": "TCI Sports College Basketball: Wayne State at Oakland University (Jan. 12, 1995)",
+      "verifiedShots": [
+        {
+          "player": "Matt Stuck",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "16:55",
+          "exactClock": "~16:55",
+          "assistedBy": null,
+          "goAhead": false,
+          "gameTying": false,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": null,
+          "scoreAfter": null,
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
+    },
+    {
+      "gameDate": "1993-01-14",
+      "badge": "Full Game · 1992–93",
+      "title": "Northwood at Oakland University — Full TCI Sports Broadcast",
+      "summary": "Full TCI Sports local cable broadcast of Division II Oakland's 96–65 GLIAC home win over Northwood at Lepley Sports Center on January 14, 1993. Ty McGregor hit Oakland's first 3-pointer of the game with ~17:22 remaining in the 1st half.",
+      "youtubeId": "PeJC0bETDfs",
+      "videoUrl": "https://www.youtube.com/watch?v=PeJC0bETDfs",
+      "videoTitle": "TCI Sports College Basketball Northwood at Oakland University - January 14, 1993",
+      "verifiedShots": [
+        {
+          "player": "Ty McGregor",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "17:22",
+          "exactClock": "~17:22",
           "assistedBy": null,
           "goAhead": false,
           "gameTying": false,
