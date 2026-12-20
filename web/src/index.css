@@ -776,6 +776,33 @@ select {
   background: var(--bg-hover);
 }
 
+/* Framed border around paired Streak vs. Streak rows in Recent Streak Watch Log */
+.data-table tbody tr.clash-pair-top td {
+  border-top: 2px solid hsl(265 55% 56%);
+  border-bottom: 1px dashed hsl(265 45% 84%);
+}
+
+.data-table tbody tr.clash-pair-bottom td {
+  border-bottom: 2px solid hsl(265 55% 56%);
+}
+
+.data-table tbody tr.clash-single td {
+  border-top: 2px solid hsl(265 55% 56%);
+  border-bottom: 2px solid hsl(265 55% 56%);
+}
+
+.data-table tbody tr.clash-pair-top td:first-child,
+.data-table tbody tr.clash-pair-bottom td:first-child,
+.data-table tbody tr.clash-single td:first-child {
+  border-left: 3px solid hsl(265 55% 56%);
+}
+
+.data-table tbody tr.clash-pair-top td:last-child,
+.data-table tbody tr.clash-pair-bottom td:last-child,
+.data-table tbody tr.clash-single td:last-child {
+  border-right: 2px solid hsl(265 55% 56%);
+}
+
 .table-footer {
   padding: 12px 18px;
   background: hsl(42 22% 97.5%);

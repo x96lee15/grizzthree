@@ -91,10 +91,15 @@ function findTrackedOpponent(
   return hit;
 }
 
+interface OrderedWatchRow {
+  item: NcaaRecentFeedItem;
+  clashRole: 'top' | 'bottom' | 'single' | null;
+}
+
 function orderStreakWatchFeed(
   items: NcaaRecentFeedItem[],
   lookup: Map<string, NcaaTrackedTeam>,
-): NcaaRecentFeedItem[] {
+): OrderedWatchRow[] {
   const byDate = new Map<string, NcaaRecentFeedItem[]>();
   for (const item of items) {
     const list = byDate.get(item.date);
@@ -104,12 +109,12 @@ function orderStreakWatchFeed(
 
   const streakCount = (school: string): number => lookup.get(normSchoolName(school))?.count ?? 0;
   const sortedDates = [...byDate.keys()].sort((a, b) => b.localeCompare(a));
-  const ordered: NcaaRecentFeedItem[] = [];
+  const ordered: OrderedWatchRow[] = [];
 
   for (const date of sortedDates) {
     const dayItems = byDate.get(date)!;
     const used = new Set<number>();
-    const units: Array<{ rows: NcaaRecentFeedItem[]; maxCount: number }> = [];
+    const units: Array<{ rows: OrderedWatchRow[]; maxCount: number }> = [];
 
     for (let i = 0; i < dayItems.length; i++) {
       if (used.has(i)) continue;
@@ -138,18 +143,27 @@ function orderStreakWatchFeed(
         const b = dayItems[partnerIdx];
         const aCnt = streakCount(a.school);
         const bCnt = streakCount(b.school);
-        const pair =
+        const [first, second] =
           bCnt > aCnt || (bCnt === aCnt && b.school.localeCompare(a.school) < 0) ? [b, a] : [a, b];
-        units.push({ rows: pair, maxCount: Math.max(aCnt, bCnt) });
+        units.push({
+          rows: [
+            { item: first, clashRole: 'top' },
+            { item: second, clashRole: 'bottom' },
+          ],
+          maxCount: Math.max(aCnt, bCnt),
+        });
       } else {
-        units.push({ rows: [a], maxCount: streakCount(a.school) });
+        units.push({
+          rows: [{ item: a, clashRole: clashOpp ? 'single' : null }],
+          maxCount: streakCount(a.school),
+        });
       }
     }
 
     // Keep same-day rows cleanly ordered by longest streak first (with paired matchups glued together)
     units.sort(
       (u1, u2) =>
-        u2.maxCount - u1.maxCount || u1.rows[0].school.localeCompare(u2.rows[0].school),
+        u2.maxCount - u1.maxCount || u1.rows[0].item.school.localeCompare(u2.rows[0].item.school),
     );
     for (const u of units) {
       ordered.push(...u.rows);
@@ -624,17 +638,26 @@ export function NcaaStreaksView({
                 </tr>
               </thead>
               <tbody>
-                {displayedWatchFeed.map((item, idx) => {
+                {displayedWatchFeed.map(({ item, clashRole }, idx) => {
                   const clashOpp = findTrackedOpponent(item.opponent, item.school, trackedOpponentLookup);
                   const selfTeam = trackedOpponentLookup.get(normSchoolName(item.school));
+                  const rowClass =
+                    clashRole === 'top'
+                      ? 'clash-pair-top'
+                      : clashRole === 'bottom'
+                        ? 'clash-pair-bottom'
+                        : clashRole === 'single'
+                          ? 'clash-single'
+                          : undefined;
                   return (
                   <tr
                     key={`${item.school}-${item.date}-${idx}`}
+                    className={rowClass}
                     style={
                       item.isOakland
                         ? { background: 'var(--accent-gold-soft)' }
                         : clashOpp
-                          ? { background: 'hsl(265 65% 98%)', boxShadow: 'inset 3px 0 0 hsl(265 60% 52%)' }
+                          ? { background: 'hsl(265 65% 98%)' }
                           : undefined
                     }
                   >
