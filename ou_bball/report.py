@@ -1516,6 +1516,20 @@ def generate_reports(
             ncaa_cache_path=ncaa_cache_path,
             roster_cache_path=roster_cache_path,
         )
+        # Also publish an unlisted copy in web/public/ so GitHub Pages serves it
+        # at https://grizzthree.com/missing_boxscores_helper.html without linking it.
+        web_json_dir = os.path.dirname(os.path.abspath(web_json_path))
+        web_public_dir = (
+            os.path.dirname(web_json_dir)
+            if os.path.basename(web_json_dir).lower() == "data"
+            else web_json_dir
+        )
+        web_missing_helper_path = os.path.join(web_public_dir, "missing_boxscores_helper.html")
+        os.makedirs(web_public_dir, exist_ok=True)
+        with open(missing_helper_path, encoding="utf-8") as src, open(
+            web_missing_helper_path, "w", encoding="utf-8"
+        ) as dst:
+            dst.write(src.read())
 
     return GeneratedReports(
         markdown_path=md_path,

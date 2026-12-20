@@ -11,3 +11,4 @@ Thumbs.db
 build/
 reports/
 web/public/data/ou_3pt_data.json
+web/public/missing_boxscores_helper.html

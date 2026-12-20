@@ -414,6 +414,7 @@ class ReportGeneratorTests(unittest.TestCase):
             self.assertTrue(os.path.exists(res.markdown_path))
             self.assertTrue(os.path.exists(res.html_path))
             self.assertTrue(os.path.exists(web_json))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "missing_boxscores_helper.html")))
 
             with open(res.markdown_path, encoding="utf-8") as f:
                 md = f.read()
@@ -1274,6 +1275,7 @@ class CurrentRosterTests(unittest.TestCase):
 
         html_out = render_missing_boxscores_helper_html(payload)
         self.assertIn("Missing Box Scores Helper", html_out)
+        self.assertIn('content="noindex, nofollow"', html_out)
         self.assertIn("https://www.newspapers.com/search/results/?", html_out)
 
     def test_game_highlights_inject_video_verified_buzzer_and_clutch_shot(self) -> None:

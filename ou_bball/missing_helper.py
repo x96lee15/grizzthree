@@ -341,6 +341,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
 <title>GrizzThree — Missing Box Scores Newspapers.com Helper</title>
 <style>
   :root {{
