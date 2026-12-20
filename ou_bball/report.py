@@ -1348,6 +1348,9 @@ def export_web_dataset(
             rem = clock_to_seconds_remaining(ev.get("clock"))
             ob = ev.get("oak_score_before")
             opb = ev.get("opp_score_before")
+            if ev["side"] == "oakland" and ev["made"] and ob is not None and opb is not None:
+                item["oakScoreBefore"] = ob
+                item["oppScoreBefore"] = opb
             if isinstance(per, int) and per >= 2 and rem is not None and rem <= 300 and ob is not None and opb is not None and abs(ob - opb) <= 5:
                 item["clutch"] = True
             out.append(item)

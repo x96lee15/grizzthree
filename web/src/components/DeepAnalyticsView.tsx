@@ -917,7 +917,11 @@ export function DeepAnalyticsView({
               </div>
               <div className="summary-sub">
                 {specialtyVault.playerBursts[0]
-                  ? `${specialtyVault.playerBursts[0].player} in ${specialtyVault.playerBursts[0].durationFmt} vs ${specialtyVault.playerBursts[0].opponent}`
+                  ? `${specialtyVault.playerBursts[0].player} in ${specialtyVault.playerBursts[0].durationFmt} vs ${specialtyVault.playerBursts[0].opponent}${
+                      specialtyVault.playerBursts[0].scoreBefore && specialtyVault.playerBursts[0].scoreAfter
+                        ? ` · ${specialtyVault.playerBursts[0].scoreBefore} → ${specialtyVault.playerBursts[0].scoreAfter}`
+                        : ''
+                    }`
                   : 'Single player within 5:00'}
               </div>
             </div>
@@ -928,7 +932,11 @@ export function DeepAnalyticsView({
               </div>
               <div className="summary-sub">
                 {specialtyVault.teamBursts[0]
-                  ? `in ${specialtyVault.teamBursts[0].durationFmt} vs ${specialtyVault.teamBursts[0].opponent} (${specialtyVault.teamBursts[0].season})`
+                  ? `in ${specialtyVault.teamBursts[0].durationFmt} vs ${specialtyVault.teamBursts[0].opponent} (${specialtyVault.teamBursts[0].season})${
+                      specialtyVault.teamBursts[0].scoreBefore && specialtyVault.teamBursts[0].scoreAfter
+                        ? ` · ${specialtyVault.teamBursts[0].scoreBefore} → ${specialtyVault.teamBursts[0].scoreAfter}`
+                        : ''
+                    }`
                   : 'Team makes within 5:00'}
               </div>
             </div>
@@ -1059,7 +1067,9 @@ export function DeepAnalyticsView({
                   <thead>
                     <tr>
                       <th className="num">3PM</th>
-                      <th>Span</th>
+                      <th title="Duration, clock span, and Oakland–Opponent score before 1st 3 → after final 3">
+                        Span
+                      </th>
                       <th>Player</th>
                       <th>Game</th>
                     </tr>
@@ -1074,11 +1084,37 @@ export function DeepAnalyticsView({
                         <td className="num mono" style={{ fontWeight: 800, color: 'var(--accent-gold)' }}>
                           {b.count}
                         </td>
-                        <td className="mono" style={{ fontSize: 12 }}>
-                          <strong>{b.durationFmt}</strong>
-                          <span style={{ display: 'block', fontSize: 10.5, color: 'var(--ink-muted)' }}>
+                        <td style={{ fontSize: 12 }}>
+                          <strong className="mono">{b.durationFmt}</strong>
+                          <span className="mono" style={{ display: 'block', fontSize: 10.5, color: 'var(--ink-muted)' }}>
                             {b.window}
                           </span>
+                          {b.scoreBefore && b.scoreAfter && (
+                            <span
+                              className="mono"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                marginTop: 2,
+                                fontSize: 11,
+                                fontWeight: 600,
+                                color: 'var(--ink-primary)',
+                                whiteSpace: 'nowrap',
+                              }}
+                              title="Oakland–Opponent score before 1st 3 and after last 3 of the flurry"
+                            >
+                              {b.scoreBefore} <span style={{ color: 'var(--ink-muted)' }}>→</span> {b.scoreAfter}
+                              {b.marginSwing !== null && b.marginSwing !== undefined && (
+                                <span
+                                  className={`badge ${b.marginSwing > 0 ? 'win' : b.marginSwing < 0 ? 'loss' : 'neutral'}`}
+                                  style={{ fontSize: 9.5, padding: '1px 4px' }}
+                                >
+                                  {b.marginSwing > 0 ? `+${b.marginSwing}` : b.marginSwing}
+                                </span>
+                              )}
+                            </span>
+                          )}
                         </td>
                         <td>
                           <button
@@ -1128,7 +1164,9 @@ export function DeepAnalyticsView({
                   <thead>
                     <tr>
                       <th className="num">3PM</th>
-                      <th>Span</th>
+                      <th title="Duration, clock span, and Oakland–Opponent score before 1st 3 → after final 3">
+                        Span
+                      </th>
                       <th>Game</th>
                       <th>Shooters</th>
                     </tr>
@@ -1143,11 +1181,37 @@ export function DeepAnalyticsView({
                         <td className="num mono" style={{ fontWeight: 800, color: 'var(--accent-green)' }}>
                           {b.count}
                         </td>
-                        <td className="mono" style={{ fontSize: 12 }}>
-                          <strong>{b.durationFmt}</strong>
-                          <span style={{ display: 'block', fontSize: 10.5, color: 'var(--ink-muted)' }}>
+                        <td style={{ fontSize: 12 }}>
+                          <strong className="mono">{b.durationFmt}</strong>
+                          <span className="mono" style={{ display: 'block', fontSize: 10.5, color: 'var(--ink-muted)' }}>
                             {b.window}
                           </span>
+                          {b.scoreBefore && b.scoreAfter && (
+                            <span
+                              className="mono"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                marginTop: 2,
+                                fontSize: 11,
+                                fontWeight: 600,
+                                color: 'var(--ink-primary)',
+                                whiteSpace: 'nowrap',
+                              }}
+                              title="Oakland–Opponent score before 1st 3 and after last 3 of the barrage"
+                            >
+                              {b.scoreBefore} <span style={{ color: 'var(--ink-muted)' }}>→</span> {b.scoreAfter}
+                              {b.marginSwing !== null && b.marginSwing !== undefined && (
+                                <span
+                                  className={`badge ${b.marginSwing > 0 ? 'win' : b.marginSwing < 0 ? 'loss' : 'neutral'}`}
+                                  style={{ fontSize: 9.5, padding: '1px 4px' }}
+                                >
+                                  {b.marginSwing > 0 ? `+${b.marginSwing}` : b.marginSwing}
+                                </span>
+                              )}
+                            </span>
+                          )}
                         </td>
                         <td style={{ fontSize: 12 }}>
                           <strong>{b.opponent}</strong>

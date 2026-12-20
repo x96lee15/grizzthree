@@ -6,6 +6,8 @@ import type {
   PlayerSummary,
   RosterPlayer,
   SeasonSummary,
+  TeamGameMakeStreak,
+  ThreePtShotEvent,
   TimingBucket,
 } from './types';
 
@@ -297,12 +299,78 @@ export function computeSeasonSummaries(games: GameRecord[]): SeasonSummary[] {
   return out.sort((a, b) => b.season.localeCompare(a.season));
 }
 
+function extractMakeRunScoreShift(shots: ThreePtShotEvent[]): {
+  streak: number;
+  window: string | null;
+  scoreBefore: string | null;
+  scoreAfter: string | null;
+  marginSwing: number | null;
+} {
+  let best = 0;
+  let cur = 0;
+  let curStart = 0;
+  let bestStart = -1;
+  let bestEnd = -1;
+  for (let i = 0; i < shots.length; i++) {
+    if (shots[i].made) {
+      if (cur === 0) curStart = i;
+      cur++;
+      if (cur > best) {
+        best = cur;
+        bestStart = curStart;
+        bestEnd = i;
+      }
+    } else {
+      cur = 0;
+    }
+  }
+  if (bestStart < 0 || bestEnd < 0) {
+    return { streak: 0, window: null, scoreBefore: null, scoreAfter: null, marginSwing: null };
+  }
+  const s0 = shots[bestStart];
+  const s1 = shots[bestEnd];
+  const t0 = `${formatPeriodShort(String(s0.period))} ${s0.clock}`.trim();
+  const t1 = `${formatPeriodShort(String(s1.period))} ${s1.clock}`.trim();
+  const win = best > 1 ? `${t0} -> ${t1}` : t0;
+  const hasScore =
+    s0.oakScoreBefore !== undefined &&
+    s0.oppScoreBefore !== undefined &&
+    s1.oakScoreBefore !== undefined &&
+    s1.oppScoreBefore !== undefined;
+  if (!hasScore) {
+    return { streak: best, window: win, scoreBefore: null, scoreAfter: null, marginSwing: null };
+  }
+  const oakBefore = s0.oakScoreBefore!;
+  const oppBefore = s0.oppScoreBefore!;
+  const oakAfter = s1.oakScoreBefore! + 3;
+  const oppAfter = s1.oppScoreBefore!;
+  return {
+    streak: best,
+    window: win,
+    scoreBefore: `${oakBefore}–${oppBefore}`,
+    scoreAfter: `${oakAfter}–${oppAfter}`,
+    marginSwing: oakAfter - oppAfter - (oakBefore - oppBefore),
+  };
+}
+
 export function computeInGameStreaks(games: GameRecord[]) {
   const withPbp = games.filter((g) => g.pbpAvailable && !g.pbpScoringOnly);
 
-  const teamMakes = [...withPbp]
+  const teamMakes: TeamGameMakeStreak[] = [...withPbp]
     .filter((g) => (g.maxConsecutive3pm ?? 0) > 0)
-    .sort((a, b) => ((b.maxConsecutive3pm ?? 0) - (a.maxConsecutive3pm ?? 0)) || a.gameDate.localeCompare(b.gameDate));
+    .sort((a, b) => ((b.maxConsecutive3pm ?? 0) - (a.maxConsecutive3pm ?? 0)) || a.gameDate.localeCompare(b.gameDate))
+    .map((g) => {
+      const oakShots = g.threePtEvents.filter((e) => e.side === 'oakland');
+      const shift = extractMakeRunScoreShift(oakShots);
+      return {
+        game: g,
+        streak: g.maxConsecutive3pm ?? shift.streak,
+        window: g.maxConsecutive3pmWindow ?? shift.window,
+        scoreBefore: shift.scoreBefore,
+        scoreAfter: shift.scoreAfter,
+        marginSwing: shift.marginSwing,
+      };
+    });
 
   const teamMisses = [...withPbp]
     .filter((g) => (g.maxConsecutive3pMiss ?? 0) > 0)
@@ -321,25 +389,31 @@ export function computeInGameStreaks(games: GameRecord[]) {
     }
 
     for (const [player, shots] of byPlayer.entries()) {
-      let bestM = 0;
-      let curM = 0;
       let bestX = 0;
       let curX = 0;
       let made = 0;
       for (const s of shots) {
         if (s.made) {
           made++;
-          curM++;
-          if (curM > bestM) bestM = curM;
           curX = 0;
         } else {
           curX++;
           if (curX > bestX) bestX = curX;
-          curM = 0;
         }
       }
-      if (bestM >= 4) {
-        playerMakes.push({ player, streak: bestM, made, attempts: shots.length, game: g });
+      const makeShift = extractMakeRunScoreShift(shots);
+      if (makeShift.streak >= 4) {
+        playerMakes.push({
+          player,
+          streak: makeShift.streak,
+          made,
+          attempts: shots.length,
+          game: g,
+          window: makeShift.window,
+          scoreBefore: makeShift.scoreBefore,
+          scoreAfter: makeShift.scoreAfter,
+          marginSwing: makeShift.marginSwing,
+        });
       }
       if (bestX >= 6) {
         playerMisses.push({ player, streak: bestX, made, attempts: shots.length, game: g });

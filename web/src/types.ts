@@ -8,6 +8,8 @@ export interface ThreePtShotEvent {
   secondChance?: boolean;
   clutch?: boolean;
   fourPointPlay?: boolean;
+  oakScoreBefore?: number;
+  oppScoreBefore?: number;
 }
 
 export type ShotZoneKey = 'left_corner' | 'left_wing' | 'top' | 'right_wing' | 'right_corner';
@@ -126,12 +128,25 @@ export interface GameRecord {
   boxscorePlayer3pt?: { player: string; made: number; attempts: number }[];
 }
 
+export interface TeamGameMakeStreak {
+  game: GameRecord;
+  streak: number;
+  window: string | null;
+  scoreBefore: string | null;
+  scoreAfter: string | null;
+  marginSwing: number | null;
+}
+
 export interface PlayerGameStreak {
   player: string;
   streak: number;
   made: number;
   attempts: number;
   game: GameRecord;
+  window?: string | null;
+  scoreBefore?: string | null;
+  scoreAfter?: string | null;
+  marginSwing?: number | null;
 }
 
 export interface ThreePointStreak {
@@ -466,6 +481,9 @@ export interface TeamBurstItem {
   durationSec: number;
   durationFmt: string;
   window: string;
+  scoreBefore?: string | null;
+  scoreAfter?: string | null;
+  marginSwing?: number | null;
   shooters: Array<{ player: string; count: number }>;
   gameDate: string;
   gameId: string;
@@ -481,6 +499,9 @@ export interface PlayerBurstItem {
   durationSec: number;
   durationFmt: string;
   window: string;
+  scoreBefore?: string | null;
+  scoreAfter?: string | null;
+  marginSwing?: number | null;
   gameDate: string;
   gameId: string;
   season: string;

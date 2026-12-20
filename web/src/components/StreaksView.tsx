@@ -8,6 +8,42 @@ interface StreaksViewProps {
   onSelectPlayer: (player: string) => void;
 }
 
+function renderScoreShiftInline(
+  scoreBefore: string | null | undefined,
+  scoreAfter: string | null | undefined,
+  marginSwing: number | null | undefined,
+) {
+  if (!scoreBefore || !scoreAfter) return null;
+  const swingCls =
+    marginSwing !== null && marginSwing !== undefined
+      ? marginSwing > 0
+        ? 'win'
+        : marginSwing < 0
+          ? 'loss'
+          : 'neutral'
+      : 'neutral';
+  const swingText =
+    marginSwing !== null && marginSwing !== undefined
+      ? `${marginSwing > 0 ? '+' : ''}${marginSwing}`
+      : null;
+
+  return (
+    <div
+      title="Oakland–Opponent score right before the 1st made 3 and right after the final made 3 of the streak"
+      style={{ marginTop: 2, whiteSpace: 'nowrap' }}
+    >
+      <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-primary)' }}>
+        {scoreBefore} <span style={{ color: 'var(--ink-muted)' }}>→</span> {scoreAfter}
+      </span>
+      {swingText && (
+        <span className={`badge ${swingCls}`} style={{ marginLeft: 4, fontSize: 9.5, padding: '1px 4px' }}>
+          {swingText}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksViewProps) {
   const streaks = useMemo(() => computeInGameStreaks(games), [games]);
 
@@ -29,17 +65,21 @@ export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksView
         <div
           className="summary-cell"
           style={{ cursor: 'pointer' }}
-          onClick={() => topTeamMake && onSelectGame(topTeamMake)}
+          onClick={() => topTeamMake && onSelectGame(topTeamMake.game)}
         >
           <div className="summary-label">Team Hot Streak (Game)</div>
           <div className="summary-value">
             <span className="mono" style={{ color: 'var(--accent-green)' }}>
-              {topTeamMake?.maxConsecutive3pm ?? '—'} straight
+              {topTeamMake?.streak ?? '—'} straight
             </span>
           </div>
           <div className="summary-sub">
             {topTeamMake
-              ? `${topTeamMake.gameDate} vs ${topTeamMake.opponent} (${topTeamMake.maxConsecutive3pmWindow})`
+              ? `${topTeamMake.game.gameDate} vs ${topTeamMake.game.opponent}${
+                  topTeamMake.scoreBefore && topTeamMake.scoreAfter
+                    ? ` · ${topTeamMake.scoreBefore} → ${topTeamMake.scoreAfter}`
+                    : ''
+                } (${topTeamMake.window})`
               : '—'}
           </div>
         </div>
@@ -80,7 +120,11 @@ export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksView
           </div>
           <div className="summary-sub">
             {topPlayerMake
-              ? `${topPlayerMake.player} (${topPlayerMake.made}-${topPlayerMake.attempts}) vs ${topPlayerMake.game.opponent}`
+              ? `${topPlayerMake.player} (${topPlayerMake.made}-${topPlayerMake.attempts}) vs ${topPlayerMake.game.opponent}${
+                  topPlayerMake.scoreBefore && topPlayerMake.scoreAfter
+                    ? ` · ${topPlayerMake.scoreBefore} → ${topPlayerMake.scoreAfter}`
+                    : ''
+                }`
               : '—'}
           </div>
         </div>
@@ -126,31 +170,37 @@ export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksView
                   <th>Opponent</th>
                   <th>Score</th>
                   <th className="num">3PT</th>
-                  <th>Window</th>
+                  <th title="Clock span and Oakland–Opponent score before 1st made 3 → after last made 3">
+                    Window
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {streaks.teamMakes.map((g) => (
-                  <tr key={`${g.gameDate}-${g.gameId}`} className="clickable" onClick={() => onSelectGame(g)}>
-                    <td className="num mono">
-                      <span className="badge win">+{g.maxConsecutive3pm}</span>
-                    </td>
-                    <td className="mono">{g.gameDate}</td>
-                    <td style={{ fontWeight: 700 }}>{g.opponent}</td>
-                    <td className="mono">
-                      <span className={`badge ${g.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 5 }}>
-                        {g.result}
-                      </span>
-                      {formatScore(g.oaklandScore, g.opponentScore)}
-                    </td>
-                    <td className="num mono">
-                      {g.oakland3pm}-{g.oakland3pa}
-                    </td>
-                    <td className="mono" style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
-                      {g.maxConsecutive3pmWindow}
-                    </td>
-                  </tr>
-                ))}
+                {streaks.teamMakes.map((t) => {
+                  const g = t.game;
+                  return (
+                    <tr key={`${g.gameDate}-${g.gameId}`} className="clickable" onClick={() => onSelectGame(g)}>
+                      <td className="num mono">
+                        <span className="badge win">+{t.streak}</span>
+                      </td>
+                      <td className="mono">{g.gameDate}</td>
+                      <td style={{ fontWeight: 700 }}>{g.opponent}</td>
+                      <td className="mono" style={{ whiteSpace: 'nowrap' }}>
+                        <span className={`badge ${g.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 5 }}>
+                          {g.result}
+                        </span>
+                        {formatScore(g.oaklandScore, g.opponentScore)}
+                      </td>
+                      <td className="num mono">
+                        {g.oakland3pm}-{g.oakland3pa}
+                      </td>
+                      <td style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                        <div className="mono">{t.window}</div>
+                        {renderScoreShiftInline(t.scoreBefore, t.scoreAfter, t.marginSwing)}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -217,9 +267,11 @@ export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksView
                 <tr>
                   <th className="num">Run</th>
                   <th>Player</th>
-                  <th>Date</th>
-                  <th>Opponent</th>
-                  <th className="num">Player 3PT</th>
+                  <th>Game</th>
+                  <th className="num">3PT</th>
+                  <th title="Clock span and Oakland–Opponent score before 1st made 3 → after last made 3">
+                    Window
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -251,10 +303,18 @@ export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksView
                         {s.player}
                       </button>
                     </td>
-                    <td className="mono">{s.game.gameDate}</td>
-                    <td style={{ fontWeight: 600 }}>{s.game.opponent}</td>
+                    <td style={{ fontSize: 12 }}>
+                      <strong style={{ fontWeight: 600 }}>{s.game.opponent}</strong>
+                      <span className="mono" style={{ display: 'block', fontSize: 11, color: 'var(--ink-muted)' }}>
+                        {s.game.gameDate}
+                      </span>
+                    </td>
                     <td className="num mono">
                       {s.made}–{s.attempts}
+                    </td>
+                    <td style={{ fontSize: 11, color: 'var(--ink-secondary)' }}>
+                      {s.window && <div className="mono">{s.window}</div>}
+                      {renderScoreShiftInline(s.scoreBefore, s.scoreAfter, s.marginSwing)}
                     </td>
                   </tr>
                 ))}

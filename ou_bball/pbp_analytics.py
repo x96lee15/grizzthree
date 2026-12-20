@@ -802,7 +802,7 @@ def compute_deep_analytics(
 
         # Track Oakland's made 3PT elapsed timestamps for clock-time drought & 5-minute burst calculations
         made_timestamps: list[tuple[int, str]] = []
-        made_with_player: list[tuple[int, str, str]] = []
+        made_with_player: list[tuple[int, str, str, Optional[int], Optional[int]]] = []
         max_period_seen = 2
         per_game_player: dict[str, dict[str, int]] = {}
 
@@ -832,7 +832,7 @@ def compute_deep_analytics(
                 if elapsed is not None:
                     ts_lbl = f"{_fmt_period_short(period)} {clock}"
                     made_timestamps.append((elapsed, ts_lbl))
-                    made_with_player.append((elapsed, ts_lbl, player))
+                    made_with_player.append((elapsed, ts_lbl, player, oak_b, opp_b))
 
                 if ev.get("four_point_play") and player != "Team":
                     four_point_play_counts[player] += 1
@@ -1163,7 +1163,7 @@ def compute_deep_analytics(
             made_with_player.sort(key=lambda x: x[0])
             best_t_cnt = 0
             best_t_dur = 9999
-            best_t_slice: list[tuple[int, str, str]] = []
+            best_t_slice: list[tuple[int, str, str, Optional[int], Optional[int]]] = []
             for a_idx in range(len(made_with_player)):
                 b_idx = a_idx
                 while b_idx + 1 < len(made_with_player) and made_with_player[b_idx + 1][0] - made_with_player[a_idx][0] <= 300:
@@ -1176,12 +1176,23 @@ def compute_deep_analytics(
                     best_t_slice = made_with_player[a_idx : b_idx + 1]
             if best_t_cnt >= 6 and best_t_slice:
                 shooter_cnts = collections.Counter(x[2] for x in best_t_slice if x[2] != "Team")
+                t_ob0, t_op0 = best_t_slice[0][3], best_t_slice[0][4]
+                t_ob1, t_op1 = best_t_slice[-1][3], best_t_slice[-1][4]
+                t_has_sc = (
+                    t_ob0 is not None
+                    and t_op0 is not None
+                    and t_ob1 is not None
+                    and t_op1 is not None
+                )
                 team_bursts.append(
                     {
                         "count": best_t_cnt,
                         "durationSec": best_t_dur,
                         "durationFmt": _fmt_elapsed(best_t_dur),
                         "window": f"{best_t_slice[0][1]} -> {best_t_slice[-1][1]}",
+                        "scoreBefore": f"{t_ob0}–{t_op0}" if t_has_sc else None,
+                        "scoreAfter": f"{t_ob1 + 3}–{t_op1}" if t_has_sc else None,
+                        "marginSwing": ((t_ob1 + 3 - t_op1) - (t_ob0 - t_op0)) if t_has_sc else None,
                         "shooters": [
                             {"player": sh, "count": sc}
                             for sh, sc in shooter_cnts.most_common()
@@ -1195,14 +1206,14 @@ def compute_deep_analytics(
                     }
                 )
 
-            by_shooter: dict[str, list[tuple[int, str]]] = {}
-            for el_s, lbl_s, pl_s in made_with_player:
+            by_shooter: dict[str, list[tuple[int, str, Optional[int], Optional[int]]]] = {}
+            for el_s, lbl_s, pl_s, ob_s, op_s in made_with_player:
                 if pl_s and pl_s != "Team" and not pl_s.isdigit():
-                    by_shooter.setdefault(pl_s, []).append((el_s, lbl_s))
+                    by_shooter.setdefault(pl_s, []).append((el_s, lbl_s, ob_s, op_s))
             for pl_s, pl_makes in by_shooter.items():
                 best_p_cnt = 0
                 best_p_dur = 9999
-                best_p_win = ""
+                best_p_slice: list[tuple[int, str, Optional[int], Optional[int]]] = []
                 for a_idx in range(len(pl_makes)):
                     b_idx = a_idx
                     while b_idx + 1 < len(pl_makes) and pl_makes[b_idx + 1][0] - pl_makes[a_idx][0] <= 300:
@@ -1212,15 +1223,26 @@ def compute_deep_analytics(
                     if cnt >= 4 and (cnt > best_p_cnt or (cnt == best_p_cnt and dur < best_p_dur)):
                         best_p_cnt = cnt
                         best_p_dur = dur
-                        best_p_win = f"{pl_makes[a_idx][1]} -> {pl_makes[b_idx][1]}"
-                if best_p_cnt >= 4:
+                        best_p_slice = pl_makes[a_idx : b_idx + 1]
+                if best_p_cnt >= 4 and best_p_slice:
+                    p_ob0, p_op0 = best_p_slice[0][2], best_p_slice[0][3]
+                    p_ob1, p_op1 = best_p_slice[-1][2], best_p_slice[-1][3]
+                    p_has_sc = (
+                        p_ob0 is not None
+                        and p_op0 is not None
+                        and p_ob1 is not None
+                        and p_op1 is not None
+                    )
                     player_bursts.append(
                         {
                             "player": pl_s,
                             "count": best_p_cnt,
                             "durationSec": best_p_dur,
                             "durationFmt": _fmt_elapsed(best_p_dur),
-                            "window": best_p_win,
+                            "window": f"{best_p_slice[0][1]} -> {best_p_slice[-1][1]}",
+                            "scoreBefore": f"{p_ob0}–{p_op0}" if p_has_sc else None,
+                            "scoreAfter": f"{p_ob1 + 3}–{p_op1}" if p_has_sc else None,
+                            "marginSwing": ((p_ob1 + 3 - p_op1) - (p_ob0 - p_op0)) if p_has_sc else None,
                             "gameDate": r["Game_Date"],
                             "gameId": r["Game_ID"],
                             "season": r["Season"],
