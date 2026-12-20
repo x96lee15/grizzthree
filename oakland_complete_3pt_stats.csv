@@ -22,6 +22,13 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 1999-00,1999-11-21,manual_1999-11-21,Home,Illinois State,,L,67,72,8,27,0.296,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529118/
 1999-00,1999-11-26,manual_1999-11-26,Neutral,Louisiana State,,L,80,87,13,35,0.371,7,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529252/
 1999-00,1999-11-28,manual_1999-11-28,Neutral,Toledo,,L,65,74,8,28,0.286,5,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529325/
+2001-02,2001-12-06,manual_2001-12-06,Home,Detroit,,W,93,67,11,22,0.500,1,11,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566666/
+2001-02,2001-12-08,manual_2001-12-08,Away,Air Force,,W,57,53,3,11,0.273,7,25,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566608/
+2001-02,2001-12-11,manual_2001-12-11,Away,Wright State,,L,54,74,4,30,0.133,9,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566513/
+2001-02,2001-12-15,manual_2001-12-15,Away,Ohio,,L,70,71,8,25,0.320,3,16,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566426/
+2001-02,2001-12-19,manual_2001-12-19,Away,Michigan State,17,L,50,78,6,27,0.222,4,9,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566353/
+2001-02,2001-12-27,manual_2001-12-27,Home,Toledo,,W,93,68,9,18,0.500,6,23,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212565911/
+2001-02,2001-12-29,manual_2001-12-29,Home,Western Michigan,,W,100,94,10,23,0.435,12,31,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212565810/
 2001-02,2002-01-03,manual_2002-01-03,Home,Chicago State,,W,88,77,8,20,0.400,9,18,,,,,,,,,,,,False,https://www.newspapers.com/article/chicago-tribune/212355333/
 2001-02,2002-01-05,manual_2002-01-05,Home,Southern Utah,,W,58,57,8,23,0.348,7,19,,,,,,,,,,,,False,https://www.newspapers.com/article/the-salt-lake-tribune/212355244/
 2001-02,2002-01-10,manual_2002-01-10,Away,UMKC,,L,63,72,11,36,0.306,7,22,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212355132/
