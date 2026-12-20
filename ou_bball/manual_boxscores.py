@@ -111,6 +111,17 @@ def load_manual_boxscore_games(path: str = DEFAULT_MANUAL_BOXSCORES_JSON) -> lis
         }
         if player_2pa_totals:
             rec["player_2pa_totals"] = player_2pa_totals
+        raw_articles = entry.get("articles") or []
+        articles = [
+            {
+                "label": str(a.get("label") or "Newspaper Article").strip(),
+                "url": str(a.get("url") or "").strip(),
+            }
+            for a in raw_articles
+            if isinstance(a, dict) and str(a.get("url") or "").strip()
+        ]
+        if articles:
+            rec["articles"] = articles
 
         records.append(rec)
 

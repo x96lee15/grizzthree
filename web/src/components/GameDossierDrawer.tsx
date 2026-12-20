@@ -1,4 +1,4 @@
-import { Check, Crosshair, ExternalLink, Link2, Play, Sparkles, X } from 'lucide-react';
+import { Check, Crosshair, ExternalLink, Link2, Newspaper, Play, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildRosterLookup,
@@ -764,6 +764,38 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
             </div>
           </section>
             </>
+          )}
+
+          {game.articles && game.articles.length > 0 && (
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Newspaper size={15} style={{ color: 'var(--accent-gold)' }} />
+                    Archival Newspaper Coverage
+                  </h3>
+                  <p className="panel-desc">
+                    Original newspaper game recap clippings linked from {game.sourceLabel ?? 'Newspapers.com'}
+                  </p>
+                </div>
+              </div>
+              <div className="panel-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {game.articles.map((art, idx) => (
+                  <a
+                    key={`${art.url}-${idx}`}
+                    href={art.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn"
+                    style={{ fontSize: 12.5 }}
+                  >
+                    <Newspaper size={13} />
+                    {art.label}
+                    <ExternalLink size={11} />
+                  </a>
+                ))}
+              </div>
+            </section>
           )}
         </div>
       </aside>

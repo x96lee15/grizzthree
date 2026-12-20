@@ -1246,9 +1246,9 @@ def _load_player_2pa_by_game(
 
 def _load_manual_meta_by_game(
     manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
-) -> dict[tuple[str, str, str], dict[str, Optional[str]]]:
-    """Load archival clipping image, source credit, and notes for manual box-score games."""
-    out: dict[tuple[str, str, str], dict[str, Optional[str]]] = {}
+) -> dict[tuple[str, str, str], dict[str, Any]]:
+    """Load archival clipping image, source credit, articles, and notes for manual box-score games."""
+    out: dict[tuple[str, str, str], dict[str, Any]] = {}
     for mgame in load_manual_boxscore_games(manual_boxscores_path):
         key = (
             str(mgame.get("season", "")),
@@ -1259,6 +1259,7 @@ def _load_manual_meta_by_game(
             "boxscoreImage": mgame.get("boxscore_image") or None,
             "sourceLabel": mgame.get("source_label") or None,
             "notes": mgame.get("notes") or None,
+            "articles": mgame.get("articles") or None,
         }
     return out
 

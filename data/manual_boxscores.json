@@ -1439,6 +1439,77 @@
       ]
     },
     {
+      "season": "2000-01",
+      "game_date": "2001-02-05",
+      "location": "Home",
+      "opponent": "Concordia (MI)",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 85,
+      "opponent_score": 55,
+      "oakland_3pm": 11,
+      "oakland_3pa": 24,
+      "opponent_3pm": 3,
+      "opponent_3pa": 21,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212567833/",
+      "notes": "Home win vs. Concordia (MI) at the O'rena (Halftime: Oakland 44-17; Attendance: 1,005). Mike Helms scored 17 pts (4-6 3PT), Kelly Williams added 13 pts (3-5 3PT), Ryan Williams had 14 pts & 8 reb, Jon Champagne scored 14 (7-8 FG), and Mychal Covington handed out 10 assists.",
+      "players": [
+        { "player": "Mike Helms", "fgm": 6, "fga": 10, "three_pm": 4, "three_pa": 6 },
+        { "player": "Kelly Williams", "fgm": 4, "fga": 6, "three_pm": 3, "three_pa": 5 },
+        { "player": "Mychal Covington", "fgm": 2, "fga": 7, "three_pm": 1, "three_pa": 2 },
+        { "player": "Tim Fralick", "fgm": 1, "fga": 4, "three_pm": 1, "three_pa": 3 },
+        { "player": "Ryan Williams", "fgm": 4, "fga": 8, "three_pm": 1, "three_pa": 3 },
+        { "player": "Brad Buddenborg", "fgm": 1, "fga": 3, "three_pm": 1, "three_pa": 3 },
+        { "player": "Charles Ford", "fgm": 0, "fga": 3, "three_pm": 0, "three_pa": 1 },
+        { "player": "Alex Miller", "fgm": 1, "fga": 2, "three_pm": 0, "three_pa": 1 },
+        { "player": "Jon Champagne", "fgm": 7, "fga": 8, "three_pm": 0, "three_pa": 0 },
+        { "player": "Jordan Sabourin", "fgm": 5, "fga": 8, "three_pm": 0, "three_pa": 0 }
+      ]
+    },
+    {
+      "season": "2000-01",
+      "game_date": "2000-11-17",
+      "location": "Home",
+      "opponent": "Michigan",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 97,
+      "opponent_score": 90,
+      "oakland_3pm": 15,
+      "oakland_3pa": 28,
+      "opponent_3pm": 5,
+      "opponent_3pa": 17,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212567941/",
+      "articles": [
+        {
+          "label": "Detroit Free Press Article (Part 1)",
+          "url": "https://www.newspapers.com/article/detroit-free-press/212567996/"
+        },
+        {
+          "label": "Detroit Free Press Article (Part 2)",
+          "url": "https://www.newspapers.com/article/detroit-free-press/212568061/"
+        }
+      ],
+      "notes": "Historic home upset of Michigan at a packed O'rena (Halftime: Oakland 44-34; Attendance: 4,005) — Oakland's first-ever victory over the Wolverines! Oakland buried 15-28 threes (53.6%): Jason Rozycki erupted for 32 pts (6-13 3PT, 12-13 FT) & 8 ast, Brad Buddenborg went 8-9 FG and 4-4 from 3 (22 pts), and Kelly Williams added 18 pts (3-7 3PT) & 7 reb.",
+      "players": [
+        { "player": "Jason Rozycki", "fgm": 7, "fga": 14, "three_pm": 6, "three_pa": 13 },
+        { "player": "Brad Buddenborg", "fgm": 8, "fga": 9, "three_pm": 4, "three_pa": 4 },
+        { "player": "Kelly Williams", "fgm": 4, "fga": 9, "three_pm": 3, "three_pa": 7 },
+        { "player": "Mychal Covington", "fgm": 1, "fga": 2, "three_pm": 1, "three_pa": 1 },
+        { "player": "Tim Fralick", "fgm": 1, "fga": 2, "three_pm": 1, "three_pa": 2 },
+        { "player": "Dan Champagne", "fgm": 4, "fga": 7, "three_pm": 0, "three_pa": 1 },
+        { "player": "Mike Helms", "fgm": 1, "fga": 6, "three_pm": 0, "three_pa": 0 },
+        { "player": "Jon Champagne", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 },
+        { "player": "Ryan Williams", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 },
+        { "player": "Charles Ford", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 },
+        { "player": "Jordan Sabourin", "fgm": 0, "fga": 0, "three_pm": 0, "three_pa": 0 }
+      ]
+    },
+    {
       "season": "1999-00",
       "game_date": "1999-11-28",
       "location": "Neutral",

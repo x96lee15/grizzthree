@@ -68,7 +68,12 @@ export function hasVideoMedia(g: GameRecord): boolean {
 }
 
 export function hasBoxscoreScan(g: GameRecord): boolean {
-  return Boolean(g.boxscoreImage || g.sourceLabel || (g.boxscoreUrl && /newspapers\.com/i.test(g.boxscoreUrl)));
+  return Boolean(
+    g.boxscoreImage ||
+      g.sourceLabel ||
+      (g.boxscoreUrl && /newspapers\.com/i.test(g.boxscoreUrl)) ||
+      (g.articles && g.articles.length > 0),
+  );
 }
 
 export function hasAnyMedia(g: GameRecord): boolean {
@@ -513,6 +518,14 @@ export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaVi
                             <Newspaper size={10} /> {cleanSource || 'Box Score Scan'}
                           </span>
                         )}
+                        {g.articles && g.articles.length > 0 && (
+                          <span
+                            className="badge gold"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5 }}
+                          >
+                            +{g.articles.length} {g.articles.length === 1 ? 'article' : 'articles'}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="num">
@@ -544,6 +557,21 @@ export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaVi
                             <ExternalLink size={11} /> Clipping
                           </a>
                         )}
+                        {g.articles &&
+                          g.articles.map((art, aIdx) => (
+                            <a
+                              key={`${art.url}-${aIdx}`}
+                              href={art.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn"
+                              style={{ fontSize: 11.5, padding: '3px 8px' }}
+                              title={art.label}
+                            >
+                              <Newspaper size={11} />{' '}
+                              {g.articles!.length > 1 ? `Article ${aIdx + 1}` : 'Article'}
+                            </a>
+                          ))}
                       </div>
                     </td>
                   </tr>

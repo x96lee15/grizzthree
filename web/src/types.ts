@@ -90,6 +90,11 @@ export interface GameHighlight {
   verifiedShots?: VerifiedIconicShot[];
 }
 
+export interface ArchivalArticleLink {
+  label: string;
+  url: string;
+}
+
 export interface GameRecord {
   season: string;
   gameDate: string;
@@ -122,6 +127,7 @@ export interface GameRecord {
   boxscoreImage?: string | null;
   sourceLabel?: string | null;
   notes?: string | null;
+  articles?: ArchivalArticleLink[];
   highlight?: GameHighlight | null;
   threePtEvents: ThreePtShotEvent[];
   shotChartEvents?: ShotChartEvent[];
