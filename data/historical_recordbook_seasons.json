@@ -640,10 +640,11 @@
           "gameDate": "2001-11-20",
           "dateDisplay": "11/20",
           "location": "Home",
-          "opponent": "Madonna",
+          "opponent": "St. Mary's (MI)",
           "result": "W",
           "oaklandScore": 94,
-          "opponentScore": 73
+          "opponentScore": 73,
+          "note": "St. Mary's College of Orchard Lake (merged into Madonna University in 2003)"
         },
         {
           "gameDate": "2001-11-23",
@@ -651,7 +652,7 @@
           "location": "Neutral",
           "opponent": "Pittsburgh",
           "result": "L",
-          "oaklandScore": 52,
+          "oaklandScore": 53,
           "opponentScore": 70,
           "note": "University Hoops Classic (Moon Twp, Penn.)"
         },
@@ -686,8 +687,8 @@
           "note": "Boilermaker Invitational (West Lafayette, Ind.)"
         },
         {
-          "gameDate": "2001-12-04",
-          "dateDisplay": "12/4",
+          "gameDate": "2001-12-02",
+          "dateDisplay": "12/2",
           "location": "Away",
           "opponent": "Purdue",
           "result": "L",

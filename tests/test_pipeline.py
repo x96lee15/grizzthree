@@ -89,6 +89,11 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(normalize_opponent_name("Rochester Christian", season="2024-25"), "Rochester Christian")
         self.assertEqual(normalize_opponent_name("Louisiana", season="2012-13"), "Louisiana-Lafayette")
         self.assertEqual(normalize_opponent_name("Trine", season="1986-87"), "Tri-State")
+        self.assertEqual(normalize_opponent_name("St. Mary's (MI)", season="2001-02"), "St. Mary's (MI)")
+        self.assertEqual(normalize_opponent_name("St. Mary's (MI)"), "Madonna")
+        self.assertEqual(normalize_opponent_name("St. Mary's"), "Madonna")
+        self.assertEqual(normalize_opponent_name("Madonna", season="1986-87"), "Madonna")
+        self.assertEqual(normalize_opponent_name("Saint Mary's (CA)", season="2026-27"), "Saint Mary's")
         self.assertEqual(normalize_opponent_name("Alma College (Exh.)"), "Alma College")
 
         self.assertEqual(extract_opponent_rank("#7 Michigan"), 7)

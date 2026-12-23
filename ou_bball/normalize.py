@@ -117,6 +117,19 @@ _OPPONENT_EXACT_MAP = {
     "st. francis brooklyn": "St. Francis Brooklyn",
     "st. xavier": "St. Xavier",
     "michigan-dearborn": "Michigan-Dearborn",
+    "madonna": "Madonna",
+}
+
+# Pre-merger Michigan St. Mary's College (Orchard Lake, merged into Madonna University in 2003)
+_ST_MARYS_MI_ALIASES: set[str] = {
+    "st. mary's",
+    "st. marys",
+    "st mary's",
+    "st marys",
+    "saint mary's",
+    "saint marys",
+    "st. mary's college",
+    "saint mary's college",
 }
 
 # Season-aware historical school names keyed by modern canonical name.
@@ -380,6 +393,9 @@ def normalize_opponent_name(raw_opponent: Optional[str], season: Optional[str] =
     name = raw_opponent.replace("_", " ")
     name = re.sub(r"\s+", " ", name).strip()
 
+    # Preserve state disambiguator for St. Mary's (MI) vs. Saint Mary's (CA)
+    has_ca_tag = bool(re.search(r"\(\s*(?:CA|Calif\.?)\s*\)", name, flags=re.IGNORECASE))
+
     # Strip parenthetical suffixes like (QF), (SF), (Round of 64), (Homecoming), (Exh.), (Ind.)
     name = re.sub(r"\s*\([^)]*\)", "", name).strip()
 
@@ -404,6 +420,15 @@ def normalize_opponent_name(raw_opponent: Optional[str], season: Optional[str] =
     # Collapse whitespace and check exact canonical map
     stripped = re.sub(r"\s+", " ", stripped).strip()
     key = stripped.lower()
+
+    # St. Mary's College (Orchard Lake, MI) merged into Madonna University in July 2003.
+    # Keep "St. Mary's (MI)" on pre-2003 season game logs, and merge into "Madonna" for canonical rollups.
+    if key in _ST_MARYS_MI_ALIASES and not has_ca_tag:
+        start_year = _parse_season_start_year(season)
+        if start_year is not None and start_year < 2003:
+            return "St. Mary's (MI)"
+        return "Madonna"
+
     if key in _OPPONENT_EXACT_MAP:
         return _apply_historical_opponent_name(_OPPONENT_EXACT_MAP[key], season)
 

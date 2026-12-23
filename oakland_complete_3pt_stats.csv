@@ -24,6 +24,13 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 1999-00,1999-11-28,manual_1999-11-28,Neutral,Toledo,,L,65,74,8,28,0.286,5,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529325/
 2000-01,2000-11-17,manual_2000-11-17,Home,Michigan,,W,97,90,15,28,0.536,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212567941/
 2000-01,2001-02-05,manual_2001-02-05,Home,Concordia,,W,85,55,11,24,0.458,3,21,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212567833/
+2001-02,2001-11-16,manual_2001-11-16,Away,Michigan,,L,73,81,4,13,0.308,4,14,,,,,,,,,,,,False,https://www.newspapers.com/article/the-grand-rapids-press/212713688/
+2001-02,2001-11-20,manual_2001-11-20,Home,St. Mary's (MI),,W,94,73,5,26,0.192,9,25,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212713305/
+2001-02,2001-11-23,manual_2001-11-23,Neutral,Pittsburgh,,L,53,70,3,19,0.158,5,16,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212713223/
+2001-02,2001-11-24,manual_2001-11-24,Neutral,UC Irvine,,L,61,68,9,28,0.321,6,13,,,,,,,,,,,,False,https://www.newspapers.com/article/the-los-angeles-times/212713174/
+2001-02,2001-11-25,manual_2001-11-25,Away,Robert Morris,,W,77,53,8,22,0.364,3,12,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212713102/
+2001-02,2001-11-30,manual_2001-11-30,Neutral,Akron,,W,71,64,4,15,0.267,11,21,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212712905/
+2001-02,2001-12-02,manual_2001-12-02,Away,Purdue,,L,71,89,4,13,0.308,8,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212712804/
 2001-02,2001-12-06,manual_2001-12-06,Home,Detroit,,W,93,67,11,22,0.500,1,11,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566666/
 2001-02,2001-12-08,manual_2001-12-08,Away,Air Force,,W,57,53,3,11,0.273,7,25,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566608/
 2001-02,2001-12-11,manual_2001-12-11,Away,Wright State,,L,54,74,4,30,0.133,9,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212566513/
