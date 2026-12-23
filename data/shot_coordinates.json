@@ -1,7 +1,7 @@
 {
   "sourceNote": "Half-court 3-point shot coordinates (x, y, distance, zone) synced from ESPN NCAA MBB play-by-play API (100% coverage from 2025-26 onward + select 2024-25 games).",
-  "gameCount": 54,
-  "shotCount": 1170,
+  "gameCount": 55,
+  "shotCount": 1193,
   "checkedNoCoords": [
     "2024-11-04",
     "2024-11-06",
@@ -30,6 +30,244 @@
     "2025-02-06"
   ],
   "games": {
+    "2026-12-22": {
+      "season": "2026-27",
+      "gameDate": "2026-12-22",
+      "espnId": "401925759",
+      "opponent": "Michigan State",
+      "shots": [
+        {
+          "period": 1,
+          "clock": "17:58",
+          "player": "Warren Marshall IV",
+          "made": true,
+          "x": 48.0,
+          "y": 1.0,
+          "distFt": 23,
+          "zone": "right_corner"
+        },
+        {
+          "period": 1,
+          "clock": "17:24",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 41.0,
+          "y": 20.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "16:46",
+          "player": "Ryder Bradley",
+          "made": true,
+          "x": 27.0,
+          "y": 26.0,
+          "distFt": 26,
+          "zone": "top"
+        },
+        {
+          "period": 1,
+          "clock": "15:56",
+          "player": "Ryder Bradley",
+          "made": false,
+          "x": 47.0,
+          "y": 12.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "15:50",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 44.0,
+          "y": 17.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "12:43",
+          "player": "Warren Marshall IV",
+          "made": false,
+          "x": 17.0,
+          "y": 24.0,
+          "distFt": 25,
+          "zone": "top"
+        },
+        {
+          "period": 1,
+          "clock": "12:11",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 32.0,
+          "y": 28.0,
+          "distFt": 29,
+          "zone": "top"
+        },
+        {
+          "period": 1,
+          "clock": "10:35",
+          "player": "Hamoudy Mashhour",
+          "made": false,
+          "x": 11.0,
+          "y": 20.0,
+          "distFt": 25,
+          "zone": "left_wing"
+        },
+        {
+          "period": 1,
+          "clock": "5:47",
+          "player": "Hamoudy Mashhour",
+          "made": false,
+          "x": 49.0,
+          "y": 0.0,
+          "distFt": 24,
+          "zone": "right_corner"
+        },
+        {
+          "period": 1,
+          "clock": "0:46",
+          "player": "Ryder Bradley",
+          "made": false,
+          "x": 49.0,
+          "y": 0.0,
+          "distFt": 24,
+          "zone": "right_corner"
+        },
+        {
+          "period": 1,
+          "clock": "0:25",
+          "player": "Ryder Bradley",
+          "made": false,
+          "x": 12.0,
+          "y": 22.0,
+          "distFt": 25,
+          "zone": "left_wing"
+        },
+        {
+          "period": 2,
+          "clock": "18:17",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 49.0,
+          "y": 6.0,
+          "distFt": 24,
+          "zone": "right_wing"
+        },
+        {
+          "period": 2,
+          "clock": "16:46",
+          "player": "Ryder Bradley",
+          "made": false,
+          "x": 20.0,
+          "y": 25.0,
+          "distFt": 25,
+          "zone": "top"
+        },
+        {
+          "period": 2,
+          "clock": "16:12",
+          "player": "William Kassi",
+          "made": true,
+          "x": 41.0,
+          "y": 19.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 2,
+          "clock": "15:13",
+          "player": "RJ Taylor",
+          "made": false,
+          "x": 26.0,
+          "y": 24.0,
+          "distFt": 24,
+          "zone": "top"
+        },
+        {
+          "period": 2,
+          "clock": "13:08",
+          "player": "Chris Fields Jr.",
+          "made": false,
+          "x": 25.0,
+          "y": 27.0,
+          "distFt": 26,
+          "zone": "top"
+        },
+        {
+          "period": 2,
+          "clock": "11:21",
+          "player": "Nassim Mashhour",
+          "made": true,
+          "x": 28.0,
+          "y": 26.0,
+          "distFt": 26,
+          "zone": "top"
+        },
+        {
+          "period": 2,
+          "clock": "10:25",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 11.0,
+          "y": 23.0,
+          "distFt": 27,
+          "zone": "left_wing"
+        },
+        {
+          "period": 2,
+          "clock": "9:08",
+          "player": "William Kassi",
+          "made": false,
+          "x": 36.0,
+          "y": 22.0,
+          "distFt": 24,
+          "zone": "right_wing"
+        },
+        {
+          "period": 2,
+          "clock": "6:28",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 3.0,
+          "y": 11.0,
+          "distFt": 24,
+          "zone": "left_wing"
+        },
+        {
+          "period": 2,
+          "clock": "6:17",
+          "player": "Chris Fields Jr.",
+          "made": false,
+          "x": 32.0,
+          "y": 25.0,
+          "distFt": 25,
+          "zone": "top"
+        },
+        {
+          "period": 2,
+          "clock": "1:27",
+          "player": "Deuce Hamilton",
+          "made": true,
+          "x": 43.0,
+          "y": 16.0,
+          "distFt": 24,
+          "zone": "right_wing"
+        },
+        {
+          "period": 2,
+          "clock": "0:06",
+          "player": "William Kassi",
+          "made": false,
+          "x": 23.0,
+          "y": 28.0,
+          "distFt": 27,
+          "zone": "top"
+        }
+      ]
+    },
     "2026-12-16": {
       "season": "2026-27",
       "gameDate": "2026-12-16",
