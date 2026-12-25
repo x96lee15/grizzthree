@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { formatPeriodShort, formatScore } from '../analytics';
 import type { DeepAnalyticsPayload, GameRecord, OpponentSplit, WinRateBucket } from '../types';
 import { CourtShotChart, ZONE_LABELS, computeZoneStats, type PlottedShot } from './CourtShotChart';
+import { PowerWinsView } from './PowerWinsView';
 
 interface DeepAnalyticsViewProps {
   analytics: DeepAnalyticsPayload | undefined;
@@ -13,7 +14,7 @@ interface DeepAnalyticsViewProps {
   onSelectPlayer: (player: string) => void;
 }
 
-type SubView = 'formula' | 'clutch' | 'vault' | 'shotchart' | 'opponents';
+type SubView = 'formula' | 'clutch' | 'vault' | 'shotchart' | 'opponents' | 'power';
 type OppSortKey = 'games' | 'winPct' | 'oak3pmPerGame' | 'oak3pPct' | 'opp3pPct' | 'marginPerGame';
 
 function WinRateTable({
@@ -318,6 +319,13 @@ export function DeepAnalyticsView({
               onClick={() => setSubView('opponents')}
             >
               Opponents &amp; Rivals
+            </button>
+            <button
+              type="button"
+              className={`segmented-btn ${subView === 'power' ? 'active' : ''}`}
+              onClick={() => setSubView('power')}
+            >
+              Power Wins
             </button>
           </div>
         </div>
@@ -1484,6 +1492,14 @@ export function DeepAnalyticsView({
             </div>
           </section>
         </>
+      )}
+
+      {subView === 'power' && (
+        <PowerWinsView
+          games={games}
+          onSelectGame={onSelectGame}
+          onSelectPlayer={onSelectPlayer}
+        />
       )}
 
       {subView === 'shotchart' && (

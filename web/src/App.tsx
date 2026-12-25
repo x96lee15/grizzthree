@@ -26,7 +26,7 @@ import { TimingHistogramView } from './components/TimingHistogramView';
 import type { DatasetPayload, GameRecord } from './types';
 
 type TabKey = 'games' | 'timing' | 'analytics' | 'streaks' | 'ncaa' | 'players' | 'seasons' | 'media';
-type AnalyticsSubTab = 'clutch' | 'vault' | 'shotchart' | 'formula' | 'opponents';
+type AnalyticsSubTab = 'clutch' | 'vault' | 'shotchart' | 'formula' | 'opponents' | 'power';
 type PlayersSubTab = 'first3' | 'career' | 'explosions';
 type NcaaSubTab = 'top10' | 'all';
 
@@ -48,6 +48,7 @@ function routeToPath(r: RouteState): string {
       if (r.analyticsSub === 'shotchart') return '/analytics/shotchart';
       if (r.analyticsSub === 'formula') return '/analytics/winning-formula';
       if (r.analyticsSub === 'opponents') return '/analytics/opponents';
+      if (r.analyticsSub === 'power') return '/analytics/power-wins';
       return '/analytics/clutch';
     case 'streaks':
       return '/streaks';
@@ -75,6 +76,7 @@ function routeToTitle(r: RouteState): string {
       if (r.analyticsSub === 'shotchart') return '3-Point Shot Chart & 5-Zone Map — Analytics — GrizzThree';
       if (r.analyticsSub === 'formula') return 'Winning Formula & Splits — Analytics — GrizzThree';
       if (r.analyticsSub === 'opponents') return 'Opponents & Rivals — Analytics — GrizzThree';
+      if (r.analyticsSub === 'power') return 'Power Conference Wins — Analytics — GrizzThree';
       return 'Clutch, Duos & Droughts — Analytics — GrizzThree';
     case 'streaks':
       return 'In-Game Streaks — GrizzThree';
@@ -123,6 +125,9 @@ function parseRouteFromPath(pathname: string): RouteState {
   }
   if (cleaned === '/analytics/opponents') {
     return { ...base, tab: 'analytics', analyticsSub: 'opponents' };
+  }
+  if (cleaned === '/analytics/power-wins' || cleaned === '/analytics/power' || cleaned === '/power-wins') {
+    return { ...base, tab: 'analytics', analyticsSub: 'power' };
   }
 
   if (cleaned === '/ncaa-top-10' || cleaned === '/ncaa') {

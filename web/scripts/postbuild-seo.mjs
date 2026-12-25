@@ -71,6 +71,7 @@ function buildRoutes(meta) {
     ['/analytics/shotchart/', '3PT Shot Chart'],
     ['/analytics/winning-formula/', 'Winning Formula'],
     ['/analytics/opponents/', 'Opponents & Rivals'],
+    ['/analytics/power-wins/', 'Power Conference Wins'],
     ['/streaks/', 'In-Game Streaks'],
     ['/ncaa-top-10/', 'NCAA Top 10 Streaks'],
     ['/players/first-3/', 'First-3 Leaders'],
@@ -208,6 +209,15 @@ function buildRoutes(meta) {
       description: `Searchable opponent-by-opponent 3-point shooting breakdown for Oakland Men's Basketball against Horizon League, Summit League, and non-conference rivals.`,
       heading: 'Oakland Opponent 3-Point Matchups & Rivals',
       bodyHtml: `<p>Head-to-head 3-point shooting splits and most opponent 3-pointers allowed across ${meta.totalGames} tracked Oakland games.</p><nav>${navLinksHtml}</nav>`,
+    },
+    {
+      routePath: '/analytics/power-wins/',
+      priority: '0.85',
+      changefreq: 'weekly',
+      title: 'Power Conference Wins — Oakland Basketball — GrizzThree',
+      description: `Every Oakland Men's Basketball victory over Power Conference programs (SEC, Pac-10/12, Big Ten, Big 12, ACC, Big East), including Kentucky (2024 NCAA), Xavier, Oklahoma State, Clemson, Georgia, Tennessee, Oregon, Texas A&M, Michigan, and Northwestern.`,
+      heading: 'Oakland Men\'s Basketball All-Time Power Conference Wins',
+      bodyHtml: `<p>Complete log and conference-by-conference breakdown of Oakland Golden Grizzlies wins and games against Power Conference opponents (classified by each opponent's conference at the time of the game).</p><nav>${navLinksHtml}</nav>`,
     },
     {
       routePath: '/timing/',
