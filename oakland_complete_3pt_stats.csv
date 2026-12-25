@@ -22,6 +22,13 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 1999-00,1999-11-21,manual_1999-11-21,Home,Illinois State,,L,67,72,8,27,0.296,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529118/
 1999-00,1999-11-26,manual_1999-11-26,Neutral,Louisiana State,,L,80,87,13,35,0.371,7,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529252/
 1999-00,1999-11-28,manual_1999-11-28,Neutral,Toledo,,L,65,74,8,28,0.286,5,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529325/
+1999-00,1999-12-04,manual_1999-12-04,Home,Southern Utah,,W,78,65,9,28,0.321,8,18,,,,,,,,,,,,False,https://www.newspapers.com/article/the-salt-lake-tribune/212833311/
+1999-00,1999-12-07,manual_1999-12-07,Home,Bowling Green,,L,57,69,6,24,0.250,4,14,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212833380/
+1999-00,1999-12-09,manual_1999-12-09,Home,Toledo,,L,76,90,8,30,0.267,10,21,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212833416/
+1999-00,1999-12-11,manual_1999-12-11,Home,Western Michigan,,L,87,89,5,19,0.263,7,22,,,,,,,,,,,,False,https://www.newspapers.com/article/the-blade/212833510/
+1999-00,1999-12-18,manual_1999-12-18,Away,Michigan State,5,L,51,86,8,16,0.500,7,16,,,,,,,,,,,,False,https://www.newspapers.com/article/the-des-moines-register/212833544/
+1999-00,1999-12-20,manual_1999-12-20,Away,Cleveland State,,L,67,81,7,19,0.368,5,13,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212833584/
+1999-00,1999-12-27,manual_1999-12-27,Away,Ohio State,16,L,50,76,7,23,0.304,8,16,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212833630/
 2000-01,2000-11-17,manual_2000-11-17,Home,Michigan,,W,97,90,15,29,0.517,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212567941/
 2000-01,2000-11-19,manual_2000-11-19,Away,Michigan State,3,L,61,97,6,20,0.300,8,16,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212831348/
 2000-01,2000-11-21,manual_2000-11-21,Home,Ferris State,,L,70,75,3,22,0.136,5,14,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212831290/
