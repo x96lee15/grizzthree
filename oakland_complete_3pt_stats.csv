@@ -22,7 +22,11 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 1999-00,1999-11-21,manual_1999-11-21,Home,Illinois State,,L,67,72,8,27,0.296,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529118/
 1999-00,1999-11-26,manual_1999-11-26,Neutral,Louisiana State,,L,80,87,13,35,0.371,7,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529252/
 1999-00,1999-11-28,manual_1999-11-28,Neutral,Toledo,,L,65,74,8,28,0.286,5,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529325/
-2000-01,2000-11-17,manual_2000-11-17,Home,Michigan,,W,97,90,15,28,0.536,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212567941/
+2000-01,2000-11-17,manual_2000-11-17,Home,Michigan,,W,97,90,15,29,0.517,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212567941/
+2000-01,2000-11-19,manual_2000-11-19,Away,Michigan State,3,L,61,97,6,20,0.300,8,16,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212831348/
+2000-01,2000-11-21,manual_2000-11-21,Home,Ferris State,,L,70,75,3,22,0.136,5,14,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212831290/
+2000-01,2000-11-25,manual_2000-11-25,Home,Akron,,L,68,79,8,20,0.400,5,15,,,,,,,,,,,,False,https://www.newspapers.com/article/the-grand-rapids-press/212831240/
+2000-01,2000-11-30,manual_2000-11-30,Home,Youngstown State,,W,63,62,7,18,0.389,4,15,,,,,,,,,,,,False,http://youngstown_ftp.sidearmsports.com/custompages/mbkb/2000-01/files/game5.htm
 2000-01,2000-12-02,manual_2000-12-02,Away,Chicago State,,W,71,56,8,26,0.308,2,12,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212794945/
 2000-01,2000-12-05,manual_2000-12-05,Away,Detroit,,L,56,77,6,20,0.300,7,22,,,,,,,,,,,,False,https://www.newspapers.com/article/the-plain-dealer/212794887/
 2000-01,2000-12-09,manual_2000-12-09,Home,Cleveland State,,L,73,87,5,20,0.250,10,19,,,,,,,,,,,,False,https://www.newspapers.com/article/the-plain-dealer/212794769/
