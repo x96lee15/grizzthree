@@ -7642,186 +7642,6 @@
     },
     {
       "season": "1999-00",
-      "game_date": "2000-02-26",
-      "location": "Home",
-      "opponent": "Oral Roberts",
-      "opponent_rank": null,
-      "result": "W",
-      "oakland_score": 86,
-      "opponent_score": 84,
-      "oakland_3pm": 11,
-      "oakland_3pa": 33,
-      "opponent_3pm": 8,
-      "opponent_3pa": 22,
-      "source": "Detroit Free Press (Newspapers.com)",
-      "boxscore_image": "",
-      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212876460/",
-      "notes": "1999-00 Mid-Continent Conference regular season championship clincher in OT before 2,752 at the O'rena (Halftime: Oakland 44-33; Regulation: 77-77) — Oakland's 6th straight win (and 3rd OT win in 8 days) to finish 11-5 and claim 1st place in its debut Mid-Con season! Jason Rozycki led OU with 26 pts (10-15 FG, 4-9 3PT) & 6 reb, Brad Buddenborg scored 20 pts, Steve Houston added 14 pts, and Steve Reynolds hit 3-5 from deep (11 pts).",
-      "players": [
-        {
-          "player": "Jason Rozycki",
-          "fgm": 10,
-          "fga": 15,
-          "three_pm": 4,
-          "three_pa": 9
-        },
-        {
-          "player": "Steve Reynolds",
-          "fgm": 4,
-          "fga": 6,
-          "three_pm": 3,
-          "three_pa": 5
-        },
-        {
-          "player": "Steve Houston",
-          "fgm": 6,
-          "fga": 9,
-          "three_pm": 2,
-          "three_pa": 4
-        },
-        {
-          "player": "Brad Buddenborg",
-          "fgm": 7,
-          "fga": 17,
-          "three_pm": 2,
-          "three_pa": 7
-        },
-        {
-          "player": "Myke Thom",
-          "fgm": 0,
-          "fga": 4,
-          "three_pm": 0,
-          "three_pa": 4
-        },
-        {
-          "player": "Mychal Covington",
-          "fgm": 0,
-          "fga": 6,
-          "three_pm": 0,
-          "three_pa": 2
-        },
-        {
-          "player": "Ryan Williams",
-          "fgm": 0,
-          "fga": 3,
-          "three_pm": 0,
-          "three_pa": 2
-        },
-        {
-          "player": "Jon Champagne",
-          "fgm": 4,
-          "fga": 5,
-          "three_pm": 0,
-          "three_pa": 0
-        },
-        {
-          "player": "Sebastien Bellin",
-          "fgm": 1,
-          "fga": 5,
-          "three_pm": 0,
-          "three_pa": 0
-        },
-        {
-          "player": "Jeff Mullet",
-          "fgm": 0,
-          "fga": 0,
-          "three_pm": 0,
-          "three_pa": 0
-        }
-      ]
-    },
-    {
-      "season": "1999-00",
-      "game_date": "2000-02-24",
-      "location": "Home",
-      "opponent": "UMKC",
-      "opponent_rank": null,
-      "result": "W",
-      "oakland_score": 111,
-      "opponent_score": 108,
-      "oakland_3pm": 16,
-      "oakland_3pa": 38,
-      "opponent_3pm": 7,
-      "opponent_3pa": 15,
-      "source": "The Kansas City Star (Newspapers.com)",
-      "boxscore_image": "",
-      "boxscore_url": "https://www.newspapers.com/article/the-kansas-city-star/212876380/",
-      "notes": "Mid-Continent Conference double-overtime classic at the O'rena (Halftime: Oakland 49-38; Regulation: 84-84; 1OT: 98-98; Attendance: 1,503). Brad Buddenborg erupted for 43 pts (13-28 FG, 5-13 3PT, 12-13 FT), 8 reb & 7 ast, Jason Rozycki added 19 pts (4-10 3PT), Myke Thom had 15 pts (3-7 3PT), and Steve Reynolds hit 3-4 from deep as OU drained 16-38 threes (48 made 3s in three straight games!).",
-      "players": [
-        {
-          "player": "Brad Buddenborg",
-          "fgm": 13,
-          "fga": 28,
-          "three_pm": 5,
-          "three_pa": 13
-        },
-        {
-          "player": "Jason Rozycki",
-          "fgm": 4,
-          "fga": 10,
-          "three_pm": 4,
-          "three_pa": 10
-        },
-        {
-          "player": "Steve Reynolds",
-          "fgm": 3,
-          "fga": 7,
-          "three_pm": 3,
-          "three_pa": 4
-        },
-        {
-          "player": "Myke Thom",
-          "fgm": 6,
-          "fga": 11,
-          "three_pm": 3,
-          "three_pa": 7
-        },
-        {
-          "player": "Mychal Covington",
-          "fgm": 2,
-          "fga": 4,
-          "three_pm": 1,
-          "three_pa": 2
-        },
-        {
-          "player": "Steve Houston",
-          "fgm": 0,
-          "fga": 4,
-          "three_pm": 0,
-          "three_pa": 2
-        },
-        {
-          "player": "Jon Champagne",
-          "fgm": 4,
-          "fga": 5,
-          "three_pm": 0,
-          "three_pa": 0
-        },
-        {
-          "player": "Sebastien Bellin",
-          "fgm": 1,
-          "fga": 3,
-          "three_pm": 0,
-          "three_pa": 0
-        },
-        {
-          "player": "Ryan Williams",
-          "fgm": 1,
-          "fga": 1,
-          "three_pm": 0,
-          "three_pa": 0
-        },
-        {
-          "player": "Jeff Mullet",
-          "fgm": 0,
-          "fga": 0,
-          "three_pm": 0,
-          "three_pa": 0
-        }
-      ]
-    },
-    {
-      "season": "1999-00",
       "game_date": "2000-02-21",
       "location": "Home",
       "opponent": "Western Illinois",
@@ -8970,6 +8790,96 @@
     },
     {
       "season": "1999-00",
+      "game_date": "1999-12-30",
+      "location": "Away",
+      "opponent": "Akron",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 72,
+      "opponent_score": 97,
+      "oakland_3pm": 6,
+      "oakland_3pa": 20,
+      "opponent_3pm": 3,
+      "opponent_3pa": 18,
+      "source": "Sentinel-Tribune (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/sentinel-tribune/212877363/",
+      "notes": "Road loss at Akron (James A. Rhodes Arena, Akron, Ohio; Halftime: Akron 45-32; Attendance: 4,123). Jason Rozycki (23 pts, 5-11 3PT) and Brad Buddenborg (23 pts, 9-9 FT, 4 ast) paced Oakland, Sebastien Bellin added 12 pts, and Myke Thom pulled down 10 rebounds; Oakland's coach drew two technical fouls.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 7,
+          "fga": 13,
+          "three_pm": 5,
+          "three_pa": 11
+        },
+        {
+          "player": "Steve Houston",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 7,
+          "fga": 14,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 0,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Sebastien Bellin",
+          "fgm": 4,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1999-00",
       "game_date": "1999-12-27",
       "location": "Away",
       "opponent": "Ohio State",
@@ -9894,7 +9804,7 @@
           "three_pa": 0
         },
         {
-          "player": "Jeff Mullett",
+          "player": "Jeff Mullet",
           "fgm": 0,
           "fga": 1,
           "three_pm": 0,
@@ -9998,7 +9908,7 @@
           "three_pa": 0
         },
         {
-          "player": "Jeff Mullett",
+          "player": "Jeff Mullet",
           "fgm": 0,
           "fga": 0,
           "three_pm": 0,
