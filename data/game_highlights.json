@@ -77,8 +77,8 @@
           "isSecondHalfOrOt": false,
           "isBuzzerBeater": false,
           "isClutch": false,
-          "scoreBefore": null,
-          "scoreAfter": null,
+          "scoreBefore": "0–2",
+          "scoreAfter": "3–2",
           "source": "Verified via TCI Sports game video"
         }
       ]
@@ -105,8 +105,8 @@
           "isSecondHalfOrOt": false,
           "isBuzzerBeater": false,
           "isClutch": false,
-          "scoreBefore": null,
-          "scoreAfter": null,
+          "scoreBefore": "5–8",
+          "scoreAfter": "8–8",
           "source": "Verified via TCI Sports game video"
         }
       ]
@@ -133,8 +133,8 @@
           "isSecondHalfOrOt": false,
           "isBuzzerBeater": false,
           "isClutch": false,
-          "scoreBefore": null,
-          "scoreAfter": null,
+          "scoreBefore": "8–7",
+          "scoreAfter": "11–7",
           "source": "Verified via TCI Sports game video"
         }
       ]
@@ -161,8 +161,36 @@
           "isSecondHalfOrOt": false,
           "isBuzzerBeater": false,
           "isClutch": false,
-          "scoreBefore": null,
-          "scoreAfter": null,
+          "scoreBefore": "8–6",
+          "scoreAfter": "11–6",
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
+    },
+    {
+      "gameDate": "1994-02-05",
+      "badge": "Full Game · 1993–94",
+      "title": "Wayne State at Oakland University — Full TCI Sports Broadcast",
+      "summary": "Full 100-minute TCI Sports local cable broadcast of the GLIAC first-place \"Nuts & Bolts\" rivalry clash at Lepley Sports Center on February 5, 1994, where Wayne State rallied past No. 15 Division II Oakland 79–74 (Tom Eller 20 pts, Jason Burkholder 18 pts, Ty McGregor 15 pts). Tom Eller hit Oakland's first 3-pointer of the game with ~17:40 remaining in the 1st half.",
+      "youtubeId": "fU-55h1Ogh0",
+      "videoUrl": "https://www.youtube.com/watch?v=fU-55h1Ogh0",
+      "videoTitle": "TCI Sports College Basketball Wayne State at Oakland University - February 5, 1994",
+      "verifiedShots": [
+        {
+          "player": "Tom Eller",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "17:40",
+          "exactClock": "~17:40",
+          "assistedBy": null,
+          "goAhead": false,
+          "gameTying": false,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": "7–2",
+          "scoreAfter": "10–2",
           "source": "Verified via TCI Sports game video"
         }
       ]
@@ -171,26 +199,26 @@
       "gameDate": "1993-01-14",
       "badge": "Full Game · 1992–93",
       "title": "Northwood at Oakland University — Full TCI Sports Broadcast",
-      "summary": "Full TCI Sports local cable broadcast of Division II Oakland's 96–65 GLIAC home win over Northwood at Lepley Sports Center on January 14, 1993. Ty McGregor hit Oakland's first 3-pointer of the game with ~17:22 remaining in the 1st half.",
+      "summary": "Full TCI Sports local cable broadcast of Division II Oakland's 96–65 home win over Northwood at Lepley Sports Center on January 14, 1993. Bryan Borcherdt hit Oakland's first 3-pointer of the game (assisted by Ty McGregor) with ~17:22 remaining in the 1st half.",
       "youtubeId": "PeJC0bETDfs",
       "videoUrl": "https://www.youtube.com/watch?v=PeJC0bETDfs",
       "videoTitle": "TCI Sports College Basketball Northwood at Oakland University - January 14, 1993",
       "verifiedShots": [
         {
-          "player": "Ty McGregor",
+          "player": "Bryan Borcherdt",
           "period": 1,
           "periodLabel": "1H",
           "clock": "17:22",
           "exactClock": "~17:22",
-          "assistedBy": null,
+          "assistedBy": "Ty McGregor",
           "goAhead": false,
           "gameTying": false,
           "isFirst3pt": true,
           "isSecondHalfOrOt": false,
           "isBuzzerBeater": false,
           "isClutch": false,
-          "scoreBefore": null,
-          "scoreAfter": null,
+          "scoreBefore": "4–4",
+          "scoreAfter": "7–4",
           "source": "Verified via TCI Sports game video"
         }
       ]
