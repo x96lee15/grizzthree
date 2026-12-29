@@ -12546,6 +12546,379 @@
       ]
     },
     {
+      "season": "1990-91",
+      "game_date": "1991-03-08",
+      "location": "Neutral",
+      "opponent": "Ferris State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 54,
+      "opponent_score": 70,
+      "oakland_3pm": 2,
+      "oakland_3pa": 28,
+      "opponent_3pm": 3,
+      "opponent_3pa": 7,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213134957/",
+      "notes": "1991 GLIAC Tournament loss to Ferris State in Allendale, Mich. (Halftime: Ferris State 40-27) on an icy 2-28 shooting night from 3 (7.1%). Eric Taylor hit both of Oakland's 3-pointers (2-10 3PT, 12 pts) while teammates went 0-18 from deep; Tom Eller also scored 12 pts (6-6 FT) & 6 reb.",
+      "players": [
+        {
+          "player": "Eric Taylor",
+          "fgm": 4,
+          "fga": 16,
+          "three_pm": 2,
+          "three_pa": 10
+        },
+        {
+          "player": "Ty McGregor",
+          "fgm": 2,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 7
+        },
+        {
+          "player": "Ken Crum",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Tony Howard",
+          "fgm": 1,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Brian Tucker",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Tom Eller",
+          "fgm": 3,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Phil Johnson",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Anthony Soule",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Joel Jensen",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Bryan Paraham",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1990-91",
+      "game_date": "1991-02-16",
+      "location": "Home",
+      "opponent": "Ferris State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 86,
+      "opponent_score": 84,
+      "oakland_3pm": 10,
+      "oakland_3pa": 16,
+      "opponent_3pm": 8,
+      "opponent_3pa": 14,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213134793/",
+      "notes": "Hot-shooting GLIAC home thriller over Ferris State at Lepley Sports Center (Halftime: Oakland 42-38) as Oakland shot 63.8% FG (30-47) and 62.5% from 3 (10-16; 18-30 combined 3PT!). Eric Taylor erupted for 34 pts (12-16 FG, 4-5 3PT) & 6 ast, Ty McGregor went 4-5 from deep (12 pts), Tony Howard (2-4 3PT) and Anthony Soule (5-6 FG, 6 reb) added 12 pts apiece, and Tom Eller scored 11.",
+      "players": [
+        {
+          "player": "Eric Taylor",
+          "fgm": 12,
+          "fga": 16,
+          "three_pm": 4,
+          "three_pa": 5
+        },
+        {
+          "player": "Ty McGregor",
+          "fgm": 4,
+          "fga": 5,
+          "three_pm": 4,
+          "three_pa": 5
+        },
+        {
+          "player": "Tony Howard",
+          "fgm": 5,
+          "fga": 8,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Ken Crum",
+          "fgm": 0,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Anthony Soule",
+          "fgm": 5,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Tom Eller",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Joel Jensen",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Bryan Paraham",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1990-91",
+      "game_date": "1991-02-02",
+      "location": "Home",
+      "opponent": "Grand Valley State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 81,
+      "opponent_score": 74,
+      "oakland_3pm": 4,
+      "oakland_3pa": 12,
+      "opponent_3pm": 4,
+      "opponent_3pa": 11,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213134627/",
+      "notes": "GLIAC home win over Grand Valley State at Lepley Sports Center (Halftime: Oakland 42-41). Eric Taylor scored 20 pts (9-29 FG, 1-5 3PT), freshman Ty McGregor shot 6-8 FG and 3-4 from 3 for 19 pts, Tony Howard added 12 pts & 5 ast, and Tom Eller posted 10 pts & 6 reb.",
+      "players": [
+        {
+          "player": "Ty McGregor",
+          "fgm": 6,
+          "fga": 8,
+          "three_pm": 3,
+          "three_pa": 4
+        },
+        {
+          "player": "Eric Taylor",
+          "fgm": 9,
+          "fga": 29,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Tony Howard",
+          "fgm": 5,
+          "fga": 9,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Tom Eller",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Anthony Soule",
+          "fgm": 3,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Joel Jensen",
+          "fgm": 2,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1990-91",
+      "game_date": "1991-01-05",
+      "location": "Away",
+      "opponent": "Grand Valley State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 65,
+      "opponent_score": 77,
+      "oakland_3pm": 1,
+      "oakland_3pa": 7,
+      "opponent_3pm": 5,
+      "opponent_3pa": 11,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213134178/",
+      "notes": "GLIAC road loss at Grand Valley State in Allendale (Halftime: Grand Valley State 39-31) — a 1-for-7 close call during Oakland's NCAA 3-point streak! Tony Howard (1-3 3PT, 11 pts, 7 reb) hit Oakland's sole 3-pointer of the game. Eric Taylor led OU with 19 pts, Anthony Soule added 13 pts, and freshman Ty McGregor went 8-8 FT (8 pts). Note: newspaper omitted one bench player (0-1 FG, 2-2 FT, 2 pts, 0 3PA) from the scoring lines; all 1-7 3PT attempts are accounted for.",
+      "players": [
+        {
+          "player": "Tony Howard",
+          "fgm": 5,
+          "fga": 13,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Eric Taylor",
+          "fgm": 7,
+          "fga": 18,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Joel Jensen",
+          "fgm": 3,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Anthony Soule",
+          "fgm": 5,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Tom Eller",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ty McGregor",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1989-90",
+      "game_date": "1990-02-15",
+      "location": "Away",
+      "opponent": "Ferris State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 34,
+      "opponent_score": 40,
+      "oakland_3pm": 3,
+      "oakland_3pa": 11,
+      "opponent_3pm": 6,
+      "opponent_3pa": 10,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213133461/",
+      "notes": "Low-scoring GLIAC defensive battle at Ferris State in Big Rapids (Halftime: Tied 14-14; paper transposed OU's 34 pts as '43' in totals line). Brian Gregory hit all three of Oakland's 3-pointers (3-3 3PT, 13 pts), Eric Taylor added 11 pts & 9 reb (5-24 FG, 0-7 3PT), and Lee Fitzpatrick scored 7 pts.",
+      "players": [
+        {
+          "player": "Brian Gregory",
+          "fgm": 4,
+          "fga": 11,
+          "three_pm": 3,
+          "three_pa": 3
+        },
+        {
+          "player": "Eric Taylor",
+          "fgm": 5,
+          "fga": 24,
+          "three_pm": 0,
+          "three_pa": 7
+        },
+        {
+          "player": "Andre Bond",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Wallace Davis",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
       "season": "1989-90",
       "game_date": "1990-02-01",
       "location": "Away",
@@ -12618,6 +12991,151 @@
           "fga": 0,
           "three_pm": 0,
           "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1989-90",
+      "game_date": "1990-01-04",
+      "location": "Home",
+      "opponent": "Grand Valley State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 78,
+      "opponent_score": 73,
+      "oakland_3pm": 5,
+      "oakland_3pa": 12,
+      "opponent_3pm": 4,
+      "opponent_3pa": 17,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213133213/",
+      "notes": "GLIAC home win over Grand Valley State at Lepley Sports Center (Halftime: Grand Valley State 36-33) as Oakland dominated the glass 50-37. Eric Taylor posted a double-double with 25 pts (9-18 FG, 2-3 3PT) & 10 reb, Andre Bond scored 17 pts, Brian Gregory added 12 pts (2-4 3PT, 4-4 FT) & 9 ast, and Lee Fitzpatrick chipped in 11 pts (5-5 FT).",
+      "players": [
+        {
+          "player": "Eric Taylor",
+          "fgm": 9,
+          "fga": 18,
+          "three_pm": 2,
+          "three_pa": 3
+        },
+        {
+          "player": "Brian Gregory",
+          "fgm": 3,
+          "fga": 10,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Andre Bond",
+          "fgm": 7,
+          "fga": 17,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 3,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Stacy Davis",
+          "fgm": 2,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Dave Hintz",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Wallace Davis",
+          "fgm": 0,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Rodney Wilson",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1989-90",
+      "game_date": "1989-12-09",
+      "location": "Away",
+      "opponent": "Hillsdale",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 78,
+      "opponent_score": 65,
+      "oakland_3pm": 3,
+      "oakland_3pa": null,
+      "opponent_3pm": 5,
+      "opponent_3pa": null,
+      "source": "Jackson Citizen Patriot (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/jackson-citizen-patriot/213133079/",
+      "notes": "GLIAC road win at Hillsdale (Halftime: Oakland 35-28; OU 31-66 FG, 13-24 FT; 3PA and individual FGA not printed). Eric Taylor led Oakland with 23 pts (10 FG, 1 3PM, 8 reb), Andre Bond scored 18 pts (8 FG, 2 3PM), and Brian Gregory added 12 pts (8-8 FT) & all 7 of Oakland's assists; paper printed 'Wallace David' for Wallace Davis.",
+      "players": [
+        {
+          "player": "Andre Bond",
+          "fgm": 8,
+          "fga": null,
+          "three_pm": 2,
+          "three_pa": null
+        },
+        {
+          "player": "Eric Taylor",
+          "fgm": 10,
+          "fga": null,
+          "three_pm": 1,
+          "three_pa": null
+        },
+        {
+          "player": "Brian Gregory",
+          "fgm": 2,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        },
+        {
+          "player": "Stacy Davis",
+          "fgm": 4,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        },
+        {
+          "player": "Dave Hintz",
+          "fgm": 3,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 3,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        },
+        {
+          "player": "Wallace Davis",
+          "fgm": 1,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
         }
       ]
     },
@@ -12784,6 +13302,206 @@
           "fga": null,
           "three_pm": 0,
           "three_pa": null
+        }
+      ]
+    },
+    {
+      "season": "1988-89",
+      "game_date": "1989-02-18",
+      "location": "Home",
+      "opponent": "Ferris State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 64,
+      "opponent_score": 76,
+      "oakland_3pm": 4,
+      "oakland_3pa": 11,
+      "opponent_3pm": 5,
+      "opponent_3pa": 12,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213132931/",
+      "notes": "GLIAC home loss to Ferris State at Lepley Sports Center (Halftime: Ferris State 35-30). John Henderson posted a double-double with 28 pts (11-20 FG, 2-4 3PT) & 10 reb, Brian Gregory added 12 pts & 7 ast, and Andre Bond scored 11 pts; David Tuck led Ferris State with 30 pts.",
+      "players": [
+        {
+          "player": "John Henderson",
+          "fgm": 11,
+          "fga": 20,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Brian Gregory",
+          "fgm": 3,
+          "fga": 13,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Andre Bond",
+          "fgm": 4,
+          "fga": 10,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Eric Taylor",
+          "fgm": 2,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Bryan Paraham",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Wallace Davis",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Lee Fitzpatrick",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1988-89",
+      "game_date": "1989-02-04",
+      "location": "Home",
+      "opponent": "Grand Valley State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 78,
+      "opponent_score": 86,
+      "oakland_3pm": 3,
+      "oakland_3pa": 15,
+      "opponent_3pm": 7,
+      "opponent_3pa": 13,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213132859/",
+      "notes": "GLIAC home loss to Grand Valley State at Lepley Sports Center (Halftime: Grand Valley State 55-37). John Henderson led Oakland with 26 pts (2-4 3PT, 8-11 FT), Andre Bond had 18 pts (6-6 FT) & 9 reb, Eric Taylor scored 15 pts, and Brian Gregory posted a double-double (13 pts, 10 ast). Note: paper printed 'Walter Davis' for Wallace Davis, misprinted Henderson's FG as '6-8' (verified 8 FGM via 26 pts and 28-68 team FG), and omitted Dan Kosnik's 0-1 FG line from the top section (printed 'Kosnik 0-1' in 3PT).",
+      "players": [
+        {
+          "player": "John Henderson",
+          "fgm": 8,
+          "fga": 17,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Eric Taylor",
+          "fgm": 7,
+          "fga": 17,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Brian Gregory",
+          "fgm": 5,
+          "fga": 14,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Andre Bond",
+          "fgm": 6,
+          "fga": 14,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Kosnik",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Wallace Davis",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1988-89",
+      "game_date": "1989-01-21",
+      "location": "Away",
+      "opponent": "Ferris State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 82,
+      "opponent_score": 88,
+      "oakland_3pm": 6,
+      "oakland_3pa": 24,
+      "opponent_3pm": 13,
+      "opponent_3pa": 25,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213132734/",
+      "notes": "GLIAC overtime road loss at Ferris State in Big Rapids (Halftime: Ferris State 42-33; Regulation: 73-73; Attendance: 815). John Henderson posted 22 pts & 12 reb, Brian Gregory dished 13 assists with 12 pts, Eric Taylor hit 3-5 from deep (13 pts), and Andre Bond and Wallace Davis added 13 apiece; Ferris State shot 13-25 from 3.",
+      "players": [
+        {
+          "player": "Eric Taylor",
+          "fgm": 4,
+          "fga": 8,
+          "three_pm": 3,
+          "three_pa": 5
+        },
+        {
+          "player": "Andre Bond",
+          "fgm": 6,
+          "fga": 14,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Brian Gregory",
+          "fgm": 4,
+          "fga": 11,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "John Henderson",
+          "fgm": 8,
+          "fga": 15,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Tony Howard",
+          "fgm": 1,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 5
+        },
+        {
+          "player": "Wallace Davis",
+          "fgm": 5,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Dave Hintz",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 0
         }
       ]
     },
