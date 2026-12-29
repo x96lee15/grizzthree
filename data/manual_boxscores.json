@@ -12159,6 +12159,393 @@
       ]
     },
     {
+      "season": "1997-98",
+      "game_date": "1998-02-18",
+      "location": "Away",
+      "opponent": "Detroit",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 61,
+      "opponent_score": 110,
+      "oakland_3pm": 5,
+      "oakland_3pa": 22,
+      "opponent_3pm": 14,
+      "opponent_3pa": 28,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213111052/",
+      "notes": "Road loss at NCAA Tournament-bound Detroit (Calihan Hall, Detroit, Mich.; Halftime: Detroit 54-31; Attendance: 2,524) in Oakland's final season as the Pioneers. Dan Champagne led OU with 19 pts (7-10 FG) & 7 reb, De’andre Shepard scored 13 pts (1-1 3PT), Jon Champagne added 12 pts & 5 reb, and Jeff Kennedy dished 4 ast; Detroit shot 65.7% FG (44-67) with 35 assists (Rashad Phillips 12, Jermaine Jackson 11).",
+      "players": [
+        {
+          "player": "De’andre Shepard",
+          "fgm": 4,
+          "fga": 8,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 1,
+          "fga": 8,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 6
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 5,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 1
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1998-01-24",
+      "location": "Home",
+      "opponent": "IUPUI",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 76,
+      "opponent_score": 61,
+      "oakland_3pm": 9,
+      "oakland_3pa": null,
+      "opponent_3pm": 3,
+      "opponent_3pa": null,
+      "source": "The Indianapolis Star (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-indianapolis-star/213112051/",
+      "notes": "Home win over IUPUI at Lepley Sports Center (Rochester, Mich.; Halftime: Oakland 37-29; OU 26-61 FG, 15-21 FT; 3PA and individual FG/FT not printed). Jeff Kennedy led Oakland with 22 pts and 6 three-pointers, De’andre Shepard added 12 pts, Dan Champagne scored 10 pts, and Denny Amrhein (8 pts), Myke Thom (7 pts), and Pete Maienknecht (4 pts) each hit a 3.",
+      "players": [
+        {
+          "player": "Jeff Kennedy",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 6,
+          "three_pa": null
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 1,
+          "three_pa": null
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 1,
+          "three_pa": null
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 1,
+          "three_pa": null
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": null,
+          "fga": null,
+          "three_pm": 0,
+          "three_pa": null
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1998-01-14",
+      "location": "Home",
+      "opponent": "Grand Valley State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 88,
+      "opponent_score": 66,
+      "oakland_3pm": 6,
+      "oakland_3pa": 19,
+      "opponent_3pm": 8,
+      "opponent_3pa": 34,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213111968/",
+      "notes": "Home blowout win over Grand Valley State at Lepley Sports Center (Rochester, Mich.). Steve Reynolds erupted for 27 pts (5-10 3PT, 10-10 FT), Dan Champagne scored 21 pts (9-12 FG, 3-3 FT), Myke Thom added 15 pts (7-8 FT), Jon Champagne had 10 pts, and Jeff Kennedy dished 6 ast as Oakland dominated the glass 40-26. Note: paper printed 'Champangne 0-2' in the 3PT line without a first initial (attributed to Dan Champagne).",
+      "players": [
+        {
+          "player": "Steve Reynolds",
+          "fgm": 6,
+          "fga": 15,
+          "three_pm": 5,
+          "three_pa": 10
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 2,
+          "fga": 9,
+          "three_pm": 1,
+          "three_pa": 6
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 9,
+          "fga": 12,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 4,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 5,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1997-12-06",
+      "location": "Away",
+      "opponent": "Bradley",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 35,
+      "opponent_score": 76,
+      "oakland_3pm": 6,
+      "oakland_3pa": 30,
+      "opponent_3pm": 9,
+      "opponent_3pa": 19,
+      "source": "The Pantagraph (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-pantagraph/213112121/",
+      "notes": "Cold-shooting road loss at Bradley (Carver Arena, Peoria, Ill.; Halftime: Bradley 34-13; Attendance: 8,659; paper misprinted dateline as 'At Oakland, Mich.') as Oakland shot 10-55 FG (18.2%) and 6-30 from 3. Mike Riley led OU with 9 pts (3-10 3PT), De’andre Shepard added 8 pts (2-2 FG, 4-4 FT), Dan Champagne scored 6 pts, and Myke Thom pulled down 10 reb.",
+      "players": [
+        {
+          "player": "Mike Riley",
+          "fgm": 3,
+          "fga": 11,
+          "three_pm": 3,
+          "three_pa": 10
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 1,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 9,
+          "three_pm": 1,
+          "three_pa": 8
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 0,
+          "fga": 8,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 0,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 2,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 2,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1997-11-16",
+      "location": "Away",
+      "opponent": "Illinois State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 66,
+      "opponent_score": 101,
+      "oakland_3pm": 9,
+      "oakland_3pa": 32,
+      "opponent_3pm": 6,
+      "opponent_3pa": 21,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213111444/",
+      "notes": "Road loss at Illinois State (Redbird Arena, Normal, Ill.; Halftime: Illinois State 52-30; Attendance: 8,711) — one year before Oakland returned to Redbird Arena and upset ISU 72-71 for its first D-I win. Mike Riley took all 17 of his shots from behind the arc (6-17 3PT, 18 pts), Dan Champagne added 15 pts, Denny Amrhein had 11 pts (4-4 FT), and Myke Thom posted 7 pts, 9 reb & 3 ast.",
+      "players": [
+        {
+          "player": "Mike Riley",
+          "fgm": 6,
+          "fga": 17,
+          "three_pm": 6,
+          "three_pa": 17
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 5,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 2,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
       "season": "1989-90",
       "game_date": "1990-02-01",
       "location": "Away",

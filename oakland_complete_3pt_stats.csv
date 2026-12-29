@@ -17,6 +17,11 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 1989-90,1989-11-17,manual_1989-11-17,Neutral,Taylor,,L,54,63,2,,,7,,,,,,,,,,,,,False,https://www.newspapers.com/article/chronicle-tribune/212458365/
 1989-90,1989-11-18,manual_1989-11-18,Neutral,DePauw,,W,69,49,5,,,5,,,,,,,,,,,,,False,https://www.newspapers.com/article/the-cincinnati-enquirer/212458526/
 1989-90,1990-02-01,manual_1990-02-01,Away,Grand Valley State,,L,81,98,5,14,0.357,8,15,,,,,,,,,,,,False,https://www.newspapers.com/article/the-grand-rapids-press/212458733/
+1997-98,1997-11-16,manual_1997-11-16,Away,Illinois State,,L,66,101,9,32,0.281,6,21,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213111444/
+1997-98,1997-12-06,manual_1997-12-06,Away,Bradley,,L,35,76,6,30,0.200,9,19,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/213112121/
+1997-98,1998-01-14,manual_1998-01-14,Home,Grand Valley State,,W,88,66,6,19,0.316,8,34,,,,,,,,,,,,False,https://www.newspapers.com/article/the-grand-rapids-press/213111968/
+1997-98,1998-01-24,manual_1998-01-24,Home,IUPUI,,W,76,61,9,,,3,,,,,,,,,,,,,False,https://www.newspapers.com/article/the-indianapolis-star/213112051/
+1997-98,1998-02-18,manual_1998-02-18,Away,Detroit,,L,61,110,5,22,0.227,14,28,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213111052/
 1998-99,1998-11-13,manual_1998-11-13,Away,Ohio State,,L,61,89,11,26,0.423,13,28,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/212159513/
 1998-99,1998-11-15,manual_1998-11-15,Away,Illinois State,,W,72,71,10,25,0.400,4,22,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213110636/
 1998-99,1998-11-17,manual_1998-11-17,Home,Michigan State,5,L,66,96,8,22,0.364,7,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213110568/
