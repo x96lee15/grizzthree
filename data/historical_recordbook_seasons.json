@@ -10273,8 +10273,8 @@
       "coach": "Dick Robinson",
       "division": "D-II",
       "conference": "Independent",
-      "wins": 6,
-      "losses": 15,
+      "wins": 5,
+      "losses": 16,
       "confWins": null,
       "confLosses": null,
       "confFinish": "",
@@ -10284,17 +10284,18 @@
       "total3pa": null,
       "pct3p": null,
       "avg3pm": null,
-      "milestoneNote": "",
+      "milestoneNote": "Inaugural varsity season (corrected to 5–16 from OU Record Book's 6–15 after AP/Adrian verification of 12/2 opener)",
       "games": [
         {
           "gameDate": "1967-12-02",
           "dateDisplay": "12/2",
           "location": "Home",
           "opponent": "Adrian",
-          "result": "W",
+          "result": "L",
           "oaklandScore": 109,
-          "opponentScore": 106,
-          "note": "OT"
+          "opponentScore": 116,
+          "note": "2OT — Inaugural Oakland varsity game; AP (Jackson Citizen Patriot, 12/3/1967) & Adrian archives confirm Adrian 116–109 in 2OT (OU Record Book misprints W 109–106 OT)",
+          "sourceUrl": "https://www.newspapers.com/article/jackson-citizen-patriot/213156331/"
         },
         {
           "gameDate": "1967-12-08",
@@ -10303,7 +10304,9 @@
           "opponent": "Wayne State",
           "result": "L",
           "oaklandScore": 79,
-          "opponentScore": 89
+          "opponentScore": 89,
+          "note": "AP brief (The Herald-Palladium): Reggie Pigge 26 pts, 19 reb for Wayne State",
+          "sourceUrl": "https://www.newspapers.com/article/the-herald-palladium/213157661/"
         },
         {
           "gameDate": "1967-12-09",

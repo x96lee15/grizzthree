@@ -434,6 +434,11 @@ def analyze_build_dir(
             m_date = str(mgame.get("game_date") or "")
             if (m_season, m_date) in existing_dates:
                 continue
+            # Keep oakland_complete_3pt_stats.csv strictly 3-point era (1986-87+);
+            # pre-3PT archival box scores stay in data/manual_boxscores.json & missing_helper.
+            m_b3 = mgame.get("boxscore_3pt") or {}
+            if m_season[:4].isdigit() and int(m_season[:4]) < 1986 and m_b3.get("oakland_3pm") is None:
+                continue
             row, mismatch = analyze_game_record(mgame)
             if mismatch:
                 report.pbp_boxscore_mismatches.append(mismatch)

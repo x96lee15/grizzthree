@@ -14714,6 +14714,85 @@
           "three_pa": 0
         }
       ]
+    },
+    {
+      "season": "1967-68",
+      "game_date": "1967-12-09",
+      "location": "Home",
+      "opponent": "Kalamazoo",
+      "result": "L",
+      "oakland_score": 74,
+      "opponent_score": 101,
+      "oakland_3pm": null,
+      "oakland_3pa": null,
+      "opponent_3pm": null,
+      "opponent_3pa": null,
+      "source": "The Kalamazoo Gazette (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-kalamazoo-gazette/213157819/",
+      "articles": [
+        {
+          "label": "The Kalamazoo Gazette — 'K' Whips Oakland; Frosh Supply Punch",
+          "url": "https://www.newspapers.com/article/the-kalamazoo-gazette/213158047/"
+        }
+      ],
+      "notes": "Pre-3PT era box score (Home at Rochester). Tied 21-21 after 12 minutes before two Kalamazoo 10-0 runs built a 47-31 halftime lead (2nd half: 54-43). Team totals: Oakland 27 FG, 20 FT, 19 fouls; Kalamazoo 42 FG, 17 FT, 22 fouls. High scorers: Gordie Tebo 18, Gary Lincoln 15, Bob Papak 12 (Oakland); Bryan Vossekuil 19, Trenary 16, Dan Laskoski 14 (Kalamazoo).",
+      "players": [
+        {
+          "player": "Glenn Beier",
+          "fgm": 2,
+          "ftm": 3,
+          "pts": 7
+        },
+        {
+          "player": "Gary Lincoln",
+          "fgm": 5,
+          "ftm": 5,
+          "pts": 15
+        },
+        {
+          "player": "Jay Shutt",
+          "fgm": 4,
+          "ftm": 1,
+          "pts": 9
+        },
+        {
+          "player": "Gordie Tebo",
+          "fgm": 8,
+          "ftm": 2,
+          "pts": 18
+        },
+        {
+          "player": "Chuck Clark",
+          "fgm": 1,
+          "ftm": 2,
+          "pts": 4
+        },
+        {
+          "player": "Rich Wait",
+          "fgm": 1,
+          "ftm": 3,
+          "pts": 5
+        },
+        {
+          "player": "Dave Yennior",
+          "fgm": 1,
+          "ftm": 0,
+          "pts": 2
+        },
+        {
+          "player": "Ted Howard",
+          "fgm": 1,
+          "ftm": 0,
+          "pts": 2
+        },
+        {
+          "player": "Bob Papak",
+          "fgm": 4,
+          "ftm": 4,
+          "pts": 12
+        }
+      ]
     }
   ]
 }

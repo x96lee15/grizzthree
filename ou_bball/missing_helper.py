@@ -297,7 +297,11 @@ def collect_missing_boxscore_games(
                 "isManual": is_manual,
                 "oakland3pm": oak_3pm,
                 "oakland3pa": oak_3pa,
-                "threePtDisplay": _fmt_3pt_display(oak_3pm, oak_3pa),
+                "threePtDisplay": (
+                    "Pre-3PT"
+                    if (era == "pre_3pt" and status == "boxscore")
+                    else _fmt_3pt_display(oak_3pm, oak_3pa)
+                ),
                 "boxscoreUrl": boxscore_url or "",
                 "division": division or ("D-I" if _season_start_year(season) >= 1999 else "D-II"),
                 "conference": conference,
@@ -357,13 +361,14 @@ def collect_missing_boxscore_games(
                     conference=rb_meta.get("conference", ""),
                 )
 
-    # 2. Any manual box scores not yet exported to CSV
+    # 2. Any manual box scores not exported to CSV (e.g., pre-3PT era archival box scores)
     for mg in manual_games:
         gdate = str(mg.get("game_date") or "").strip()
         if not gdate or gdate in seen_dates:
             continue
-        fgm3 = _parse_int_or_none(mg.get("oakland_3pm"))
-        fga3 = _parse_int_or_none(mg.get("oakland_3pa"))
+        b3 = mg.get("boxscore_3pt") or {}
+        fgm3 = _parse_int_or_none(b3.get("oakland_3pm"))
+        fga3 = _parse_int_or_none(b3.get("oakland_3pa"))
         status = "partial_3pa" if (fgm3 is not None and fga3 is None) else "boxscore"
         rb_meta = rb_meta_by_date.get(gdate, {})
         _add_entry(
@@ -380,7 +385,7 @@ def collect_missing_boxscore_games(
             oak_3pa=fga3,
             boxscore_url=str(mg.get("boxscore_url") or ""),
             is_manual=True,
-            note=rb_meta.get("note", ""),
+            note=rb_meta.get("note", "") or str(mg.get("notes") or ""),
             division=rb_meta.get("division", ""),
             conference=rb_meta.get("conference", ""),
         )
@@ -421,6 +426,7 @@ def collect_missing_boxscore_games(
                 note=str(g.get("note") or ""),
                 division=division,
                 conference=conference,
+                boxscore_url=str(g.get("sourceUrl") or ""),
             )
 
     # Sort newest-first (games with no ISO date sort by season start year)
