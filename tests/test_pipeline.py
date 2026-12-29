@@ -1260,26 +1260,34 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertIn("date-start=1998-11-14", range_url)
         self.assertIn("date-end=1998-11-15", range_url)
 
-        # Collection reflects 0 remaining 2004-07 modern gaps, includes pre-2004 Record Book games,
-        # and excludes all covered manual box scores
+        # Collection includes ALL Oakland games (modern PBP, covered manual box scores,
+        # partial no-3PA games, and missing historical Record Book games) with accurate status flags
         payload = collect_missing_boxscore_games(
             csv_path=os.path.join(REPO_ROOT, "oakland_complete_3pt_stats.csv"),
             recordbook_path=os.path.join(REPO_ROOT, "data", "historical_recordbook_seasons.json"),
             manual_boxscores_path=os.path.join(REPO_ROOT, "data", "manual_boxscores.json"),
         )
         self.assertEqual(payload["counts"]["modern_gap"], 0)
-        dates = {g["gameDate"] for g in payload["games"]}
-        self.assertIn("1998-11-15", dates)
-        self.assertNotIn("2004-01-08", dates)
-        self.assertNotIn("2003-03-09", dates)
-        self.assertNotIn("2002-03-03", dates)
-        self.assertNotIn("2003-11-15", dates)
-        self.assertNotIn("2004-11-27", dates)
-        self.assertNotIn("2006-12-19", dates)
-        self.assertNotIn("1998-11-13", dates)
+        by_date = {g["gameDate"]: g for g in payload["games"] if g["gameDate"]}
+        # Missing 1999-00 games are still flagged as missing
+        self.assertEqual(by_date["1999-11-27"]["status"], "missing")
+        self.assertEqual(by_date["2000-01-15"]["status"], "missing")
+        # Covered manual box scores are included with covered status + 3PT display
+        self.assertEqual(by_date["1998-11-15"]["status"], "boxscore")
+        self.assertEqual(by_date["1998-11-13"]["status"], "boxscore")
+        self.assertEqual(by_date["2004-11-27"]["status"], "pbp")
+        self.assertTrue(by_date["2004-11-27"]["hasBoxscore"])
+        # Partial condensed box scores (missing 3PA) are flagged as partial_3pa
+        self.assertEqual(by_date["1998-01-24"]["status"], "partial_3pa")
+        # Modern PBP games are included with pbp status
+        self.assertGreater(payload["statusCounts"]["pbp"], 700)
+        self.assertEqual(
+            payload["statusCounts"]["all"],
+            payload["statusCounts"]["covered"] + payload["statusCounts"]["missing"],
+        )
 
         html_out = render_missing_boxscores_helper_html(payload)
-        self.assertIn("Missing Box Scores Helper", html_out)
+        self.assertIn("Newspapers.com Box Score Helper (All Games)", html_out)
         self.assertIn('content="noindex, nofollow"', html_out)
         self.assertIn("https://www.newspapers.com/search/results/?", html_out)
 

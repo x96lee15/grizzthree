@@ -1,5 +1,6 @@
-"""Generate an interactive HTML helper listing games missing box score stats
-with direct Newspapers.com search URLs (school names, boxscore, and day after the game).
+"""Generate an interactive HTML helper listing all Oakland Men's Basketball games
+(both missing and covered) with direct Newspapers.com search URLs (school names,
+boxscore keywords, and the day after the game).
 """
 
 from __future__ import annotations
@@ -20,10 +21,10 @@ from ou_bball.config import (
 from ou_bball.manual_boxscores import load_manual_boxscore_games
 from ou_bball.team_seasons import load_recordbook_seasons
 
-# The 7 verified missing regular-season games from 2004-05 through 2006-07 where
-# neither goldengrizzlies.com nor ESPN hosts a box score. Once any of these dates
+# The 7 historical modern-era regular-season gaps from 2004-05 through 2006-07 where
+# neither goldengrizzlies.com nor ESPN hosted a box score. Once any of these dates
 # is added to data/manual_boxscores.json (and therefore oakland_complete_3pt_stats.csv),
-# it is automatically removed from the missing list.
+# it is automatically marked covered rather than missing.
 MISSING_MODERN_GAMES: list[dict[str, Any]] = [
     {
         "gameDate": "2006-12-19",
@@ -166,7 +167,7 @@ def _season_start_year(season: str) -> int:
 def _classify_era(season: str) -> str:
     yr = _season_start_year(season)
     if yr >= 2004:
-        return "modern_gap"
+        return "modern_di"
     if yr >= 1999:
         return "di_pre2004"
     if yr >= 1986:
@@ -185,27 +186,41 @@ def _fmt_score_higher_first(oak_score: Any, opp_score: Any) -> str:
         return ""
 
 
+def _parse_int_or_none(val: Any) -> Optional[int]:
+    if val is None:
+        return None
+    s = str(val).strip()
+    if not s:
+        return None
+    try:
+        return int(float(s))
+    except (TypeError, ValueError):
+        return None
+
+
+def _fmt_3pt_display(fgm3: Optional[int], fga3: Optional[int]) -> str:
+    if fgm3 is None and fga3 is None:
+        return ""
+    m_str = "?" if fgm3 is None else str(fgm3)
+    a_str = "?" if fga3 is None else str(fga3)
+    return f"{m_str}–{a_str}"
+
+
 def collect_missing_boxscore_games(
     csv_path: str = DEFAULT_OUTPUT_CSV,
     recordbook_path: str = DEFAULT_RECORDBOOK_SEASONS_JSON,
     manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
 ) -> dict[str, Any]:
-    """Collect all scheduled/Record Book games that do not yet have box score stats."""
-    covered_dates: set[str] = set()
-    if csv_path and os.path.exists(csv_path):
-        with open(csv_path, "r", encoding="utf-8", newline="") as f:
-            for row in csv.DictReader(f):
-                gdate = (row.get("Game_Date") or "").strip()
-                has_3pt = bool((row.get("Oakland_3PM") or "").strip() or (row.get("Oakland_3PA") or "").strip())
-                if gdate and has_3pt:
-                    covered_dates.add(gdate)
-
+    """Collect ALL Oakland Men's Basketball games (both covered and missing) across
+    all eras (1967-68 through present) with status metadata and Newspapers.com search URLs.
+    """
     manual_games = load_manual_boxscore_games(manual_boxscores_path)
+    manual_by_date: dict[str, dict[str, Any]] = {}
     manual_covered: list[dict[str, str]] = []
     for mg in manual_games:
         gdate = str(mg.get("game_date") or "").strip()
         if gdate:
-            covered_dates.add(gdate)
+            manual_by_date[gdate] = mg
             manual_covered.append(
                 {
                     "gameDate": gdate,
@@ -215,7 +230,24 @@ def collect_missing_boxscore_games(
                 }
             )
 
-    missing_games: list[dict[str, Any]] = []
+    # Index Record Book metadata by ISO date so covered pre-2004 games keep their
+    # tournament notes, division, and conference metadata.
+    rb = load_recordbook_seasons(path=recordbook_path)
+    rb_meta_by_date: dict[str, dict[str, str]] = {}
+    for season_obj in rb.get("seasons") or []:
+        division = str(season_obj.get("division") or "")
+        conference = str(season_obj.get("conference") or "")
+        for g in season_obj.get("games") or []:
+            gdate = str(g.get("gameDate") or "").strip()
+            if gdate and gdate not in rb_meta_by_date:
+                rb_meta_by_date[gdate] = {
+                    "note": str(g.get("note") or ""),
+                    "division": division,
+                    "conference": conference,
+                }
+
+    all_games: list[dict[str, Any]] = []
+    seen_dates: set[str] = set()
     seen_keys: set[tuple[str, str]] = set()
 
     def _add_entry(
@@ -228,16 +260,23 @@ def collect_missing_boxscore_games(
         result: str,
         oak_score: Any,
         opp_score: Any,
+        status: str,
+        oak_3pm: Optional[int] = None,
+        oak_3pa: Optional[int] = None,
+        boxscore_url: str = "",
+        is_manual: bool = False,
         note: str = "",
         division: str = "",
         conference: str = "",
     ) -> None:
         gdate = (game_date or "").strip()
-        if gdate and gdate in covered_dates:
+        if gdate and gdate in seen_dates:
             return
         dedup_key = (gdate or f"{season}:{date_display}", opponent.lower().strip())
         if dedup_key in seen_keys:
             return
+        if gdate:
+            seen_dates.add(gdate)
         seen_keys.add(dedup_key)
 
         era = _classify_era(season)
@@ -245,7 +284,7 @@ def collect_missing_boxscore_games(
         next_date_2 = add_days_iso(gdate, 2) if gdate else None
         search_opp = clean_opponent_for_search(opponent)
 
-        missing_games.append(
+        all_games.append(
             {
                 "gameDate": gdate or None,
                 "dateDisplay": date_display or gdate or "Unknown",
@@ -253,21 +292,100 @@ def collect_missing_boxscore_games(
                 "nextDate2": next_date_2,
                 "season": season,
                 "era": era,
+                "status": status,  # "pbp" | "boxscore" | "partial_3pa" | "missing"
+                "hasBoxscore": status != "missing",
+                "isManual": is_manual,
+                "oakland3pm": oak_3pm,
+                "oakland3pa": oak_3pa,
+                "threePtDisplay": _fmt_3pt_display(oak_3pm, oak_3pa),
+                "boxscoreUrl": boxscore_url or "",
                 "division": division or ("D-I" if _season_start_year(season) >= 1999 else "D-II"),
                 "conference": conference,
                 "location": location or "Neutral",
                 "opponent": opponent,
                 "searchOpponent": search_opp,
                 "result": result or "",
-                "oaklandScore": oak_score,
-                "opponentScore": opp_score,
+                "oaklandScore": _parse_int_or_none(oak_score),
+                "opponentScore": _parse_int_or_none(opp_score),
                 "scoreDisplay": _fmt_score_higher_first(oak_score, opp_score),
                 "note": note or "",
                 "defaultSearchUrl": build_newspapers_search_url(opponent, gdate),
             }
         )
 
-    # 1. Priority modern-era gaps (2004-05 through 2006-07)
+    # 1. All covered games from oakland_complete_3pt_stats.csv (modern PBP, legacy HTML, and manual box scores)
+    if csv_path and os.path.exists(csv_path):
+        with open(csv_path, "r", encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                gdate = (row.get("Game_Date") or "").strip()
+                season_lbl = (row.get("Season") or "").strip()
+                fgm3 = _parse_int_or_none(row.get("Oakland_3PM"))
+                fga3 = _parse_int_or_none(row.get("Oakland_3PA"))
+                pbp_avail = str(row.get("PBP_Available") or "").strip().lower() == "true"
+                if fgm3 is None and fga3 is None:
+                    status = "missing"
+                elif pbp_avail:
+                    status = "pbp"
+                elif fga3 is None:
+                    status = "partial_3pa"
+                else:
+                    status = "boxscore"
+
+                rb_meta = rb_meta_by_date.get(gdate, {})
+                mg = manual_by_date.get(gdate)
+                box_url = (row.get("Boxscore_URL") or "").strip() or (
+                    str(mg.get("boxscore_url") or "").strip() if mg else ""
+                )
+                note = rb_meta.get("note", "")
+
+                _add_entry(
+                    game_date=gdate,
+                    date_display=gdate,
+                    season=season_lbl,
+                    location=(row.get("Location") or "").strip(),
+                    opponent=(row.get("Opponent") or "").strip(),
+                    result=(row.get("Result") or "").strip(),
+                    oak_score=row.get("Oakland_Score"),
+                    opp_score=row.get("Opponent_Score"),
+                    status=status,
+                    oak_3pm=fgm3,
+                    oak_3pa=fga3,
+                    boxscore_url=box_url,
+                    is_manual=bool(mg),
+                    note=note,
+                    division=rb_meta.get("division", ""),
+                    conference=rb_meta.get("conference", ""),
+                )
+
+    # 2. Any manual box scores not yet exported to CSV
+    for mg in manual_games:
+        gdate = str(mg.get("game_date") or "").strip()
+        if not gdate or gdate in seen_dates:
+            continue
+        fgm3 = _parse_int_or_none(mg.get("oakland_3pm"))
+        fga3 = _parse_int_or_none(mg.get("oakland_3pa"))
+        status = "partial_3pa" if (fgm3 is not None and fga3 is None) else "boxscore"
+        rb_meta = rb_meta_by_date.get(gdate, {})
+        _add_entry(
+            game_date=gdate,
+            date_display=gdate,
+            season=str(mg.get("season") or ""),
+            location=str(mg.get("location") or ""),
+            opponent=str(mg.get("opponent") or ""),
+            result=str(mg.get("result") or ""),
+            oak_score=mg.get("oakland_score"),
+            opp_score=mg.get("opponent_score"),
+            status=status,
+            oak_3pm=fgm3,
+            oak_3pa=fga3,
+            boxscore_url=str(mg.get("boxscore_url") or ""),
+            is_manual=True,
+            note=rb_meta.get("note", ""),
+            division=rb_meta.get("division", ""),
+            conference=rb_meta.get("conference", ""),
+        )
+
+    # 3. Any still-missing modern-era gaps (2004-05 through 2006-07)
     for g in MISSING_MODERN_GAMES:
         _add_entry(
             game_date=g["gameDate"],
@@ -278,13 +396,13 @@ def collect_missing_boxscore_games(
             result=g["result"],
             oak_score=g["oaklandScore"],
             opp_score=g["opponentScore"],
+            status="missing",
             note=g.get("note", ""),
             division="D-I",
             conference="Mid-Cont",
         )
 
-    # 2. Record Book historical seasons (2003-04 back to 1967-68)
-    rb = load_recordbook_seasons(path=recordbook_path)
+    # 4. Remaining Record Book historical games (2003-04 back to 1967-68) not yet covered
     for season_obj in rb.get("seasons") or []:
         season_lbl = str(season_obj.get("season") or "")
         division = str(season_obj.get("division") or "")
@@ -299,13 +417,14 @@ def collect_missing_boxscore_games(
                 result=str(g.get("result") or ""),
                 oak_score=g.get("oaklandScore"),
                 opp_score=g.get("opponentScore"),
+                status="missing",
                 note=str(g.get("note") or ""),
                 division=division,
                 conference=conference,
             )
 
     # Sort newest-first (games with no ISO date sort by season start year)
-    missing_games.sort(
+    all_games.sort(
         key=lambda x: (
             _season_start_year(x["season"]),
             x["gameDate"] or "0000-00-00",
@@ -314,25 +433,51 @@ def collect_missing_boxscore_games(
         reverse=True,
     )
 
+    missing_only = [g for g in all_games if g["status"] == "missing"]
+    status_counts = {
+        "all": len(all_games),
+        "missing": len(missing_only),
+        "partial_3pa": sum(1 for g in all_games if g["status"] == "partial_3pa"),
+        "boxscore": sum(1 for g in all_games if g["status"] == "boxscore"),
+        "pbp": sum(1 for g in all_games if g["status"] == "pbp"),
+    }
+    status_counts["needs_work"] = status_counts["missing"] + status_counts["partial_3pa"]
+    status_counts["covered"] = status_counts["pbp"] + status_counts["boxscore"] + status_counts["partial_3pa"]
+
+    # Missing counts by era (preserved for KPI summaries & backwards compatibility)
     counts = {
-        "modern_gap": sum(1 for g in missing_games if g["era"] == "modern_gap"),
-        "di_pre2004": sum(1 for g in missing_games if g["era"] == "di_pre2004"),
-        "d2_3pt": sum(1 for g in missing_games if g["era"] == "d2_3pt"),
-        "pre_3pt": sum(1 for g in missing_games if g["era"] == "pre_3pt"),
+        "modern_gap": sum(1 for g in missing_only if g["era"] == "modern_di"),
+        "di_pre2004": sum(1 for g in missing_only if g["era"] == "di_pre2004"),
+        "d2_3pt": sum(1 for g in missing_only if g["era"] == "d2_3pt"),
+        "pre_3pt": sum(1 for g in missing_only if g["era"] == "pre_3pt"),
     }
     counts["all_3pt_era"] = counts["modern_gap"] + counts["di_pre2004"] + counts["d2_3pt"]
-    counts["all"] = len(missing_games)
+    counts["all"] = len(missing_only)
+
+    # Total counts across all statuses by era
+    total_counts = {
+        "modern_di": sum(1 for g in all_games if g["era"] == "modern_di"),
+        "di_pre2004": sum(1 for g in all_games if g["era"] == "di_pre2004"),
+        "d2_3pt": sum(1 for g in all_games if g["era"] == "d2_3pt"),
+        "pre_3pt": sum(1 for g in all_games if g["era"] == "pre_3pt"),
+    }
+    total_counts["all_3pt_era"] = (
+        total_counts["modern_di"] + total_counts["di_pre2004"] + total_counts["d2_3pt"]
+    )
+    total_counts["all"] = len(all_games)
 
     return {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "counts": counts,
+        "totalCounts": total_counts,
+        "statusCounts": status_counts,
         "manualAdded": manual_covered,
-        "games": missing_games,
+        "games": all_games,
     }
 
 
 def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
-    """Render a self-contained interactive HTML workbench for searching missing box scores."""
+    """Render a self-contained interactive HTML workbench for searching Newspapers.com across all Oakland games."""
     data_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
     generated_at = payload.get("generatedAt", "")
 
@@ -342,7 +487,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>GrizzThree — Missing Box Scores Newspapers.com Helper</title>
+<title>GrizzThree — All-Time Newspapers.com Box Score Helper</title>
 <style>
   :root {{
     --bg: #f6f4ef;
@@ -360,6 +505,10 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     --loss-bg: #fdecec;
     --priority: #9a3412;
     --priority-bg: #ffedd5;
+    --partial: #92400e;
+    --partial-bg: #fef3c7;
+    --pbp: #1e40af;
+    --pbp-bg: #e0ecff;
   }}
   * {{ box-sizing: border-box; }}
   body {{
@@ -376,7 +525,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     border-bottom: 3px solid var(--gold);
   }}
   .wrap {{
-    max-width: 1280px;
+    max-width: 1320px;
     margin: 0 auto;
   }}
   .header-row {{
@@ -396,7 +545,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     margin: 6px 0 0;
     color: #c9cdd2;
     font-size: 0.9rem;
-    max-width: 780px;
+    max-width: 820px;
   }}
   .meta-pill {{
     background: rgba(255,255,255,0.08);
@@ -412,7 +561,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
   }}
   .kpis {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
     margin-bottom: 18px;
   }}
@@ -458,16 +607,26 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     font-weight: 700;
     margin: 0 0 10px;
   }}
+  .filter-row-label {{
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-right: 4px;
+    white-space: nowrap;
+  }}
   .controls-grid {{
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
   }}
   .pill-group {{
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    align-items: center;
   }}
   .pill {{
     border: 1px solid var(--border);
@@ -475,7 +634,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     color: var(--ink);
     padding: 6px 11px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.81rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.12s ease;
@@ -498,13 +657,13 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     margin-left: 5px;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     background: #eae6dc;
     color: #464c52;
   }}
   .query-bar {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
     align-items: end;
   }}
@@ -569,12 +728,12 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
   }}
   th {{
     text-align: left;
     padding: 10px 12px;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--muted);
@@ -594,28 +753,41 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
   }}
   .mono {{
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     white-space: nowrap;
   }}
   .badge {{
     display: inline-block;
     padding: 2px 7px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 700;
     white-space: nowrap;
   }}
-  .badge-priority {{ background: var(--priority-bg); color: var(--priority); }}
+  .badge-modern {{ background: var(--pbp-bg); color: var(--pbp); }}
   .badge-di {{ background: var(--gold-soft); color: #6e5519; }}
   .badge-d2 {{ background: #e8eef7; color: #1e40af; }}
   .badge-pre {{ background: #ecebe7; color: #52525b; }}
+  .status-missing {{ background: var(--priority-bg); color: var(--priority); }}
+  .status-partial {{ background: var(--partial-bg); color: var(--partial); }}
+  .status-box {{ background: var(--win-bg); color: var(--win); }}
+  .status-pbp {{ background: var(--pbp-bg); color: var(--pbp); }}
+  .status-link {{
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 0.73rem;
+    color: var(--gold-dark);
+    font-weight: 600;
+    text-decoration: none;
+  }}
+  .status-link:hover {{ text-decoration: underline; }}
   .res-w {{
     background: var(--win-bg);
     color: var(--win);
     padding: 2px 7px;
     border-radius: 6px;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     white-space: nowrap;
   }}
   .res-l {{
@@ -624,7 +796,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     padding: 2px 7px;
     border-radius: 6px;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     white-space: nowrap;
   }}
   .opp-name {{
@@ -638,7 +810,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
   }}
   .game-note {{
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--muted);
     margin-top: 2px;
   }}
@@ -657,7 +829,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     text-decoration: none;
     padding: 6px 11px;
     border-radius: 7px;
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     font-weight: 600;
     white-space: nowrap;
   }}
@@ -692,24 +864,49 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
     text-overflow: ellipsis;
     white-space: nowrap;
   }}
+  details.manual-details summary {{
+    cursor: pointer;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+    list-style: none;
+  }}
+  details.manual-details summary::-webkit-details-marker {{ display: none; }}
+  details.manual-details summary::before {{
+    content: "▸ ";
+    color: var(--gold-dark);
+  }}
+  details.manual-details[open] summary::before {{
+    content: "▾ ";
+  }}
   .manual-list {{
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
+    gap: 6px;
+    margin-top: 10px;
+    max-height: 220px;
+    overflow-y: auto;
   }}
   .manual-chip {{
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     background: var(--win-bg);
     color: var(--win);
     border: 1px solid #bce3c8;
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-decoration: none;
+  }}
+  .show-more-bar {{
+    padding: 14px 16px;
+    text-align: center;
+    background: #fbfaf7;
+    border-top: 1px solid var(--border);
   }}
   .empty-state {{
     padding: 36px 20px;
@@ -722,10 +919,9 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
 <header>
   <div class="wrap header-row">
     <div>
-      <h1><span>GrizzThree</span> · Missing Box Scores Helper</h1>
+      <h1><span>GrizzThree</span> · Newspapers.com Box Score Helper (All Games)</h1>
       <p class="subtitle">
-        Lists every Oakland Men&rsquo;s Basketball game without box score stats and generates direct
-        <strong>Newspapers.com</strong> search links using both school names, boxscore keywords, and the date after the game.
+        Includes <strong>every Oakland Men&rsquo;s Basketball game (1967&ndash;Present)</strong> — missing, partial (no 3PA), boxscore-only, and full PBP — with live <strong>Newspapers.com</strong> search links for box scores, recaps, and scans.
       </p>
     </div>
     <div class="meta-pill">Generated {generated_at}</div>
@@ -736,8 +932,10 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
   <section class="kpis" id="kpiStrip"></section>
 
   <section class="panel" id="manualCoveredPanel" style="display:none;">
-    <div class="panel-title">Already Added via Manual / Newspaper Box Scores (Automatically Excluded Below)</div>
-    <div class="manual-list" id="manualCoveredList"></div>
+    <details class="manual-details">
+      <summary id="manualCoveredSummary">Manual / Newspaper Box Scores Added</summary>
+      <div class="manual-list" id="manualCoveredList"></div>
+    </details>
   </section>
 
   <section class="panel">
@@ -750,6 +948,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
           <option value="box_score_quoted">School names + &quot;box score&quot;</option>
           <option value="three_point">School names + &quot;3-point&quot; (Best for 3PT lines)</option>
           <option value="final_score">School names + Final Score (High OCR hit rate)</option>
+          <option value="totals">School names + Totals (Box score table)</option>
           <option value="schools_only">School names only (Broadest)</option>
         </select>
       </label>
@@ -762,18 +961,23 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
         </select>
       </label>
       <label class="field">
-        Optional Extra Keyword (e.g. Totals, Halftime, Kampe)
+        Optional Extra Keyword (e.g. Halftime, Kampe, Buddenborg)
         <input type="text" id="extraKeyword" placeholder="Optional extra term..." />
       </label>
     </div>
     <div class="tip-box">
-      <strong>Tip:</strong> Newspapers often print <code>3-point goals</code> or final scores (e.g. <code>89 61</code>) inside the box score rather than the word <code>boxscore</code>. If the default link comes up empty, switch <strong>Keyword Preset</strong> or click the <strong>+2d</strong> button for late-night games printed two days later. Once you clip an article on Newspapers.com, share the screenshot + <code>/article/.../</code> link to add it permanently!
+      <strong>Tip:</strong> Newspapers often print <code>3-point goals</code>, <code>Totals</code>, or the final score (e.g. <code>89 61</code>) rather than the word <code>boxscore</code>. Switch <strong>Keyword Preset</strong> or click <strong>+2d</strong> for late-night games printed two days later. Use <strong>Status</strong> below to jump between <em>All Games</em>, <em>Missing Box Score</em>, or <em>Partial (No 3PA)</em>!
     </div>
   </section>
 
   <section class="panel">
-    <div class="panel-title">2. Filter Missing Games</div>
+    <div class="panel-title">2. Filter Games</div>
+    <div class="controls-grid" style="margin-bottom:10px;">
+      <span class="filter-row-label">Status:</span>
+      <div class="pill-group" id="statusPills"></div>
+    </div>
     <div class="controls-grid" style="margin-bottom:12px;">
+      <span class="filter-row-label">Era:</span>
       <div class="pill-group" id="eraPills"></div>
     </div>
     <div class="query-bar">
@@ -785,7 +989,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
       </label>
       <label class="field">
         Search Opponent / Date / Note
-        <input type="text" id="searchInput" placeholder="e.g. Marquette, Ohio State, 2004..." />
+        <input type="text" id="searchInput" placeholder="e.g. Ferris State, Michigan, 1999..." />
       </label>
       <label class="field">
         Location
@@ -827,6 +1031,7 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
             <th>Game Date</th>
             <th>Search Date</th>
             <th>Season / Era</th>
+            <th>Archive Status</th>
             <th>Opponent</th>
             <th>Result</th>
             <th>Newspapers.com Query</th>
@@ -835,14 +1040,18 @@ def render_missing_boxscores_helper_html(payload: dict[str, Any]) -> str:
         <tbody id="gamesTbody"></tbody>
       </table>
     </div>
+    <div class="show-more-bar" id="showMoreBar" style="display:none;"></div>
   </section>
 </main>
 
 <script>
 const PAYLOAD = {data_json};
 const STORAGE_KEY = "grizzthree_missing_helper_checked_v1";
+const INITIAL_RENDER_LIMIT = 250;
 
-let activeEra = "all_3pt_era";
+let activeEra = "all";
+let activeStatus = "all";
+let showAllRows = false;
 let checkedSet = new Set();
 
 try {{
@@ -882,6 +1091,8 @@ function buildQuery(g, modeOverride, dateModeOverride) {{
     parts.push('"box score"');
   }} else if (mode === "three_point") {{
     parts.push('"3-point"');
+  }} else if (mode === "totals") {{
+    parts.push("Totals");
   }} else if (mode === "final_score") {{
     if (g.oaklandScore != null && g.opponentScore != null) {{
       const hi = Math.max(Number(g.oaklandScore), Number(g.opponentScore));
@@ -924,21 +1135,31 @@ function matchesEra(g, era) {{
   return g.era === era;
 }}
 
+function matchesStatus(g, st) {{
+  if (st === "all") return true;
+  if (st === "needs_work") return g.status === "missing" || g.status === "partial_3pa";
+  if (st === "covered") return g.hasBoxscore;
+  return g.status === st;
+}}
+
 function renderKpis() {{
   const c = PAYLOAD.counts;
-  const checkedIn3pt = PAYLOAD.games.filter(g => g.era !== "pre_3pt" && checkedSet.has(gameKey(g))).length;
+  const tc = PAYLOAD.totalCounts;
+  const sc = PAYLOAD.statusCounts;
+  const checkedTotal = PAYLOAD.games.filter(g => checkedSet.has(gameKey(g))).length;
   const manualCount = (PAYLOAD.manualAdded || []).length;
+  const covered3pt = PAYLOAD.games.filter(g => g.era !== "pre_3pt" && g.hasBoxscore).length;
 
   document.getElementById("kpiStrip").innerHTML = `
     <div class="kpi highlight">
-      <div class="kpi-label">Priority: 2004&ndash;07 Modern Gaps</div>
-      <div class="kpi-val">${{c.modern_gap}}</div>
-      <div class="kpi-sub">Fill these to make 23 straight seasons (2004&ndash;27) 100% complete</div>
+      <div class="kpi-label">All Oakland Games (1967&ndash;Present)</div>
+      <div class="kpi-val">${{tc.all.toLocaleString()}}</div>
+      <div class="kpi-sub">${{sc.covered.toLocaleString()}} with box score &middot; ${{sc.missing.toLocaleString()}} missing</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">3PT-Era Missing (1986&ndash;2007)</div>
-      <div class="kpi-val">${{c.all_3pt_era.toLocaleString()}}</div>
-      <div class="kpi-sub">${{c.di_pre2004}} D-I (1999&ndash;04) &middot; ${{c.d2_3pt}} D-II/Trans (1986&ndash;99)</div>
+      <div class="kpi-label">3PT-Era Coverage (1986&ndash;Present)</div>
+      <div class="kpi-val">${{covered3pt.toLocaleString()}} / ${{tc.all_3pt_era.toLocaleString()}}</div>
+      <div class="kpi-sub">${{c.di_pre2004}} D-I missing &middot; ${{c.d2_3pt}} D-II/Trans missing &middot; ${{sc.partial_3pa}} no-3PA partial</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Manual Box Scores Added</div>
@@ -947,15 +1168,17 @@ function renderKpis() {{
     </div>
     <div class="kpi">
       <div class="kpi-label">Checked Off Locally</div>
-      <div class="kpi-val">${{checkedIn3pt}}</div>
-      <div class="kpi-sub">Saved in this browser (3PT-era games)</div>
+      <div class="kpi-val">${{checkedTotal}}</div>
+      <div class="kpi-sub">Saved in this browser (localStorage)</div>
     </div>
   `;
 
   const manualPanel = document.getElementById("manualCoveredPanel");
+  const manualSummary = document.getElementById("manualCoveredSummary");
   const manualList = document.getElementById("manualCoveredList");
   if (manualCount > 0) {{
     manualPanel.style.display = "block";
+    manualSummary.textContent = `Manual / Newspaper Box Scores Already Added (${{manualCount}}) — Click to Expand`;
     manualList.innerHTML = PAYLOAD.manualAdded.map(m => {{
       const label = `${{m.gameDate}} · ${{m.opponent}} (${{m.season}})`;
       if (m.sourceUrl) {{
@@ -966,26 +1189,59 @@ function renderKpis() {{
   }}
 }}
 
-function renderEraPills() {{
-  const c = PAYLOAD.counts;
+function renderStatusPills() {{
+  const inEra = PAYLOAD.games.filter(g => matchesEra(g, activeEra));
+  const cnt = st => inEra.filter(g => matchesStatus(g, st)).length;
   const defs = [
-    ["modern_gap", "Priority: 2004–07", c.modern_gap],
-    ["di_pre2004", "D-I: 1999–2004", c.di_pre2004],
-    ["d2_3pt", "3PT Era: 1986–1999", c.d2_3pt],
-    ["all_3pt_era", "All 3PT Era (1986–2007)", c.all_3pt_era],
-    ["pre_3pt", "Pre-3PT Era (1967–1986)", c.pre_3pt],
+    ["all", "All Games", cnt("all")],
+    ["missing", "Missing Box Score", cnt("missing")],
+    ["partial_3pa", "Partial (No 3PA)", cnt("partial_3pa")],
+    ["needs_work", "Missing + Partial", cnt("needs_work")],
+    ["boxscore", "Box Score Only", cnt("boxscore")],
+    ["pbp", "Full PBP", cnt("pbp")],
+  ];
+  const container = document.getElementById("statusPills");
+  container.innerHTML = defs.map(([id, label, count]) => `
+    <button type="button" class="pill ${{activeStatus === id ? "active" : ""}}" data-status="${{id}}">
+      ${{escHtml(label)}}<span class="count-chip">${{count.toLocaleString()}}</span>
+    </button>
+  `).join("");
+  container.querySelectorAll("button[data-status]").forEach(btn => {{
+    btn.addEventListener("click", () => {{
+      activeStatus = btn.getAttribute("data-status");
+      showAllRows = false;
+      renderStatusPills();
+      renderEraPills();
+      populateSeasonDropdown();
+      renderTable();
+    }});
+  }});
+}}
+
+function renderEraPills() {{
+  const inStatus = PAYLOAD.games.filter(g => matchesStatus(g, activeStatus));
+  const cnt = era => inStatus.filter(g => matchesEra(g, era)).length;
+  const defs = [
+    ["all", "All Games (1967–Present)", cnt("all")],
+    ["all_3pt_era", "All 3PT Era (1986–Present)", cnt("all_3pt_era")],
+    ["modern_di", "Modern D-I (2004–Present)", cnt("modern_di")],
+    ["di_pre2004", "Early D-I (1999–2004)", cnt("di_pre2004")],
+    ["d2_3pt", "D-II / Trans 3PT (1986–1999)", cnt("d2_3pt")],
+    ["pre_3pt", "Pre-3PT Era (1967–1986)", cnt("pre_3pt")],
   ];
   const container = document.getElementById("eraPills");
   container.innerHTML = defs.map(([id, label, count]) => `
     <button type="button" class="pill ${{activeEra === id ? "active" : ""}}" data-era="${{id}}">
-      ${{escHtml(label)}}<span class="count-chip">${{count}}</span>
+      ${{escHtml(label)}}<span class="count-chip">${{count.toLocaleString()}}</span>
     </button>
   `).join("");
   container.querySelectorAll("button[data-era]").forEach(btn => {{
     btn.addEventListener("click", () => {{
       activeEra = btn.getAttribute("data-era");
-      populateSeasonDropdown();
+      showAllRows = false;
       renderEraPills();
+      renderStatusPills();
+      populateSeasonDropdown();
       renderTable();
     }});
   }});
@@ -995,7 +1251,9 @@ function populateSeasonDropdown() {{
   const sel = document.getElementById("seasonFilter");
   const prev = sel.value;
   const seasons = Array.from(new Set(
-    PAYLOAD.games.filter(g => matchesEra(g, activeEra)).map(g => g.season)
+    PAYLOAD.games
+      .filter(g => matchesEra(g, activeEra) && matchesStatus(g, activeStatus))
+      .map(g => g.season)
   ));
   sel.innerHTML = '<option value="">All Seasons in View (' + seasons.length + ')</option>' +
     seasons.map(s => `<option value="${{escHtml(s)}}">${{escHtml(s)}}</option>`).join("");
@@ -1003,10 +1261,25 @@ function populateSeasonDropdown() {{
 }}
 
 function eraBadge(era) {{
-  if (era === "modern_gap") return '<span class="badge badge-priority">Priority 04–07</span>';
-  if (era === "di_pre2004") return '<span class="badge badge-di">D-I</span>';
+  if (era === "modern_di") return '<span class="badge badge-modern">Modern D-I</span>';
+  if (era === "di_pre2004") return '<span class="badge badge-di">Early D-I</span>';
   if (era === "d2_3pt") return '<span class="badge badge-d2">3PT Era</span>';
   return '<span class="badge badge-pre">Pre-3PT</span>';
+}}
+
+function statusCell(g) {{
+  let badgeHtml = '<span class="badge status-missing">Missing</span>';
+  if (g.status === "pbp") {{
+    badgeHtml = `<span class="badge status-pbp">PBP &middot; ${{escHtml(g.threePtDisplay)}}</span>`;
+  }} else if (g.status === "boxscore") {{
+    badgeHtml = `<span class="badge status-box">Box &middot; ${{escHtml(g.threePtDisplay)}}</span>`;
+  }} else if (g.status === "partial_3pa") {{
+    badgeHtml = `<span class="badge status-partial">No 3PA &middot; ${{escHtml(g.threePtDisplay)}}</span>`;
+  }}
+  const linkHtml = g.boxscoreUrl
+    ? `<br /><a class="status-link" href="${{escHtml(g.boxscoreUrl)}}" target="_blank" rel="noopener noreferrer">Saved source &nearr;</a>`
+    : "";
+  return badgeHtml + linkHtml;
 }}
 
 function renderTable() {{
@@ -1018,11 +1291,12 @@ function renderTable() {{
 
   let list = PAYLOAD.games.filter(g => {{
     if (!matchesEra(g, activeEra)) return false;
+    if (!matchesStatus(g, activeStatus)) return false;
     if (seasonVal && g.season !== seasonVal) return false;
     if (locVal && g.location !== locVal) return false;
     if (hideChecked && checkedSet.has(gameKey(g))) return false;
     if (q) {{
-      const hay = [g.gameDate, g.nextDate, g.season, g.opponent, g.note, g.scoreDisplay].join(" ").toLowerCase();
+      const hay = [g.gameDate, g.nextDate, g.season, g.opponent, g.note, g.scoreDisplay, g.threePtDisplay, g.status].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }}
     return true;
@@ -1034,16 +1308,23 @@ function renderTable() {{
     list = [...list].sort((a, b) => a.opponent.localeCompare(b.opponent) || String(b.gameDate || "").localeCompare(String(a.gameDate || "")));
   }}
 
-  document.getElementById("showingCount").textContent =
-    `Showing ${{list.length.toLocaleString()}} game${{list.length === 1 ? "" : "s"}}`;
+  const autoShowAll = Boolean(seasonVal || q || showAllRows || list.length <= INITIAL_RENDER_LIMIT);
+  const visible = autoShowAll ? list : list.slice(0, INITIAL_RENDER_LIMIT);
+
+  document.getElementById("showingCount").textContent = autoShowAll
+    ? `Showing ${{list.length.toLocaleString()}} game${{list.length === 1 ? "" : "s"}}`
+    : `Showing first ${{visible.length.toLocaleString()}} of ${{list.length.toLocaleString()}} matching games`;
 
   const tbody = document.getElementById("gamesTbody");
+  const showMoreBar = document.getElementById("showMoreBar");
+
   if (list.length === 0) {{
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No games match the current filters.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No games match the current filters.</td></tr>';
+    showMoreBar.style.display = "none";
     return;
   }}
 
-  tbody.innerHTML = list.map((g, idx) => {{
+  tbody.innerHTML = visible.map((g, idx) => {{
     const key = gameKey(g);
     const isChecked = checkedSet.has(key);
     const primary = buildQuery(g);
@@ -1065,6 +1346,7 @@ function renderTable() {{
             ${{eraBadge(g.era)}}
           </div>
         </td>
+        <td>${{statusCell(g)}}</td>
         <td>
           <span class="loc-tag">${{locPrep}}</span><span class="opp-name">${{escHtml(g.opponent)}}</span>
           ${{g.note ? `<span class="game-note">${{escHtml(g.note)}}</span>` : ""}}
@@ -1083,6 +1365,17 @@ function renderTable() {{
       </tr>
     `;
   }}).join("");
+
+  if (!autoShowAll) {{
+    showMoreBar.style.display = "block";
+    showMoreBar.innerHTML = `<button type="button" class="btn-sub" id="showAllBtn" style="padding:8px 16px;font-size:0.84rem;">Show All ${{list.length.toLocaleString()}} Matching Games</button>`;
+    document.getElementById("showAllBtn").addEventListener("click", () => {{
+      showAllRows = true;
+      renderTable();
+    }});
+  }} else {{
+    showMoreBar.style.display = "none";
+  }}
 
   tbody.querySelectorAll(".row-check").forEach(cb => {{
     cb.addEventListener("change", () => {{
@@ -1115,10 +1408,16 @@ function renderTable() {{
 }}
 
 ["keywordMode", "dateMode", "seasonFilter", "locationFilter", "sortMode", "hideChecked"].forEach(id => {{
-  document.getElementById(id).addEventListener("change", renderTable);
+  document.getElementById(id).addEventListener("change", () => {{
+    showAllRows = false;
+    renderTable();
+  }});
 }});
 ["extraKeyword", "searchInput"].forEach(id => {{
-  document.getElementById(id).addEventListener("input", renderTable);
+  document.getElementById(id).addEventListener("input", () => {{
+    showAllRows = false;
+    renderTable();
+  }});
 }});
 document.getElementById("resetCheckedBtn").addEventListener("click", () => {{
   if (checkedSet.size === 0) return;
@@ -1131,6 +1430,7 @@ document.getElementById("resetCheckedBtn").addEventListener("click", () => {{
 }});
 
 renderKpis();
+renderStatusPills();
 renderEraPills();
 populateSeasonDropdown();
 renderTable();
@@ -1146,7 +1446,7 @@ def write_missing_boxscores_helper(
     recordbook_path: str = DEFAULT_RECORDBOOK_SEASONS_JSON,
     manual_boxscores_path: str = DEFAULT_MANUAL_BOXSCORES_JSON,
 ) -> dict[str, Any]:
-    """Build payload and write the standalone Newspapers.com missing-boxscores HTML helper."""
+    """Build payload and write the standalone Newspapers.com all-games boxscore HTML helper."""
     payload = collect_missing_boxscore_games(
         csv_path=csv_path,
         recordbook_path=recordbook_path,
