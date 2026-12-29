@@ -18,6 +18,32 @@ Season,Game_Date,Game_ID,Location,Opponent,Opponent_Rank,Result,Oakland_Score,Op
 1989-90,1989-11-18,manual_1989-11-18,Neutral,DePauw,,W,69,49,5,,,5,,,,,,,,,,,,,False,https://www.newspapers.com/article/the-cincinnati-enquirer/212458526/
 1989-90,1990-02-01,manual_1990-02-01,Away,Grand Valley State,,L,81,98,5,14,0.357,8,15,,,,,,,,,,,,False,https://www.newspapers.com/article/the-grand-rapids-press/212458733/
 1998-99,1998-11-13,manual_1998-11-13,Away,Ohio State,,L,61,89,11,26,0.423,13,28,,,,,,,,,,,,False,https://www.newspapers.com/article/the-pantagraph/212159513/
+1998-99,1998-11-15,manual_1998-11-15,Away,Illinois State,,W,72,71,10,25,0.400,4,22,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213110636/
+1998-99,1998-11-17,manual_1998-11-17,Home,Michigan State,5,L,66,96,8,22,0.364,7,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213110568/
+1998-99,1998-11-21,manual_1998-11-21,Away,Northwestern,,L,30,68,3,20,0.150,8,26,Myke Thom,,,,,,,,,,,False,https://www.newspapers.com/article/the-grand-rapids-press/213110486/
+1998-99,1998-11-24,manual_1998-11-24,Home,Michigan-Dearborn,,W,81,54,8,21,0.381,5,25,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213028373/
+1998-99,1998-11-28,manual_1998-11-28,Away,Toledo,,L,77,90,9,16,0.562,7,21,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213028270/
+1998-99,1998-12-05,manual_1998-12-05,Away,Cincinnati,6,L,78,106,15,34,0.441,24,48,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213028213/
+1998-99,1998-12-08,manual_1998-12-08,Away,Bowling Green,,L,59,70,9,28,0.321,6,22,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213028150/
+1998-99,1998-12-12,manual_1998-12-12,Away,Western Michigan,,L,65,78,5,15,0.333,4,21,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213028077/
+1998-99,1998-12-19,manual_1998-12-19,Home,Rochester College,,W,100,52,17,31,0.548,11,29,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/213027976/
+1998-99,1998-12-21,manual_1998-12-21,Away,Western Illinois,,L,68,70,13,41,0.317,1,16,,,,,,,,,,,,False,https://www.newspapers.com/article/the-state-journal-register/213027816/
+1998-99,1998-12-29,manual_1998-12-29,Home,Loyola Chicago,,W,81,80,14,26,0.538,6,18,,,,,,,,,,,,False,https://www.newspapers.com/article/grand-haven-tribune/213027694/
+1998-99,1999-01-04,manual_1999-01-04,Away,Youngstown State,,L,55,71,7,33,0.212,6,20,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212880725/
+1998-99,1999-01-07,manual_1999-01-07,Home,Valparaiso,,L,72,76,12,29,0.414,10,23,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212880656/
+1998-99,1999-01-09,manual_1999-01-09,Away,Chicago State,,W,68,61,11,30,0.367,4,25,,,,,,,,,,,,False,https://www.newspapers.com/article/the-times/212880585/
+1998-99,1999-01-14,manual_1999-01-14,Home,Oral Roberts,,L,89,94,9,21,0.429,10,23,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212880495/
+1998-99,1999-01-16,manual_1999-01-16,Home,UMKC,,W,88,81,14,34,0.412,10,20,,,,,,,,,,,,False,https://www.newspapers.com/article/the-kansas-city-star/212880415/
+1998-99,1999-01-21,manual_1999-01-21,Home,IUPUI,,L,63,73,8,39,0.205,4,11,,,,,,,,,,,,False,https://www.newspapers.com/article/the-truth/212880067/
+1998-99,1999-01-23,manual_1999-01-23,Home,Youngstown State,,W,89,87,13,25,0.520,8,25,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212879987/
+1998-99,1999-01-28,manual_1999-01-28,Away,Valparaiso,,L,68,72,10,29,0.345,6,24,,,,,,,,,,,,False,https://www.newspapers.com/article/chicago-tribune/212879920/
+1998-99,1999-02-04,manual_1999-02-04,Home,Southern Utah,,W,77,66,11,40,0.275,7,24,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212879873/
+1998-99,1999-02-06,manual_1999-02-06,Home,Western Illinois,,W,96,91,16,35,0.457,12,31,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212879791/
+1998-99,1999-02-11,manual_1999-02-11,Away,IUPUI,,W,80,77,11,35,0.314,10,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212879519/
+1998-99,1999-02-13,manual_1999-02-13,Home,Chicago State,,W,79,63,9,32,0.281,3,16,,,,,,,,,,,,False,https://www.newspapers.com/article/the-times/212879459/
+1998-99,1999-02-18,manual_1999-02-18,Away,UMKC,,W,90,78,14,38,0.368,2,13,,,,,,,,,,,,False,https://www.newspapers.com/article/the-kansas-city-star/213110936/
+1998-99,1999-02-20,manual_1999-02-20,Away,Oral Roberts,,L,68,80,6,18,0.333,10,24,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212879229/
+1998-99,1999-02-23,manual_1999-02-23,Away,Southern Utah,,L,79,104,7,25,0.280,10,16,,,,,,,,,,,,False,https://www.newspapers.com/article/the-daily-herald/212879161/
 1999-00,1999-11-19,manual_1999-11-19,Away,Michigan,,L,62,82,9,29,0.310,10,24,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212528994/
 1999-00,1999-11-21,manual_1999-11-21,Home,Illinois State,,L,67,72,8,27,0.296,5,17,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529118/
 1999-00,1999-11-26,manual_1999-11-26,Neutral,Louisiana State,,L,80,87,13,35,0.371,7,19,,,,,,,,,,,,False,https://www.newspapers.com/article/detroit-free-press/212529252/

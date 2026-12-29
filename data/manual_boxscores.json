@@ -9821,6 +9821,2248 @@
     },
     {
       "season": "1998-99",
+      "game_date": "1999-02-23",
+      "location": "Away",
+      "opponent": "Southern Utah",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 79,
+      "opponent_score": 104,
+      "oakland_3pm": 7,
+      "oakland_3pa": 25,
+      "opponent_3pm": 10,
+      "opponent_3pa": 16,
+      "source": "The Daily Herald (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-daily-herald/212879161/",
+      "notes": "1998-99 season finale road loss at Southern Utah (Centrum Arena, Cedar City, Utah; Halftime: Southern Utah 51-39; Attendance: 2,901; Oakland finished 12-15 in its D-I transition year). Sean Carlson led Oakland off the bench with 17 pts (6-9 FG, 3-4 3PT), Dan Champagne scored 16 pts (8-11 FT), Jason Rozycki added 12 pts (2-5 3PT), and Jon Champagne chipped in 10 pts off the bench.",
+      "players": [
+        {
+          "player": "Sean Carlson",
+          "fgm": 6,
+          "fga": 9,
+          "three_pm": 3,
+          "three_pa": 4
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 3,
+          "fga": 8,
+          "three_pm": 2,
+          "three_pa": 5
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 6
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 2,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 4,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 5,
+          "fga": 9,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-02-20",
+      "location": "Away",
+      "opponent": "Oral Roberts",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 68,
+      "opponent_score": 80,
+      "oakland_3pm": 6,
+      "oakland_3pa": 18,
+      "opponent_3pm": 10,
+      "opponent_3pa": 24,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212879229/",
+      "notes": "Road loss at Oral Roberts (Mabee Center, Tulsa, Okla.; Halftime: Oral Roberts 34-26; Attendance: 5,320). Dan Champagne led Oakland with 24 pts (11-21 FG), Brad Buddenborg added 13 pts (3-7 3PT), and Myke Thom posted 12 pts (2-5 3PT) and 9 reb.",
+      "players": [
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 4,
+          "fga": 13,
+          "three_pm": 3,
+          "three_pa": 7
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 5,
+          "fga": 8,
+          "three_pm": 2,
+          "three_pa": 5
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 11,
+          "fga": 21,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 4,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-02-18",
+      "location": "Away",
+      "opponent": "UMKC",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 90,
+      "opponent_score": 78,
+      "oakland_3pm": 14,
+      "oakland_3pa": 38,
+      "opponent_3pm": 2,
+      "opponent_3pa": 13,
+      "source": "The Kansas City Star (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-kansas-city-star/213110936/",
+      "notes": "Road win at UMKC (Municipal Auditorium, Kansas City, Mo.; Halftime: Oakland 49-32; Attendance: 1,320; note Kansas City Star misprinted headline as 'UMKC 90, Oakland 78' though box score totals show Oakland 90, UMKC 78). Brad Buddenborg torched the nets for 8-11 from 3 (9-13 FG, 27 pts), Dan Champagne scored 18 pts (8-9 FT, 8 reb), Myke Thom posted a double-double (13 pts, 11 reb, 6 ast), and Mychal Covington added 11 pts & 7 ast.",
+      "players": [
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 9,
+          "fga": 13,
+          "three_pm": 8,
+          "three_pa": 11
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 5,
+          "fga": 10,
+          "three_pm": 2,
+          "three_pa": 6
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 3,
+          "fga": 15,
+          "three_pm": 2,
+          "three_pa": 14
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 4,
+          "fga": 8,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 5,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-02-13",
+      "location": "Home",
+      "opponent": "Chicago State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 79,
+      "opponent_score": 63,
+      "oakland_3pm": 9,
+      "oakland_3pa": 32,
+      "opponent_3pm": 3,
+      "opponent_3pa": 16,
+      "source": "The Times (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-times/212879459/",
+      "notes": "Home win over Chicago State at the O'rena (Halftime: Oakland 42-33; Attendance: 2,455). Jason Rozycki poured in 27 pts (6-13 3PT, 7-7 FT), Dan Champagne posted a double-double with 24 pts (12-19 FG) and 12 reb, Brad Buddenborg scored 11 pts, and Mychal Covington dished 7 assists.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 7,
+          "fga": 14,
+          "three_pm": 6,
+          "three_pa": 13
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 4,
+          "fga": 11,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 2,
+          "fga": 10,
+          "three_pm": 1,
+          "three_pa": 9
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 12,
+          "fga": 19,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-02-11",
+      "location": "Away",
+      "opponent": "IUPUI",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 80,
+      "opponent_score": 77,
+      "oakland_3pm": 11,
+      "oakland_3pa": 35,
+      "opponent_3pm": 10,
+      "opponent_3pa": 17,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212879519/",
+      "notes": "Road comeback win at IUPUI (The Jungle, Indianapolis, Ind.; Halftime: IUPUI 37-30). Jason Rozycki hit 6-11 from deep for 21 pts, Brad Buddenborg posted a double-double with 21 pts and 11 reb, Dan Champagne added 12 pts (6-8 FG), and Myke Thom had 11 pts and 5 ast.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 6,
+          "fga": 13,
+          "three_pm": 6,
+          "three_pa": 11
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 3,
+          "fga": 9,
+          "three_pm": 2,
+          "three_pa": 7
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 7,
+          "fga": 20,
+          "three_pm": 2,
+          "three_pa": 12
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 6,
+          "fga": 8,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 3,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-02-06",
+      "location": "Home",
+      "opponent": "Western Illinois",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 96,
+      "opponent_score": 91,
+      "oakland_3pm": 16,
+      "oakland_3pa": 35,
+      "opponent_3pm": 12,
+      "opponent_3pa": 31,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212879791/",
+      "notes": "Three-point shootout win over Western Illinois at the O'rena (Halftime: Oakland 54-41; Attendance: 1,175) — 28 combined 3PM (OU 16-35, WIU 12-31). Dan Champagne led Oakland with 21 pts (7-9 FG, 3-3 3PT), Brad Buddenborg scored 19 pts, Jason Rozycki added 18 pts (4-11 3PT), and Myke Thom posted 14 pts (4-5 3PT), 11 reb & 7 ast.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 5,
+          "fga": 7,
+          "three_pm": 4,
+          "three_pa": 5
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 4,
+          "fga": 12,
+          "three_pm": 4,
+          "three_pa": 11
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 9,
+          "three_pm": 3,
+          "three_pa": 3
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 5,
+          "fga": 10,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 7,
+          "fga": 17,
+          "three_pm": 2,
+          "three_pa": 9
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 3,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-02-04",
+      "location": "Home",
+      "opponent": "Southern Utah",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 77,
+      "opponent_score": 66,
+      "oakland_3pm": 11,
+      "oakland_3pa": 40,
+      "opponent_3pm": 7,
+      "opponent_3pa": 24,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212879873/",
+      "notes": "Home win over Southern Utah at the O'rena (Halftime: Oakland 32-23; Attendance: 1,117) in which Oakland fired 40 3-point attempts (11-40). Dan Champagne led OU with 17 pts (7-13 FG, 1-1 3PT), Jason Rozycki scored 16 pts (8-9 FT), Brad Buddenborg added 11 pts & 5 ast, and Steve Reynolds hit 3-7 from deep.",
+      "players": [
+        {
+          "player": "Steve Reynolds",
+          "fgm": 3,
+          "fga": 9,
+          "three_pm": 3,
+          "three_pa": 7
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 4,
+          "fga": 14,
+          "three_pm": 3,
+          "three_pa": 11
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 3,
+          "fga": 15,
+          "three_pm": 2,
+          "three_pa": 12
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 13,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 2,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 6
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 3,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-28",
+      "location": "Away",
+      "opponent": "Valparaiso",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 68,
+      "opponent_score": 72,
+      "oakland_3pm": 10,
+      "oakland_3pa": 29,
+      "opponent_3pm": 6,
+      "opponent_3pa": 24,
+      "source": "Chicago Tribune (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/chicago-tribune/212879920/",
+      "notes": "Tight road loss at Valparaiso (Athletics-Recreation Center, Valparaiso, Ind.; Halftime: Valparaiso 29-27; Attendance: 4,771). Brad Buddenborg led Oakland with 20 pts (4-9 3PT, 4-4 FT) & 4 ast, Myke Thom shot 4-6 from 3 for 14 pts, Dan Champagne added 14 pts & 8 reb, and Steve Reynolds scored 10 pts off the bench.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 5,
+          "fga": 7,
+          "three_pm": 4,
+          "three_pa": 6
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 6,
+          "fga": 13,
+          "three_pm": 4,
+          "three_pa": 9
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 3,
+          "fga": 11,
+          "three_pm": 2,
+          "three_pa": 5
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 2,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 5
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 13,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-23",
+      "location": "Home",
+      "opponent": "Youngstown State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 89,
+      "opponent_score": 87,
+      "oakland_3pm": 13,
+      "oakland_3pa": 25,
+      "opponent_3pm": 8,
+      "opponent_3pa": 25,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212879987/",
+      "notes": "High-scoring home win over Youngstown State at the O'rena (Halftime: Youngstown State 40-39; Attendance: 1,220) as Oakland shot 57.4% FG (27-47) and 52.0% from 3 (13-25). Jason Rozycki erupted for 37 pts (9-16 FG, 7-13 3PT, 12-14 FT), Brad Buddenborg scored 18 pts (6-6 FT), Dan Champagne added 16 pts (8-10 FG), and Myke Thom posted 11 pts (3-4 3PT) & 7 ast.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 9,
+          "fga": 16,
+          "three_pm": 7,
+          "three_pa": 13
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 4,
+          "fga": 5,
+          "three_pm": 3,
+          "three_pa": 4
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 5,
+          "fga": 10,
+          "three_pm": 2,
+          "three_pa": 5
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 8,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-21",
+      "location": "Home",
+      "opponent": "IUPUI",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 63,
+      "opponent_score": 73,
+      "oakland_3pm": 8,
+      "oakland_3pa": 39,
+      "opponent_3pm": 4,
+      "opponent_3pa": 11,
+      "source": "The Truth (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-truth/212880067/",
+      "notes": "Home loss to IUPUI at the O'rena (Halftime: Oakland 31-30; Attendance: 752) on a cold 8-39 shooting night from beyond the arc. Myke Thom (4-10 3PT) and Brad Buddenborg (4 ast) shared team-high scoring honors with 14 pts each, Mychal Covington grabbed 9 reb, and Jason Rozycki went 0-11 from 3 (9 pts, 7-7 FT) two nights before erupting for 37 pts vs. Youngstown State.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 5,
+          "fga": 12,
+          "three_pm": 4,
+          "three_pa": 10
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 5,
+          "fga": 17,
+          "three_pm": 2,
+          "three_pa": 12
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 1,
+          "fga": 12,
+          "three_pm": 0,
+          "three_pa": 11
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 2,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 3,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-16",
+      "location": "Home",
+      "opponent": "UMKC",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 88,
+      "opponent_score": 81,
+      "oakland_3pm": 14,
+      "oakland_3pa": 34,
+      "opponent_3pm": 10,
+      "opponent_3pa": 20,
+      "source": "The Kansas City Star (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-kansas-city-star/212880415/",
+      "notes": "First-ever meeting with UMKC — home win at the O'rena (Halftime: Oakland 42-31; Attendance: 712). Brad Buddenborg scored 26 pts (8-17 FG, 3-8 3PT, 7-10 FT), Myke Thom drained 6-10 from deep for 20 pts, Dan Champagne posted a double-double (16 pts, 10 reb), and Jason Rozycki added 12 pts. Note: Kansas City Star printed team 3PT as 14-34 but only listed players with made 3s (sum = 14-32; 2 missed 3PA omitted from player line).",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 7,
+          "fga": 12,
+          "three_pm": 6,
+          "three_pa": 10
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 8,
+          "fga": 17,
+          "three_pm": 3,
+          "three_pa": 8
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 3,
+          "fga": 11,
+          "three_pm": 3,
+          "three_pa": 11
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 3,
+          "fga": 8,
+          "three_pm": 2,
+          "three_pa": 3
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 12,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 2,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-14",
+      "location": "Home",
+      "opponent": "Oral Roberts",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 89,
+      "opponent_score": 94,
+      "oakland_3pm": 9,
+      "oakland_3pa": 21,
+      "opponent_3pm": 10,
+      "opponent_3pa": 23,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212880495/",
+      "notes": "Overtime home thriller vs. Oral Roberts at the O'rena (Halftime: Oral Roberts 36-32; Attendance: 910). Dan Champagne poured in 29 pts (12-20 FG, 1-2 3PT) & 9 reb, Jason Rozycki scored 21 pts off the bench (5-8 3PT), Brad Buddenborg added 17 pts (7-11 FG), Myke Thom grabbed 9 reb, and Mychal Covington dished 7 ast.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 6,
+          "fga": 12,
+          "three_pm": 5,
+          "three_pa": 8
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 12,
+          "fga": 20,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 7,
+          "fga": 11,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 2,
+          "fga": 9,
+          "three_pm": 1,
+          "three_pa": 6
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 3,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-09",
+      "location": "Away",
+      "opponent": "Chicago State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 68,
+      "opponent_score": 61,
+      "oakland_3pm": 11,
+      "oakland_3pa": 30,
+      "opponent_3pm": 4,
+      "opponent_3pa": 25,
+      "source": "The Times (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-times/212880585/",
+      "notes": "12-point second-half comeback win on the road at Chicago State (Halftime: Chicago State 34-22; Attendance: 759). Brad Buddenborg erupted for 28 pts (8-18 FG, 6-10 3PT, 6-8 FT), Jason Rozycki added 13 pts (3-7 3PT), Dan Champagne had 10 pts (5-6 FG), and Myke Thom pulled down 9 reb.",
+      "players": [
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 8,
+          "fga": 18,
+          "three_pm": 6,
+          "three_pa": 10
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 4,
+          "fga": 8,
+          "three_pm": 3,
+          "three_pa": 7
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 4,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 3,
+          "fga": 8,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 5,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-07",
+      "location": "Home",
+      "opponent": "Valparaiso",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 72,
+      "opponent_score": 76,
+      "oakland_3pm": 12,
+      "oakland_3pa": 29,
+      "opponent_3pm": 10,
+      "opponent_3pa": 23,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212880656/",
+      "notes": "Tight home battle vs. defending Mid-Con champ Valparaiso before 2,671 at the O'rena (Halftime: Valparaiso 34-31). Brad Buddenborg led OU with 16 pts (3-6 3PT), Jason Rozycki scored 15 pts (3-8 3PT), Myke Thom had 14 pts (4-9 3PT) & 7 reb, Dan Champagne added 12 pts, and Mychal Covington hit 2-2 from 3 with 5 ast. Note: Free Press omitted Steve Reynolds's 0-1 FG line from the top section (printed as 'Teynolds 0-1' in 3PT), which reconciles Oakland's 27-62 FG total exactly.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 5,
+          "fga": 10,
+          "three_pm": 4,
+          "three_pa": 9
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 6,
+          "fga": 14,
+          "three_pm": 3,
+          "three_pa": 6
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 5,
+          "fga": 12,
+          "three_pm": 3,
+          "three_pa": 8
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 2,
+          "fga": 3,
+          "three_pm": 2,
+          "three_pa": 2
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 6,
+          "fga": 13,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1999-01-04",
+      "location": "Away",
+      "opponent": "Youngstown State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 55,
+      "opponent_score": 71,
+      "oakland_3pm": 7,
+      "oakland_3pa": 33,
+      "opponent_3pm": 6,
+      "opponent_3pa": 20,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/212880725/",
+      "notes": "Road loss at Youngstown State (Beeghly Center, Youngstown, Ohio; Halftime: Youngstown State 32-21; Attendance: 950). Dan Champagne posted a double-double with 17 pts (6-10 FG, 2-3 3PT) & 12 reb, and Jason Rozycki added 12 pts (2-6 3PT, 4-4 FT) & 3 ast.",
+      "players": [
+        {
+          "player": "Dan Champagne",
+          "fgm": 6,
+          "fga": 10,
+          "three_pm": 2,
+          "three_pa": 3
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 3,
+          "fga": 8,
+          "three_pm": 2,
+          "three_pa": 6
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 2,
+          "fga": 10,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 2,
+          "fga": 9,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 0,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 2,
+          "fga": 9,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-12-29",
+      "location": "Home",
+      "opponent": "Loyola Chicago",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 81,
+      "opponent_score": 80,
+      "oakland_3pm": 14,
+      "oakland_3pa": 26,
+      "opponent_3pm": 6,
+      "opponent_3pa": 18,
+      "source": "Grand Haven Tribune (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/grand-haven-tribune/213027694/",
+      "notes": "First-ever meeting with Loyola Chicago — thrilling 1-point home win at the O'rena (Halftime: Loyola Chicago 45-40; Attendance: 1,249) as Oakland shot 58.3% FG (28-48) and 53.8% from 3 (14-26). Jason Rozycki paced OU with 21 pts (7-10 FG, 5-8 3PT), Dan Champagne scored 19 pts (2-4 3PT), Brad Buddenborg hit 4-8 from deep for 12 pts, Jon Champagne added 11 pts off the bench, and Sean Carlson dished 6 ast.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 7,
+          "fga": 10,
+          "three_pm": 5,
+          "three_pa": 8
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 4,
+          "fga": 11,
+          "three_pm": 4,
+          "three_pa": 8
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 2,
+          "three_pa": 3
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 12,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 2,
+          "fga": 2,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 4,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-12-21",
+      "location": "Away",
+      "opponent": "Western Illinois",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 68,
+      "opponent_score": 70,
+      "oakland_3pm": 13,
+      "oakland_3pa": 41,
+      "opponent_3pm": 1,
+      "opponent_3pa": 16,
+      "source": "The State Journal-Register (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-state-journal-register/213027816/",
+      "notes": "Two-point road loss at Western Illinois (Western Hall, Macomb, Ill.; Halftime: Western Illinois 35-32; Attendance: 1,488) despite outscoring WIU 39-3 from beyond the arc (OU 13-41 3PT vs. WIU 1-16). Brad Buddenborg erupted for 29 pts (10-20 FG, 7-14 3PT), Jason Rozycki added 14 pts (4-14 3PT) & 8 reb, and Dan Champagne scored 10 pts.",
+      "players": [
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 10,
+          "fga": 20,
+          "three_pm": 7,
+          "three_pa": 14
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 4,
+          "fga": 15,
+          "three_pm": 4,
+          "three_pa": 14
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 3,
+          "fga": 8,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 6
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 4,
+          "fga": 12,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-12-19",
+      "location": "Home",
+      "opponent": "Rochester College",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 100,
+      "opponent_score": 52,
+      "oakland_3pm": 17,
+      "oakland_3pa": 31,
+      "opponent_3pm": 11,
+      "opponent_3pa": 29,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213027976/",
+      "notes": "Crosstown home blowout of Rochester College at the O'rena (Halftime: Oakland 36-26; 64-26 second half; Attendance: 876) as Oakland hit 17-31 from 3 (54.8%) with 28 assists. Dan Champagne scored 23 pts (9-11 FG, 1-1 3PT), Jason Rozycki hit 6-8 from deep for 21 pts off the bench, Brad Buddenborg went 4-6 from 3 (12 pts), Jon Champagne added 11 pts, Sean Carlson had 10 pts, Ryan Hiller pulled down 9 reb, and Steve Reynolds dished 6 ast.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 7,
+          "fga": 12,
+          "three_pm": 6,
+          "three_pa": 8
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 4,
+          "fga": 9,
+          "three_pm": 4,
+          "three_pa": 6
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 3,
+          "fga": 6,
+          "three_pm": 3,
+          "three_pa": 6
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 9,
+          "fga": 11,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 3,
+          "fga": 8,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 5,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-12-12",
+      "location": "Away",
+      "opponent": "Western Michigan",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 65,
+      "opponent_score": 78,
+      "oakland_3pm": 5,
+      "oakland_3pa": 15,
+      "opponent_3pm": 4,
+      "opponent_3pa": 21,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213028077/",
+      "notes": "Road loss at Western Michigan (University Arena, Kalamazoo, Mich.; Halftime: Western Michigan 28-27; Attendance: 2,136). Jason Rozycki led Oakland off the bench with 15 pts (3-6 3PT), Jon Champagne scored 13 pts (5-7 FG, 1-1 3PT), Sean Carlson added 12 pts, and Dan Champagne pulled down 8 reb.",
+      "players": [
+        {
+          "player": "Jason Rozycki",
+          "fgm": 5,
+          "fga": 11,
+          "three_pm": 3,
+          "three_pa": 6
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 2,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 5,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 3,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 5,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-12-08",
+      "location": "Away",
+      "opponent": "Bowling Green",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 59,
+      "opponent_score": 70,
+      "oakland_3pm": 9,
+      "oakland_3pa": 28,
+      "opponent_3pm": 6,
+      "opponent_3pa": 22,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213028150/",
+      "notes": "First-ever meeting with Bowling Green — road loss at Anderson Arena (Bowling Green, Ohio; Halftime: Bowling Green 33-22). Sean Carlson led Oakland with 19 pts (5-8 3PT) & 6 ast, Dan Champagne and Brad Buddenborg scored 10 pts apiece, Steve Reynolds added 8 pts (4-4 FT), and Myke Thom pulled down 7 reb as OU shot 8-8 from the free-throw line.",
+      "players": [
+        {
+          "player": "Sean Carlson",
+          "fgm": 6,
+          "fga": 12,
+          "three_pm": 5,
+          "three_pa": 8
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 4,
+          "fga": 14,
+          "three_pm": 2,
+          "three_pa": 9
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 5,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 2,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 2,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-12-05",
+      "location": "Away",
+      "opponent": "Cincinnati",
+      "opponent_rank": 6,
+      "result": "L",
+      "oakland_score": 78,
+      "opponent_score": 106,
+      "oakland_3pm": 15,
+      "oakland_3pa": 34,
+      "opponent_3pm": 24,
+      "opponent_3pa": 48,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213028213/",
+      "notes": "Historic 3-point barrage at No. 6 Cincinnati (Shoemaker Center, Cincinnati, Ohio; Halftime: Cincinnati 54-27; Attendance: 13,176) featuring 39 combined made 3-pointers (Cincinnati 24-48 — Steve Logan 8-14, Melvin Levett 8-16 — vs. Oakland 15-34). Myke Thom (5-12 3PT, 9 reb), Brad Buddenborg (5-10 3PT), and Dan Champagne (7-11 FG, 3-3 3PT) each scored 19 pts for Oakland, and Jason Rozycki added 13 pts off the bench.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 7,
+          "fga": 16,
+          "three_pm": 5,
+          "three_pa": 12
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 7,
+          "fga": 18,
+          "three_pm": 5,
+          "three_pa": 10
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 11,
+          "three_pm": 3,
+          "three_pa": 3
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-11-28",
+      "location": "Away",
+      "opponent": "Toledo",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 77,
+      "opponent_score": 90,
+      "oakland_3pm": 9,
+      "oakland_3pa": 16,
+      "opponent_3pm": 7,
+      "opponent_3pa": 21,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213028270/",
+      "notes": "Road loss at Toledo (John F. Savage Hall, Toledo, Ohio; Halftime: Toledo 43-33; Attendance: 4,467) despite shooting 61.2% FG (30-49) and 56.3% from 3 (9-16). Myke Thom put together a perfect shooting masterpiece — 8-8 FG and 7-7 from 3-point range for 23 pts! Jon Champagne added 12 pts (6-8 FG), Brad Buddenborg (8 reb) and Jason Rozycki scored 11 apiece, and Sean Carlson posted 10 pts & 7 ast.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 8,
+          "fga": 8,
+          "three_pm": 7,
+          "three_pa": 7
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 5,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 4,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 2,
+          "fga": 8,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 6,
+          "fga": 8,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 4,
+          "fga": 9,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-11-24",
+      "location": "Home",
+      "opponent": "Michigan-Dearborn",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 81,
+      "opponent_score": 54,
+      "oakland_3pm": 8,
+      "oakland_3pa": 21,
+      "opponent_3pm": 5,
+      "opponent_3pa": 25,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213028373/",
+      "notes": "Home win over Michigan-Dearborn at the O'rena (Halftime: Oakland 44-22; Attendance: 1,253) as Oakland dominated the glass 51-24. Sean Carlson led OU with 21 pts (7-11 FG, 4-5 3PT), Dan Champagne scored 19 pts (7-10 FG), Myke Thom added 10 pts (2-4 3PT), and Brad Buddenborg grabbed 12 reb & 4 ast.",
+      "players": [
+        {
+          "player": "Sean Carlson",
+          "fgm": 7,
+          "fga": 11,
+          "three_pm": 4,
+          "three_pa": 5
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 4,
+          "fga": 6,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 7,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 3,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-11-21",
+      "location": "Away",
+      "opponent": "Northwestern",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 30,
+      "opponent_score": 68,
+      "oakland_3pm": 3,
+      "oakland_3pa": 20,
+      "opponent_3pm": 8,
+      "opponent_3pa": 26,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213110486/",
+      "notes": "Program-low scoring night on the road at Northwestern (Welsh-Ryan Arena, Evanston, Ill.; Halftime: Northwestern 40-13; Attendance: 3,514) as Oakland shot 9-46 FG (19.6%) and 3-20 from 3 — one year before returning to Evanston to beat the Wildcats 60-41 for OU's first-ever Big Ten win. Myke Thom hit all three of Oakland's 3-pointers (3-7 3PT, 11 pts), Dan Champagne scored 7 pts, and Brad Buddenborg grabbed 6 reb.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 4,
+          "fga": 10,
+          "three_pm": 3,
+          "three_pa": 7
+        },
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 0,
+          "fga": 9,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 3,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-11-17",
+      "location": "Home",
+      "opponent": "Michigan State",
+      "opponent_rank": 5,
+      "result": "L",
+      "oakland_score": 66,
+      "opponent_score": 96,
+      "oakland_3pm": 8,
+      "oakland_3pa": 22,
+      "opponent_3pm": 7,
+      "opponent_3pa": 17,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213110568/",
+      "notes": "Inaugural game at the Athletics Center O'rena (Rochester, Mich.; Halftime: Michigan State 52-43; Sellout attendance: 3,405) vs. No. 5 Michigan State (Charlie Bell 26 pts, Mateen Cleaves 21 pts, Antonio Smith 20 pts). Dan Champagne poured in 30 pts (12-18 FG, 1-3 3PT, 5-6 FT) & 8 reb, Brad Buddenborg scored 18 pts (4-8 3PT), and Sean Carlson added 11 pts (2-4 3PT) & 4 ast.",
+      "players": [
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 7,
+          "fga": 14,
+          "three_pm": 4,
+          "three_pa": 8
+        },
+        {
+          "player": "Sean Carlson",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 12,
+          "fga": 18,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jeff Mullet",
+          "fgm": 0,
+          "fga": 0,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
+      "game_date": "1998-11-15",
+      "location": "Away",
+      "opponent": "Illinois State",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 72,
+      "opponent_score": 71,
+      "oakland_3pm": 10,
+      "oakland_3pa": 25,
+      "opponent_3pm": 4,
+      "opponent_3pa": 22,
+      "source": "Detroit Free Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/detroit-free-press/213110636/",
+      "notes": "Oakland's first-ever victory as a Division I transition program — road upset at Illinois State (Redbird Arena, Normal, Ill.; Halftime: Oakland 40-32; Attendance: 6,561). Brad Buddenborg erupted for 24 pts (8-15 FG, 6-9 3PT), Dan Champagne posted a double-double with 18 pts (9-11 FG) & 10 reb, Myke Thom had 12 pts (3-8 3PT) & 7 ast, and Jon Champagne added 10 pts.",
+      "players": [
+        {
+          "player": "Brad Buddenborg",
+          "fgm": 8,
+          "fga": 15,
+          "three_pm": 6,
+          "three_pa": 9
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 4,
+          "fga": 11,
+          "three_pm": 3,
+          "three_pa": 8
+        },
+        {
+          "player": "Jason Rozycki",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Mychal Covington",
+          "fgm": 0,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Ryan Hiller",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 9,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 4,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Ryan Williams",
+          "fgm": 2,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1998-99",
       "game_date": "1998-11-13",
       "location": "Away",
       "opponent": "Ohio State",
