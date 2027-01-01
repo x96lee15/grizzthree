@@ -56,6 +56,44 @@
       ]
     },
     {
+      "gameDate": "1997-02-20",
+      "badge": "Full Game · 1996–97",
+      "title": "Wayne State at Oakland University — Senior Night & Final GLIAC Rivalry Broadcast",
+      "summary": "Full 106-minute TCI Sports local cable broadcast of Senior Night at Oakland's Sports Dome (\"the Bubble Dome\") on February 20, 1997—the final GLIAC \"Nuts & Bolts\" rivalry meeting before Oakland's transition to Division I—as Craig Frohock's free throw with 18.3 seconds left sealed a 65–64 win and Oakland's fourth straight 20-win season (first in GLIAC history). Matt McClellan hit Oakland's first 3-pointer of the game (assisted by Denny Amrhein) with ~14:11 remaining in the 1st half (Kevin Kovach 20 pts, Denny Amrhein 13, McClellan 11, Kris Matuszewski 11, Dan Buza 16 reb).",
+      "youtubeId": "PqFFuGOwnIA",
+      "videoUrl": "https://www.youtube.com/watch?v=PqFFuGOwnIA",
+      "videoTitle": "TCI Sports College Basketball Wayne State at Oakland - February 20, 1997",
+      "verifiedShots": [
+        {
+          "player": "Matt McClellan",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "14:11",
+          "exactClock": "~14:11",
+          "assistedBy": "Denny Amrhein",
+          "goAhead": false,
+          "gameTying": false,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": "7–4",
+          "scoreAfter": "10–4",
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
+    },
+    {
+      "gameDate": "1997-01-04",
+      "badge": "2nd Half · 1996–97",
+      "title": "Ashland at Oakland University — TCI Sports 2nd Half Broadcast",
+      "summary": "57-minute TCI Sports local cable broadcast (2nd half only; 1st-half tape lost) of Ashland's 98–96 GLIAC comeback upset at Oakland's Sports Dome (\"the Bubble Dome\") on January 4, 1997. Kevin Kovach led Oakland with 30 points (his third 30-point game in a month), Matt McClellan added 22, and Dan Buza scored 21—including a turnaround jumper at the horn after Kovach's deep 3 rattled in and out.",
+      "youtubeId": "mZRbeCBrxho",
+      "videoUrl": "https://www.youtube.com/watch?v=mZRbeCBrxho",
+      "videoTitle": "TCI Sports College Basketball Ashland at Oakland University - January 4, 1997 - 2nd Half",
+      "verifiedShots": []
+    },
+    {
       "gameDate": "1996-03-02",
       "badge": "Full Game · 1995–96",
       "title": "Lake Superior State at Oakland University — GLIAC Tournament Broadcast",
@@ -79,6 +117,34 @@
           "isClutch": false,
           "scoreBefore": "0–2",
           "scoreAfter": "3–2",
+          "source": "Verified via TCI Sports game video"
+        }
+      ]
+    },
+    {
+      "gameDate": "1996-01-20",
+      "badge": "Full Game · 1995–96",
+      "title": "Wayne State at Oakland University — Full TCI Sports Broadcast",
+      "summary": "Full 99-minute TCI Sports local cable broadcast of Wayne State's 80–78 GLIAC upset at Lepley Sports Center on January 20, 1996, snapping No. 15 Division II Oakland's 7-game winning streak (11–2 start, best in program history). Center Jason Burkholder scored 33 points (13-of-18 FG) and hit Oakland's first 3-pointer of the game with ~17:50 remaining in the 1st half (Kevin Kovach added 19 pts).",
+      "youtubeId": "XPqiago-HhY",
+      "videoUrl": "https://www.youtube.com/watch?v=XPqiago-HhY",
+      "videoTitle": "TCI Sports College Basketball Wayne State at Oakland University - January 20, 1996",
+      "verifiedShots": [
+        {
+          "player": "Jason Burkholder",
+          "period": 1,
+          "periodLabel": "1H",
+          "clock": "17:50",
+          "exactClock": "~17:50",
+          "assistedBy": null,
+          "goAhead": false,
+          "gameTying": true,
+          "isFirst3pt": true,
+          "isSecondHalfOrOt": false,
+          "isBuzzerBeater": false,
+          "isClutch": false,
+          "scoreBefore": "2–5",
+          "scoreAfter": "5–5",
           "source": "Verified via TCI Sports game video"
         }
       ]
