@@ -13008,6 +13008,254 @@
       ]
     },
     {
+      "season": "1996-97",
+      "game_date": "1997-03-08",
+      "location": "Neutral",
+      "opponent": "Northern Kentucky",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 87,
+      "opponent_score": 101,
+      "oakland_3pm": 13,
+      "oakland_3pa": 31,
+      "opponent_3pm": 8,
+      "opponent_3pa": 16,
+      "source": "Lexington Herald-Leader (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/lexington-herald-leader/213392134/",
+      "notes": "NCAA D-II Great Lakes Regional Final at Indianapolis, Ind. (Halftime: NKU 53-38; Attendance: 1,550; OU 31-59 FG, 12-17 FT, 29 reb, 18 ast, 11 TO, 21 fouls; NKU 35-67 FG, 23-28 FT, 35 reb, 20 ast, 5 TO, 14 fouls). Freshman Mike Riley erupted for 24 pts on 8-12 shooting (all 3-pointers!), Matt McClellan added 19 pts (9-15 FG, 9 reb), Kevin Kovach had 16 pts (3-10 3PT, 6 ast), and Dan Buza scored 15 pts.",
+      "players": [
+        {
+          "player": "Mike Riley",
+          "fgm": 8,
+          "fga": 12,
+          "three_pm": 8,
+          "three_pa": 12
+        },
+        {
+          "player": "Kevin Kovach",
+          "fgm": 5,
+          "fga": 15,
+          "three_pm": 3,
+          "three_pa": 10
+        },
+        {
+          "player": "Craig Frohock",
+          "fgm": 3,
+          "fga": 5,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Matt McClellan",
+          "fgm": 9,
+          "fga": 15,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Buza",
+          "fgm": 5,
+          "fga": 8,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Kris Matuszewski",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 1,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1996-97",
+      "game_date": "1997-03-07",
+      "location": "Away",
+      "opponent": "Indianapolis",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 75,
+      "opponent_score": 72,
+      "oakland_3pm": 12,
+      "oakland_3pa": 32,
+      "opponent_3pm": 9,
+      "opponent_3pa": 23,
+      "source": "The Daily Journal (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-daily-journal/213392270/",
+      "articles": [
+        {
+          "label": "The Daily Journal — Game Recap (NCAA D-II Great Lakes Regional Semifinal)",
+          "url": "https://www.newspapers.com/article/the-daily-journal/213392367/"
+        }
+      ],
+      "notes": "NCAA D-II Great Lakes Regional Semifinal at host Indianapolis (Halftime: tied 40-40; OU 27-54 FG, 9-15 FT, 29 reb, 16 fouls; UIndy 26-55 FG, 11-15 FT, 29 reb, 16 fouls). Kevin Kovach erupted for 39 pts (13-20 FG, 8-13 3PT, 5-6 FT) to carry Oakland to the Regional Final; Dan Buza added 14 pts (6-8 FG, 6 reb) and Matt McClellan posted 10 pts and 9 reb.",
+      "players": [
+        {
+          "player": "Kevin Kovach",
+          "fgm": 13,
+          "fga": 20,
+          "three_pm": 8,
+          "three_pa": 13
+        },
+        {
+          "player": "Dan Buza",
+          "fgm": 6,
+          "fga": 8,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Kris Matuszewski",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Craig Frohock",
+          "fgm": 2,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Mike Riley",
+          "fgm": 1,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 7
+        },
+        {
+          "player": "Matt McClellan",
+          "fgm": 4,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 0,
+          "fga": 1,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1996-97",
+      "game_date": "1997-03-01",
+      "location": "Neutral",
+      "opponent": "Grand Valley State",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 78,
+      "opponent_score": 92,
+      "oakland_3pm": 8,
+      "oakland_3pa": 32,
+      "opponent_3pm": 6,
+      "opponent_3pa": 10,
+      "source": "The Grand Rapids Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-grand-rapids-press/213393088/",
+      "notes": "1997 GLIAC Tournament Final (Halftime: GVSU 41-33; OU 30-66 FG, 10-17 FT, 27 reb, 15 ast, 11 TO, 23 fouls; GVSU 33-49 FG, 20-28 FT, 34 reb, 24 ast, 14 TO, 19 fouls). Matt McClellan led Oakland with 25 pts (11-16 FG, 3-4 3PT, 7 reb) and Kevin Kovach added 15 pts and 5 ast, while GVSU's Joe Modderman poured in 40 pts (13-16 FG, 3-4 3PT, 11-12 FT). Oakland avenged this loss five days later in the NCAA D-II Tournament First Round.",
+      "players": [
+        {
+          "player": "Matt McClellan",
+          "fgm": 11,
+          "fga": 16,
+          "three_pm": 3,
+          "three_pa": 4
+        },
+        {
+          "player": "Mike Riley",
+          "fgm": 2,
+          "fga": 9,
+          "three_pm": 2,
+          "three_pa": 7
+        },
+        {
+          "player": "Harold Baber",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Craig Frohock",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Kris Matuszewski",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 5
+        },
+        {
+          "player": "Kevin Kovach",
+          "fgm": 5,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 4
+        },
+        {
+          "player": "Dan Buza",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        }
+      ]
+    },
+    {
       "season": "1990-91",
       "game_date": "1991-03-08",
       "location": "Neutral",

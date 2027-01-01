@@ -2367,7 +2367,22 @@
           "result": "W",
           "oaklandScore": 79,
           "opponentScore": 74,
-          "note": "NCAA DII Tournament First Round (Indianapolis, Ind.)"
+          "note": "NCAA DII Tournament First Round (Indianapolis, Ind.)",
+          "sourceUrl": "https://www.newspapers.com/article/detroit-free-press/213392547/",
+          "articles": [
+            {
+              "label": "Detroit Free Press — NCAA D-II Tournament First Round Recap",
+              "url": "https://www.newspapers.com/article/detroit-free-press/213392547/"
+            },
+            {
+              "label": "The Grand Rapids Press — Game Recap (Part 1)",
+              "url": "https://www.newspapers.com/article/the-grand-rapids-press/213392700/"
+            },
+            {
+              "label": "The Grand Rapids Press — Game Recap (Part 2)",
+              "url": "https://www.newspapers.com/article/the-grand-rapids-press/213392914/"
+            }
+          ]
         },
         {
           "gameDate": "1997-03-07",
