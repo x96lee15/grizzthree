@@ -12236,6 +12236,150 @@
     },
     {
       "season": "1997-98",
+      "game_date": "1998-01-31",
+      "location": "Away",
+      "opponent": "Spring Arbor",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 95,
+      "opponent_score": 72,
+      "oakland_3pm": 11,
+      "oakland_3pa": 27,
+      "opponent_3pm": 11,
+      "opponent_3pa": 35,
+      "source": "Jackson Citizen Patriot (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/jackson-citizen-patriot/213377646/",
+      "notes": "Road win at Spring Arbor (Halftime: Oakland 54-48; OU 32-61 FG, 20-31 FT, 51 reb, 25 ast, 19 fouls; Spring Arbor 25-69 FG, 11-21 FT, 38 reb, 19 ast, 23 fouls). Dan Champagne erupted for 36 pts (13-17 FG, 10-13 FT), Steve Reynolds scored 21 pts (5-12 3PT), Myke Thom added 12 pts (2-4 3PT), and Jeff Kennedy grabbed 13 reb and 8 ast (newspaper misprints Kennedy's pts as 12 instead of 9 from 2-5 FG, 1-4 3PT, 4 FT).",
+      "players": [
+        {
+          "player": "Steve Reynolds",
+          "fgm": 6,
+          "fga": 13,
+          "three_pm": 5,
+          "three_pa": 12
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 5,
+          "fga": 8,
+          "three_pm": 2,
+          "three_pa": 4
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 2,
+          "fga": 6,
+          "three_pm": 2,
+          "three_pa": 6
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 13,
+          "fga": 17,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 2,
+          "fga": 6,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "fga": 3,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1998-01-29",
+      "location": "Away",
+      "opponent": "Ashland",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 72,
+      "opponent_score": 82,
+      "oakland_3pm": 4,
+      "oakland_3pa": 20,
+      "opponent_3pm": 11,
+      "opponent_3pa": 25,
+      "source": "The Plain Dealer (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-plain-dealer/213377759/",
+      "notes": "Road loss at Ashland (Halftime: Ashland 37-29; Attendance: 1,100; OU 29-61 FG, 10-16 FT, 38 reb, 19 ast, 18 fouls; Ashland 30-62 FG, 11-19 FT, 33 reb, 18 ast, 17 fouls; individual FG/FT not printed). Dan Champagne led Oakland with 27 pts and 12 reb, Jeff Kennedy added 11 pts (2-7 3PT, 5 ast), Myke Thom had 9 pts and 5 ast, and Jon Champagne scored 9 pts.",
+      "players": [
+        {
+          "player": "Jeff Kennedy",
+          "three_pm": 2,
+          "three_pa": 7,
+          "pts": 11
+        },
+        {
+          "player": "Pete Maienknecht",
+          "three_pm": 1,
+          "three_pa": 3,
+          "pts": 5
+        },
+        {
+          "player": "Denny Amrhein",
+          "three_pm": 1,
+          "three_pa": 3,
+          "pts": 3
+        },
+        {
+          "player": "Dan Champagne",
+          "three_pm": 0,
+          "three_pa": 1,
+          "pts": 27
+        },
+        {
+          "player": "Myke Thom",
+          "three_pm": 0,
+          "three_pa": 2,
+          "pts": 9
+        },
+        {
+          "player": "Steve Reynolds",
+          "three_pm": 0,
+          "three_pa": 4,
+          "pts": 0
+        },
+        {
+          "player": "Jon Champagne",
+          "three_pm": 0,
+          "three_pa": 0,
+          "pts": 9
+        },
+        {
+          "player": "De’andre Shepard",
+          "three_pm": 0,
+          "three_pa": 0,
+          "pts": 8
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
       "game_date": "1998-01-24",
       "location": "Home",
       "opponent": "IUPUI",
@@ -12381,6 +12525,158 @@
     },
     {
       "season": "1997-98",
+      "game_date": "1997-12-22",
+      "location": "Home",
+      "opponent": "Spring Arbor",
+      "opponent_rank": null,
+      "result": "W",
+      "oakland_score": 78,
+      "opponent_score": 67,
+      "oakland_3pm": 11,
+      "oakland_3pa": 31,
+      "opponent_3pm": 6,
+      "opponent_3pa": 29,
+      "source": "Jackson Citizen Patriot (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/jackson-citizen-patriot/213378865/",
+      "notes": "Oakland Blimpe Classic (Rochester, Mich.; Halftime: Oakland 36-32; OU 28-63 FG, 11-14 FT, 33 reb, 23 ast, 18 fouls; Spring Arbor 24-64 FG, 13-19 FT, 44 reb, 9 ast, 18 fouls). Dan Champagne posted 28 pts (10-14 FG, 2-5 3PT), 10 reb, and 5 ast, Jeff Kennedy hit 5-8 from 3 (18 pts), and Pete Maienknecht added 10 pts (2-7 3PT).",
+      "players": [
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 6,
+          "fga": 13,
+          "three_pm": 5,
+          "three_pa": 8
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 10,
+          "fga": 14,
+          "three_pm": 2,
+          "three_pa": 5
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 4,
+          "fga": 10,
+          "three_pm": 2,
+          "three_pa": 7
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 1,
+          "fga": 6,
+          "three_pm": 1,
+          "three_pa": 4
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 1,
+          "fga": 7,
+          "three_pm": 0,
+          "three_pa": 3
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 1,
+          "fga": 2,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1997-12-20",
+      "location": "Away",
+      "opponent": "Kentucky Wesleyan",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 58,
+      "opponent_score": 90,
+      "oakland_3pm": 10,
+      "oakland_3pa": 25,
+      "opponent_3pm": 10,
+      "opponent_3pa": 22,
+      "source": "Messenger-Inquirer (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/messenger-inquirer/213379042/",
+      "notes": "Road loss at Kentucky Wesleyan (Owensboro, Ky.; Halftime: KWC 39-23; Attendance: 2,500; OU 20-54 FG, 8-11 FT, 26 reb, 14 ast, 23 TO, 6 stl, 22 fouls; KWC 29-56 FG, 22-32 FT, 39 reb, 24 ast, 12 TO, 12 stl, 14 fouls). Dan Champagne led Oakland with 12 pts (5-7 FG, 2-3 3PT), Jeff Kennedy scored 10 pts (2-3 3PT), Myke Thom had 8 pts (2-5 3PT, 5 reb), and Jon Champagne added 8 pts.",
+      "players": [
+        {
+          "player": "Dan Champagne",
+          "fgm": 5,
+          "fga": 7,
+          "three_pm": 2,
+          "three_pa": 3
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 3,
+          "fga": 6,
+          "three_pm": 2,
+          "three_pa": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 2,
+          "three_pa": 5
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 2,
+          "fga": 4,
+          "three_pm": 1,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 2,
+          "fga": 8,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 3,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 1,
+          "fga": 5,
+          "three_pm": 1,
+          "three_pa": 3
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 1,
+          "fga": 10,
+          "three_pm": 0,
+          "three_pa": 5
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
       "game_date": "1997-12-06",
       "location": "Away",
       "opponent": "Bradley",
@@ -12457,6 +12753,172 @@
           "player": "De’andre Shepard",
           "fgm": 2,
           "fga": 2,
+          "three_pm": 0,
+          "three_pa": 0
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1997-11-29",
+      "location": "Away",
+      "opponent": "Lynn",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 74,
+      "opponent_score": 83,
+      "oakland_3pm": 11,
+      "oakland_3pa": null,
+      "opponent_3pm": 5,
+      "opponent_3pa": null,
+      "source": "The Palm Beach Post (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/the-palm-beach-post/213379737/",
+      "notes": "Road loss at Lynn (Boca Raton, Fla.; Halftime: Oakland 37-29; Attendance: 251; condensed box score — FGA and 3PA not printed; OU 29 FG, 5-6 FT, 24 reb, 22 ast, 21 fouls; Lynn 31 FG, 16-25 FT, 31 reb, 23 ast, 9 fouls). Dan Champagne led Oakland with 24 pts (11 FG, 2-2 FT, 5 reb), Mike Riley scored 20 pts with all 6 FGs from 3-point range (6 3PM, 2-2 FT), Denny Amrhein hit 3 threes (11 pts), and Steve Reynolds dished 7 ast (7 pts).",
+      "players": [
+        {
+          "player": "Mike Riley",
+          "fgm": 6,
+          "three_pm": 6,
+          "three_pa": null,
+          "pts": 20
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 4,
+          "three_pm": 3,
+          "three_pa": null,
+          "pts": 11
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 3,
+          "three_pm": 1,
+          "three_pa": null,
+          "pts": 7
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 2,
+          "three_pm": 1,
+          "three_pa": null,
+          "pts": 5
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 11,
+          "three_pm": 0,
+          "three_pa": null,
+          "pts": 24
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 1,
+          "three_pm": 0,
+          "three_pa": null,
+          "pts": 3
+        },
+        {
+          "player": "Myke Thom",
+          "fgm": 1,
+          "three_pm": 0,
+          "three_pa": null,
+          "pts": 2
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 1,
+          "three_pm": 0,
+          "three_pa": null,
+          "pts": 2
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 0,
+          "three_pm": 0,
+          "three_pa": null,
+          "pts": 0
+        }
+      ]
+    },
+    {
+      "season": "1997-98",
+      "game_date": "1997-11-21",
+      "location": "Away",
+      "opponent": "Southern Indiana",
+      "opponent_rank": null,
+      "result": "L",
+      "oakland_score": 68,
+      "opponent_score": 92,
+      "oakland_3pm": 9,
+      "oakland_3pa": 23,
+      "opponent_3pm": 7,
+      "opponent_3pa": 18,
+      "source": "Evansville Courier and Press (Newspapers.com)",
+      "boxscore_image": "",
+      "boxscore_url": "https://www.newspapers.com/article/evansville-courier-and-press/213380101/",
+      "notes": "Southern Indiana Tournament (Evansville, Ind.; Halftime: Southern Indiana 48-39; 2nd half: 44-29; Attendance: 2,500; OU 26-60 FG, 7-15 FT, 34 reb, 20 TO, 21 ast, 4 stl, 0 blk, 19 fouls; USI 36-67 FG, 13-22 FT, 44 reb, 12 TO, 24 ast, 12 stl, 4 blk, 17 fouls). Myke Thom led Oakland with 17 pts (6-9 FG, 3-5 3PT, 8 reb, 4 ast), Denny Amrhein scored 13 pts (3-3 3PT, 6 reb, 4 ast), Dan Champagne added 10 pts (6 reb), and Pete Maienknecht and Steve Reynolds scored 9 each.",
+      "players": [
+        {
+          "player": "Myke Thom",
+          "fgm": 6,
+          "fga": 9,
+          "three_pm": 3,
+          "three_pa": 5
+        },
+        {
+          "player": "Denny Amrhein",
+          "fgm": 4,
+          "fga": 9,
+          "three_pm": 3,
+          "three_pa": 3
+        },
+        {
+          "player": "Steve Reynolds",
+          "fgm": 3,
+          "fga": 9,
+          "three_pm": 2,
+          "three_pa": 5
+        },
+        {
+          "player": "Pete Maienknecht",
+          "fgm": 4,
+          "fga": 7,
+          "three_pm": 1,
+          "three_pa": 2
+        },
+        {
+          "player": "Mike Riley",
+          "fgm": 0,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 5
+        },
+        {
+          "player": "Jeff Kennedy",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 2
+        },
+        {
+          "player": "Dan Champagne",
+          "fgm": 5,
+          "fga": 11,
+          "three_pm": 0,
+          "three_pa": 1
+        },
+        {
+          "player": "Jon Champagne",
+          "fgm": 2,
+          "fga": 5,
+          "three_pm": 0,
+          "three_pa": 0
+        },
+        {
+          "player": "De’andre Shepard",
+          "fgm": 0,
+          "fga": 0,
           "three_pm": 0,
           "three_pa": 0
         }
