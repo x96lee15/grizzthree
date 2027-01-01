@@ -45,6 +45,7 @@ def load_manual_boxscore_games(path: str = DEFAULT_MANUAL_BOXSCORES_JSON) -> lis
 
         oak_roster: list[str] = []
         boxscore_player_3pt: list[dict[str, Any]] = []
+        boxscore_players: list[dict[str, Any]] = []
         player_2pa_totals: dict[str, int] = {}
 
         for pl in entry.get("players") or []:
@@ -55,6 +56,14 @@ def load_manual_boxscore_games(path: str = DEFAULT_MANUAL_BOXSCORES_JSON) -> lis
                 continue
             if pname not in oak_roster:
                 oak_roster.append(pname)
+
+            line: dict[str, Any] = {"player": pname}
+            for stat_key in ("fgm", "fga", "ftm", "fta", "pts"):
+                val = pl.get(stat_key)
+                if val is not None:
+                    line[stat_key] = int(val)
+            if len(line) > 1:
+                boxscore_players.append(line)
 
             pm = pl.get("three_pm")
             pa = pl.get("three_pa")
@@ -109,6 +118,8 @@ def load_manual_boxscore_games(path: str = DEFAULT_MANUAL_BOXSCORES_JSON) -> lis
             "boxscore_player_3pt": boxscore_player_3pt,
             "plays": [],
         }
+        if boxscore_players:
+            rec["boxscore_players"] = boxscore_players
         if player_2pa_totals:
             rec["player_2pa_totals"] = player_2pa_totals
         raw_articles = entry.get("articles") or []

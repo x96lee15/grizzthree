@@ -16,7 +16,7 @@ import { loadDataset, syncCurrentSeason } from './api';
 import { DeepAnalyticsView } from './components/DeepAnalyticsView';
 import { GameDossierDrawer } from './components/GameDossierDrawer';
 import { GameLogTable } from './components/GameLogTable';
-import { MediaView, recordBookGameToSyntheticRecord } from './components/MediaView';
+import { MediaView, recordBookGameHasMedia, recordBookGameToSyntheticRecord } from './components/MediaView';
 import { NcaaStreaksView } from './components/NcaaStreaksView';
 import { PlayerDossierDrawer } from './components/PlayerDossierDrawer';
 import { PlayersView } from './components/PlayersView';
@@ -162,7 +162,7 @@ function resolveGameFromParam(payload: DatasetPayload, rawParam: string | null):
   if (fromGames) return fromGames;
   for (const s of payload.historicalRecordBook?.seasons ?? []) {
     const rb = s.games.find((g) => g.gameDate === param || `rb_${g.gameDate}` === param);
-    if (rb && rb.highlight) return recordBookGameToSyntheticRecord(s.season, rb);
+    if (rb && recordBookGameHasMedia(rb)) return recordBookGameToSyntheticRecord(s.season, rb);
   }
   return null;
 }

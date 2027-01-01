@@ -14,6 +14,7 @@ import {
   hasAnyMedia,
   hasBoxscoreScan,
   mergeHighlightedRecordBookGames,
+  recordBookGameHasMedia,
   recordBookGameToSyntheticRecord,
 } from './MediaView';
 import { SeasonLogoMark } from './SeasonLogoMark';
@@ -538,9 +539,11 @@ export function GameLogTable({
               <tbody>
                 {filteredRecordBookGames.map((g, idx) => {
                   const matchedBox = g.gameDate ? gamesByDate.get(g.gameDate) : undefined;
+                  const hasRbBox = Boolean(g.boxscorePlayers && g.boxscorePlayers.length > 0);
+                  const hasRbClipping = !hasRbBox && Boolean(g.sourceUrl || g.boxscoreUrl);
                   const openRecord =
                     matchedBox ??
-                    (g.highlight ? recordBookGameToSyntheticRecord(activeRecordBookSeason.season, g) : undefined);
+                    (recordBookGameHasMedia(g) ? recordBookGameToSyntheticRecord(activeRecordBookSeason.season, g) : undefined);
                   return (
                   <tr
                     key={`${activeRecordBookSeason.season}-${idx}-${g.gameDate}-${g.opponent}`}
@@ -591,12 +594,22 @@ export function GameLogTable({
                       <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                     </td>
                     <td style={{ fontSize: 12.5, color: g.gameDate === '1988-01-30' ? 'var(--accent-gold)' : 'var(--ink-secondary)', fontWeight: g.gameDate === '1988-01-30' ? 700 : 400 }}>
-                      {matchedBox || g.highlight ? (
+                      {matchedBox || g.highlight || hasRbBox || hasRbClipping ? (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           {matchedBox && (
                             <span className="badge gold">
                               {matchedBox.oakland3pm}
                               {matchedBox.oakland3pa !== null ? `–${matchedBox.oakland3pa}` : ''} 3PT · Box Score
+                            </span>
+                          )}
+                          {!matchedBox && hasRbBox && (
+                            <span className="badge gold" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              <Newspaper size={9} /> Box Score
+                            </span>
+                          )}
+                          {!matchedBox && hasRbClipping && (
+                            <span className="badge neutral" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              <Newspaper size={9} /> Clipping
                             </span>
                           )}
                           {g.highlight && (

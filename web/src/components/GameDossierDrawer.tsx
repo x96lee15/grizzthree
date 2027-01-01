@@ -62,6 +62,8 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
 
   if (!game) return null;
 
+  const isPre3pt = Number(game.season.slice(0, 4)) < 1986;
+
   const opp3Pct =
     game.opponent3pm !== null && game.opponent3pa
       ? `${((game.opponent3pm / game.opponent3pa) * 100).toFixed(1)}%`
@@ -369,89 +371,174 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
             </section>
           )}
 
-          <div className="dossier-cards">
-            <div className="formula-box">
-              <div className="formula-box-head">
-                <span className="formula-box-title">Oakland 3-Point Shooting</span>
-                <span className="badge gold">
-                  {game.oakland3pPct !== null ? `${(game.oakland3pPct * 100).toFixed(1)}%` : '—'}
-                </span>
+          {isPre3pt ? (
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Newspaper size={15} style={{ color: 'var(--accent-gold)' }} />
+                    Pre-3PT Era Archival Game ({game.season})
+                  </h3>
+                  <p className="panel-desc">
+                    {game.sourceLabel ?? 'Official OU Record Book & Newspaper Archive'} · Played prior to the NCAA 3-point line (1986–87)
+                  </p>
+                </div>
+                <span className="badge neutral">Pre-3PT</span>
               </div>
-              <div className="formula-big">
-                {game.oakland3pm ?? '—'}–{game.oakland3pa ?? '—'}
-              </div>
-              {game.pbpAvailable && (game.maxConsecutive3pm !== null || game.maxConsecutive3pMiss !== null) && (
-                <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                  {game.maxConsecutive3pm !== null && (
-                    <span className="badge win" title={game.maxConsecutive3pmWindow ?? undefined}>
-                      Best Make Run: +{game.maxConsecutive3pm}
-                    </span>
-                  )}
-                  {game.maxConsecutive3pMiss !== null && (
-                    <span className="badge loss" title={game.maxConsecutive3pMissWindow ?? undefined}>
-                      Worst Miss Run: -{game.maxConsecutive3pMiss}
-                    </span>
-                  )}
+              {game.notes && (
+                <div className="panel-body" style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--ink-secondary)' }}>
+                  {game.notes}
                 </div>
               )}
-              <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                {game.first3ptPlayer ? (
-                  <>
-                    1st 3PT:{' '}
-                    <button
-                      type="button"
-                      onClick={() => onSelectPlayer(game.first3ptPlayer!)}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        padding: 0,
-                        color: 'var(--accent-gold)',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        textDecoration: 'underline',
-                      }}
-                    >
-                      {game.first3ptPlayer}
-                    </button>{' '}
-                    {game.first3ptElapsedSec !== null && game.first3ptClock ? (
-                      <>
-                        ({formatPeriodLabel(game.first3ptPeriod)}, <span className="mono">{game.first3ptClock}</span> ·{' '}
-                        <span className="mono">{formatElapsed(game.first3ptElapsedSec)}</span> elapsed
-                        {!game.pbpAvailable ? ' · video verified' : ''})
-                      </>
-                    ) : (
-                      '(sole Oakland 3PT scorer in box score · clock time unavailable)'
+            </section>
+          ) : (
+            <div className="dossier-cards">
+              <div className="formula-box">
+                <div className="formula-box-head">
+                  <span className="formula-box-title">Oakland 3-Point Shooting</span>
+                  <span className="badge gold">
+                    {game.oakland3pPct !== null ? `${(game.oakland3pPct * 100).toFixed(1)}%` : '—'}
+                  </span>
+                </div>
+                <div className="formula-big">
+                  {game.oakland3pm ?? '—'}–{game.oakland3pa ?? '—'}
+                </div>
+                {game.pbpAvailable && (game.maxConsecutive3pm !== null || game.maxConsecutive3pMiss !== null) && (
+                  <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                    {game.maxConsecutive3pm !== null && (
+                      <span className="badge win" title={game.maxConsecutive3pmWindow ?? undefined}>
+                        Best Make Run: +{game.maxConsecutive3pm}
+                      </span>
                     )}
-                  </>
-                ) : (
-                  'Play-by-play unavailable on source site (box score totals only).'
+                    {game.maxConsecutive3pMiss !== null && (
+                      <span className="badge loss" title={game.maxConsecutive3pMissWindow ?? undefined}>
+                        Worst Miss Run: -{game.maxConsecutive3pMiss}
+                      </span>
+                    )}
+                  </div>
                 )}
+                <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                  {game.first3ptPlayer ? (
+                    <>
+                      1st 3PT:{' '}
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlayer(game.first3ptPlayer!)}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          padding: 0,
+                          color: 'var(--accent-gold)',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        {game.first3ptPlayer}
+                      </button>{' '}
+                      {game.first3ptElapsedSec !== null && game.first3ptClock ? (
+                        <>
+                          ({formatPeriodLabel(game.first3ptPeriod)}, <span className="mono">{game.first3ptClock}</span> ·{' '}
+                          <span className="mono">{formatElapsed(game.first3ptElapsedSec)}</span> elapsed
+                          {!game.pbpAvailable ? ' · video verified' : ''})
+                        </>
+                      ) : (
+                        '(sole Oakland 3PT scorer in box score · clock time unavailable)'
+                      )}
+                    </>
+                  ) : (
+                    'Play-by-play unavailable on source site (box score totals only).'
+                  )}
+                </div>
+              </div>
+
+              <div className="formula-box">
+                <div className="formula-box-head">
+                  <span className="formula-box-title">{game.opponent} 3-Point Shooting</span>
+                  <span className="badge neutral">{opp3Pct}</span>
+                </div>
+                <div className="formula-big">
+                  {game.opponent3pm ?? '—'}–{game.opponent3pa ?? '—'}
+                </div>
+                <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                  {game.opponentFirst3ptPlayer ? (
+                    <>
+                      1st 3PT: <strong>{game.opponentFirst3ptPlayer}</strong> (
+                      {formatPeriodLabel(game.opponentFirst3ptPeriod)},{' '}
+                      <span className="mono">{game.opponentFirst3ptClock}</span>)
+                    </>
+                  ) : (
+                    'No opponent first 3-pointer play-by-play recorded.'
+                  )}
+                </div>
               </div>
             </div>
+          )}
 
-            <div className="formula-box">
-              <div className="formula-box-head">
-                <span className="formula-box-title">{game.opponent} 3-Point Shooting</span>
-                <span className="badge neutral">{opp3Pct}</span>
+          {!game.pbpAvailable && game.boxscorePlayers && game.boxscorePlayers.length > 0 && !(game.boxscorePlayer3pt && game.boxscorePlayer3pt.length > 0) ? (
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title">Oakland Archival Box Score</h3>
+                  <p className="panel-desc">
+                    Individual scoring totals transcribed from {game.sourceLabel ?? 'archival newspaper box score'}
+                  </p>
+                </div>
               </div>
-              <div className="formula-big">
-                {game.opponent3pm ?? '—'}–{game.opponent3pa ?? '—'}
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th className="num">FG</th>
+                      <th className="num">FT</th>
+                      <th className="num">PTS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...game.boxscorePlayers]
+                      .sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1) || (b.fgm ?? -1) - (a.fgm ?? -1) || a.player.localeCompare(b.player))
+                      .map((pl) => (
+                        <tr key={pl.player}>
+                          <td style={{ fontWeight: 700 }}>{pl.player}</td>
+                          <td className="num mono">
+                            {pl.fgm !== undefined ? (pl.fga !== undefined ? `${pl.fgm}–${pl.fga}` : pl.fgm) : '—'}
+                          </td>
+                          <td className="num mono">
+                            {pl.ftm !== undefined ? (pl.fta !== undefined ? `${pl.ftm}–${pl.fta}` : pl.ftm) : '—'}
+                          </td>
+                          <td className="num mono" style={{ fontWeight: 700 }}>
+                            {pl.pts ?? '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    <tr style={{ fontWeight: 800, background: 'var(--bg-subtle)' }}>
+                      <td>Totals</td>
+                      <td className="num mono">
+                        {game.boxscorePlayers.every((p) => p.fgm !== undefined)
+                          ? game.boxscorePlayers.every((p) => p.fga !== undefined)
+                            ? `${game.boxscorePlayers.reduce((s, p) => s + (p.fgm ?? 0), 0)}–${game.boxscorePlayers.reduce((s, p) => s + (p.fga ?? 0), 0)}`
+                            : game.boxscorePlayers.reduce((s, p) => s + (p.fgm ?? 0), 0)
+                          : '—'}
+                      </td>
+                      <td className="num mono">
+                        {game.boxscorePlayers.every((p) => p.ftm !== undefined)
+                          ? game.boxscorePlayers.every((p) => p.fta !== undefined)
+                            ? `${game.boxscorePlayers.reduce((s, p) => s + (p.ftm ?? 0), 0)}–${game.boxscorePlayers.reduce((s, p) => s + (p.fta ?? 0), 0)}`
+                            : game.boxscorePlayers.reduce((s, p) => s + (p.ftm ?? 0), 0)
+                          : '—'}
+                      </td>
+                      <td className="num mono">
+                        {game.boxscorePlayers.every((p) => p.pts !== undefined)
+                          ? game.boxscorePlayers.reduce((s, p) => s + (p.pts ?? 0), 0)
+                          : game.oaklandScore ?? '—'}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-              <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                {game.opponentFirst3ptPlayer ? (
-                  <>
-                    1st 3PT: <strong>{game.opponentFirst3ptPlayer}</strong> (
-                    {formatPeriodLabel(game.opponentFirst3ptPeriod)},{' '}
-                    <span className="mono">{game.opponentFirst3ptClock}</span>)
-                  </>
-                ) : (
-                  'No opponent first 3-pointer play-by-play recorded.'
-                )}
-              </div>
-            </div>
-          </div>
-
-          {!game.pbpAvailable && game.boxscorePlayer3pt && game.boxscorePlayer3pt.length > 0 ? (
+            </section>
+          ) : isPre3pt ? null : !game.pbpAvailable && game.boxscorePlayer3pt && game.boxscorePlayer3pt.length > 0 ? (
             <>
               <section className="panel">
                 <div className="panel-header">

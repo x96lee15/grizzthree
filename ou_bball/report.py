@@ -1431,6 +1431,12 @@ def export_web_dataset(
         except (OSError, json.JSONDecodeError):
             player_career_years = {}
     historical_recordbook = load_recordbook_seasons(path=recordbook_seasons_path)
+    csv_dates = {str(r.get("Game_Date") or "").strip() for r in rows if r.get("Game_Date")}
+    manual_by_date: dict[str, dict[str, Any]] = {}
+    for mgame in load_manual_boxscore_games(manual_boxscores_path):
+        mdate = str(mgame.get("game_date") or "").strip()
+        if mdate and mdate not in manual_by_date:
+            manual_by_date[mdate] = mgame
     for rb_s in historical_recordbook.get("seasons") or []:
         s_lbl = str(rb_s.get("season") or "")
         if s_lbl and s_lbl not in official_season_game_counts:
@@ -1441,6 +1447,20 @@ def export_web_dataset(
             rb_date = str(rb_g.get("gameDate") or "").strip()
             if rb_date and rb_date in game_highlights_map:
                 rb_g["highlight"] = game_highlights_map[rb_date]
+            if rb_date and rb_date in manual_by_date and rb_date not in csv_dates:
+                mg = manual_by_date[rb_date]
+                if mg.get("boxscore_url"):
+                    rb_g["boxscoreUrl"] = mg["boxscore_url"]
+                if mg.get("boxscore_image"):
+                    rb_g["boxscoreImage"] = mg["boxscore_image"]
+                if mg.get("source_label"):
+                    rb_g["sourceLabel"] = mg["source_label"]
+                if mg.get("notes"):
+                    rb_g["notes"] = mg["notes"]
+                if mg.get("articles"):
+                    rb_g["articles"] = mg["articles"]
+                if mg.get("boxscore_players"):
+                    rb_g["boxscorePlayers"] = mg["boxscore_players"]
     deep_analytics = compute_deep_analytics(
         rows,
         events_map,

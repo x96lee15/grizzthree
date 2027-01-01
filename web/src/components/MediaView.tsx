@@ -3,6 +3,18 @@ import { useMemo, useState } from 'react';
 import { formatScore } from '../analytics';
 import type { GameRecord, HistoricalRecordBookPayload, RecordBookGame } from '../types';
 
+export function recordBookGameHasMedia(g: RecordBookGame): boolean {
+  return Boolean(
+    g.highlight ||
+      g.boxscoreUrl ||
+      g.boxscoreImage ||
+      g.sourceLabel ||
+      g.sourceUrl ||
+      (g.articles && g.articles.length > 0) ||
+      (g.boxscorePlayers && g.boxscorePlayers.length > 0),
+  );
+}
+
 export function recordBookGameToSyntheticRecord(season: string, g: RecordBookGame): GameRecord {
   const first3Shot = g.highlight?.verifiedShots?.find((s) => s.isFirst3pt) ?? null;
   let first3ElapsedSec: number | null = null;
@@ -12,6 +24,10 @@ export function recordBookGameToSyntheticRecord(season: string, g: RecordBookGam
       first3ElapsedSec = Math.max(0, 1200 - (Number(m[1]) * 60 + Number(m[2])));
     }
   }
+  const boxUrl = g.boxscoreUrl ?? g.sourceUrl ?? null;
+  const derivedSourceLabel =
+    g.sourceLabel ??
+    (g.sourceUrl && /newspapers\.com/i.test(g.sourceUrl) ? 'Newspaper Clipping (Newspapers.com)' : null);
   return {
     season,
     gameDate: g.gameDate,
@@ -39,8 +55,12 @@ export function recordBookGameToSyntheticRecord(season: string, g: RecordBookGam
     maxConsecutive3pMiss: null,
     maxConsecutive3pMissWindow: null,
     pbpAvailable: false,
-    boxscoreUrl: null,
-    notes: g.note ?? null,
+    boxscoreUrl: boxUrl,
+    boxscoreImage: g.boxscoreImage ?? null,
+    sourceLabel: derivedSourceLabel,
+    notes: g.notes ?? g.note ?? null,
+    articles: g.articles,
+    boxscorePlayers: g.boxscorePlayers,
     highlight: g.highlight ?? null,
     threePtEvents: [],
   };
@@ -55,7 +75,7 @@ export function mergeHighlightedRecordBookGames(
   const extras: GameRecord[] = [];
   for (const s of historicalRecordBook.seasons) {
     for (const rbg of s.games) {
-      if (!rbg.highlight || !rbg.gameDate || seenDates.has(rbg.gameDate)) continue;
+      if (!recordBookGameHasMedia(rbg) || !rbg.gameDate || seenDates.has(rbg.gameDate)) continue;
       extras.push(recordBookGameToSyntheticRecord(s.season, rbg));
       seenDates.add(rbg.gameDate);
     }
@@ -98,7 +118,7 @@ export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaVi
     const seenDates = new Set(out.map((g) => g.gameDate));
     for (const s of historicalRecordBook?.seasons ?? []) {
       for (const rbg of s.games) {
-        if (!rbg.highlight || !rbg.gameDate || seenDates.has(rbg.gameDate)) continue;
+        if (!recordBookGameHasMedia(rbg) || !rbg.gameDate || seenDates.has(rbg.gameDate)) continue;
         const synth = recordBookGameToSyntheticRecord(s.season, rbg);
         if (hasAnyMedia(synth)) {
           out.push(synth);
@@ -111,6 +131,12 @@ export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaVi
 
   const videoGames = useMemo(() => mediaGames.filter(hasVideoMedia), [mediaGames]);
   const scanGames = useMemo(() => mediaGames.filter(hasBoxscoreScan), [mediaGames]);
+  const oldestFullBoxscore = useMemo(() => {
+    const fullBoxes = scanGames.filter(
+      (g) => g.oakland3pm !== null || (g.boxscorePlayers && g.boxscorePlayers.length > 0),
+    );
+    return fullBoxes[fullBoxes.length - 1] ?? scanGames[scanGames.length - 1] ?? null;
+  }, [scanGames]);
 
   const mediaSeasons = useMemo(
     () => [...new Set(mediaGames.map((g) => g.season))].sort((a, b) => b.localeCompare(a)),
@@ -140,7 +166,8 @@ export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaVi
         (g.sourceLabel?.toLowerCase().includes(q) ?? false) ||
         (g.notes?.toLowerCase().includes(q) ?? false) ||
         (g.highlight?.title?.toLowerCase().includes(q) ?? false) ||
-        (g.boxscorePlayer3pt?.some((p) => p.player.toLowerCase().includes(q)) ?? false)
+        (g.boxscorePlayer3pt?.some((p) => p.player.toLowerCase().includes(q)) ?? false) ||
+        (g.boxscorePlayers?.some((p) => p.player.toLowerCase().includes(q)) ?? false)
       );
     });
   }, [mediaGames, mediaFilter, seasonFilter, search]);
@@ -183,11 +210,11 @@ export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaVi
         <div className="summary-cell">
           <div className="summary-label">Oldest Box Score Scan</div>
           <div className="summary-value">
-            <span className="mono">{scanGames[scanGames.length - 1]?.gameDate ?? '—'}</span>
+            <span className="mono">{oldestFullBoxscore?.gameDate ?? '—'}</span>
           </div>
           <div className="summary-sub">
-            {scanGames[scanGames.length - 1]
-              ? `vs. ${scanGames[scanGames.length - 1].opponent} (${scanGames[scanGames.length - 1].season})`
+            {oldestFullBoxscore
+              ? `vs. ${oldestFullBoxscore.opponent} (${oldestFullBoxscore.season})`
               : 'No scans yet'}
           </div>
         </div>
@@ -496,9 +523,15 @@ export function MediaView({ games, historicalRecordBook, onSelectGame }: MediaVi
                       <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                     </td>
                     <td className="num mono" style={{ fontWeight: 700 }}>
-                      {g.oakland3pm !== null
-                        ? `${g.oakland3pm}${g.oakland3pa !== null ? `–${g.oakland3pa}` : ' made'}`
-                        : '—'}
+                      {g.oakland3pm !== null ? (
+                        `${g.oakland3pm}${g.oakland3pa !== null ? `–${g.oakland3pa}` : ' made'}`
+                      ) : Number(g.season.slice(0, 4)) < 1986 ? (
+                        <span className="badge neutral" style={{ fontSize: 10.5 }}>
+                          Pre-3PT
+                        </span>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>

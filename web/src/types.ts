@@ -95,6 +95,15 @@ export interface ArchivalArticleLink {
   url: string;
 }
 
+export interface ArchivalPlayerBoxLine {
+  player: string;
+  fgm?: number;
+  fga?: number;
+  ftm?: number;
+  fta?: number;
+  pts?: number;
+}
+
 export interface GameRecord {
   season: string;
   gameDate: string;
@@ -132,6 +141,7 @@ export interface GameRecord {
   threePtEvents: ThreePtShotEvent[];
   shotChartEvents?: ShotChartEvent[];
   boxscorePlayer3pt?: { player: string; made: number; attempts: number }[];
+  boxscorePlayers?: ArchivalPlayerBoxLine[];
 }
 
 export interface TeamGameMakeStreak {
@@ -662,6 +672,13 @@ export interface RecordBookGame {
   opponentScore: number;
   isConf?: boolean;
   note?: string;
+  sourceUrl?: string | null;
+  boxscoreUrl?: string | null;
+  boxscoreImage?: string | null;
+  sourceLabel?: string | null;
+  notes?: string | null;
+  articles?: ArchivalArticleLink[];
+  boxscorePlayers?: ArchivalPlayerBoxLine[];
   highlight?: GameHighlight | null;
 }
 
