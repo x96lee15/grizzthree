@@ -1,7 +1,7 @@
 {
   "sourceNote": "Half-court 3-point shot coordinates (x, y, distance, zone) synced from ESPN NCAA MBB play-by-play API (100% coverage from 2025-26 onward + select 2024-25 games).",
-  "gameCount": 55,
-  "shotCount": 1193,
+  "gameCount": 56,
+  "shotCount": 1214,
   "checkedNoCoords": [
     "2024-11-04",
     "2024-11-06",
@@ -30,6 +30,224 @@
     "2025-02-06"
   ],
   "games": {
+    "2026-12-30": {
+      "season": "2026-27",
+      "gameDate": "2026-12-30",
+      "espnId": "401919214",
+      "opponent": "Green Bay",
+      "shots": [
+        {
+          "period": 1,
+          "clock": "16:41",
+          "player": "William Kassi",
+          "made": false,
+          "x": 44.0,
+          "y": 15.0,
+          "distFt": 24,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "15:13",
+          "player": "Ryder Bradley",
+          "made": false,
+          "x": 8.0,
+          "y": 18.0,
+          "distFt": 24,
+          "zone": "left_wing"
+        },
+        {
+          "period": 1,
+          "clock": "13:45",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 24.0,
+          "y": 28.0,
+          "distFt": 28,
+          "zone": "top"
+        },
+        {
+          "period": 1,
+          "clock": "12:44",
+          "player": "Chris Fields Jr.",
+          "made": false,
+          "x": 36.0,
+          "y": 22.0,
+          "distFt": 24,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "11:44",
+          "player": "Warren Marshall IV",
+          "made": false,
+          "x": 3.0,
+          "y": 4.0,
+          "distFt": 23,
+          "zone": "left_corner"
+        },
+        {
+          "period": 1,
+          "clock": "9:55",
+          "player": "Nassim Mashhour",
+          "made": true,
+          "x": 2.0,
+          "y": 3.0,
+          "distFt": 23,
+          "zone": "left_corner"
+        },
+        {
+          "period": 1,
+          "clock": "5:39",
+          "player": "Ryder Bradley",
+          "made": false,
+          "x": 41.0,
+          "y": 19.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "4:33",
+          "player": "Hamoudy Mashhour",
+          "made": false,
+          "x": 45.0,
+          "y": 16.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "3:26",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 38.0,
+          "y": 22.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 1,
+          "clock": "0:38",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 8.0,
+          "y": 23.0,
+          "distFt": 28,
+          "zone": "left_wing"
+        },
+        {
+          "period": 2,
+          "clock": "18:10",
+          "player": "Ryder Bradley",
+          "made": false,
+          "x": 13.0,
+          "y": 21.0,
+          "distFt": 24,
+          "zone": "left_wing"
+        },
+        {
+          "period": 2,
+          "clock": "16:51",
+          "player": "RJ Taylor",
+          "made": true,
+          "x": 48.0,
+          "y": 4.0,
+          "distFt": 23,
+          "zone": "right_corner"
+        },
+        {
+          "period": 2,
+          "clock": "16:19",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 27.0,
+          "y": 26.0,
+          "distFt": 26,
+          "zone": "top"
+        },
+        {
+          "period": 2,
+          "clock": "15:55",
+          "player": "Warren Marshall IV",
+          "made": true,
+          "x": 3.0,
+          "y": 9.0,
+          "distFt": 24,
+          "zone": "left_wing"
+        },
+        {
+          "period": 2,
+          "clock": "14:28",
+          "player": "Nassim Mashhour",
+          "made": false,
+          "x": 3.0,
+          "y": -1.0,
+          "distFt": 22,
+          "zone": "left_corner"
+        },
+        {
+          "period": 2,
+          "clock": "12:06",
+          "player": "Ryder Bradley",
+          "made": true,
+          "x": 47.0,
+          "y": 12.0,
+          "distFt": 25,
+          "zone": "right_wing"
+        },
+        {
+          "period": 2,
+          "clock": "8:41",
+          "player": "Warren Marshall IV",
+          "made": true,
+          "x": 2.0,
+          "y": 1.0,
+          "distFt": 23,
+          "zone": "left_corner"
+        },
+        {
+          "period": 2,
+          "clock": "4:54",
+          "player": "Ryder Bradley",
+          "made": true,
+          "x": 40.0,
+          "y": 21.0,
+          "distFt": 26,
+          "zone": "right_wing"
+        },
+        {
+          "period": 2,
+          "clock": "3:22",
+          "player": "RJ Taylor",
+          "made": false,
+          "x": 39.0,
+          "y": 25.0,
+          "distFt": 28,
+          "zone": "right_wing"
+        },
+        {
+          "period": 2,
+          "clock": "2:12",
+          "player": "RJ Taylor",
+          "made": true,
+          "x": 3.0,
+          "y": 6.0,
+          "distFt": 23,
+          "zone": "left_wing"
+        },
+        {
+          "period": 2,
+          "clock": "1:46",
+          "player": "RJ Taylor",
+          "made": false,
+          "x": 44.0,
+          "y": 15.0,
+          "distFt": 24,
+          "zone": "right_wing"
+        }
+      ]
+    },
     "2026-12-22": {
       "season": "2026-27",
       "gameDate": "2026-12-22",
